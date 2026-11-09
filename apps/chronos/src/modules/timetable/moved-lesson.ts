@@ -1,6 +1,7 @@
 import { permissions } from '@filcdev/api/permissions';
 import { ORPCError } from '@orpc/server';
 import { and, eq, gte, inArray, or, sql } from 'drizzle-orm';
+
 import { db } from '#database';
 import { requireAuthorization } from '#middleware/auth';
 import { recordActivity } from '#modules/activity-log/utils/record';
@@ -421,8 +422,8 @@ const buildCreateMetadata = (input: {
   date: Date;
   lessonIds?: string[];
   manualCohortIds?: string[];
-  manualSourceRoomId?: string;
-  manualSubjectId?: string;
+  manualSourceRoomId?: string | null;
+  manualSubjectId?: string | null;
   manualTeacherIds?: string[];
   room?: string | null;
   startingDay?: string | null;
@@ -677,7 +678,9 @@ export const createMovedLesson = base.timetable.movedLessons.create
           action: 'create',
           entityId: row.id,
           entityType: 'movedLesson',
-          metadata: buildCreateMetadata(body),
+          // The stored values, not the raw body: a linked create discards any
+          // manual ids the client sent, so the audit must not record them.
+          metadata: buildCreateMetadata({ ...body, ...manualValues }),
         },
         tx
       );
