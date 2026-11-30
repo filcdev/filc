@@ -197,6 +197,8 @@
     "applying": "Alkalmazás…",
     "saved": "Webhelytéma frissítve",
     "saveError": "Nem sikerült frissíteni a webhelytémát",
+    "loadError": "Nem sikerült betölteni a webhelytémát",
+    "retry": "Újrapróbálás",
     "previewLabel": "Előnézet",
     "currentTheme": "Jelenlegi téma",
     "schedule": {
@@ -224,7 +226,8 @@
       "created": "Időszak hozzáadva",
       "updated": "Időszak frissítve",
       "deleted": "Időszak törölve",
-      "deleteError": "Nem sikerült törölni az időszakot"
+      "deleteError": "Nem sikerült törölni az időszakot",
+      "loadError": "Nem sikerült betölteni az ütemezést"
     },
     "notice": {
       "title": "Új téma: {{name}}",

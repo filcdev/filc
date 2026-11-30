@@ -1,5 +1,10 @@
 import type { SiteTheme } from '@filcdev/api/domains/theme';
 import { permissions } from '@filcdev/api/permissions';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@filcdev/ui/components/alert';
 import { Badge } from '@filcdev/ui/components/badge';
 import { Button } from '@filcdev/ui/components/button';
 import { SiteThemeArt } from '@filcdev/ui/components/site-theme-art';
@@ -7,6 +12,7 @@ import { Skeleton } from '@filcdev/ui/components/skeleton';
 import { Spinner } from '@filcdev/ui/components/spinner';
 import { cn } from '@filcdev/ui/lib/utils';
 import { createFileRoute } from '@tanstack/react-router';
+import { RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -73,13 +79,31 @@ function ThemePage() {
         </div>
       </div>
 
-      {siteThemeQuery.isLoading ? (
+      {siteThemeQuery.isLoading && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {THEMES.map((option) => (
             <Skeleton className="h-96 w-full rounded-2xl" key={option.id} />
           ))}
         </div>
-      ) : (
+      )}
+
+      {siteThemeQuery.isError && (
+        <Alert variant="destructive">
+          <AlertTitle>{t('siteTheme.loadError')}</AlertTitle>
+          <AlertDescription>
+            <Button
+              disabled={siteThemeQuery.isFetching}
+              onClick={() => siteThemeQuery.refetch()}
+              variant="outline"
+            >
+              <RefreshCw className="h-4 w-4" />
+              {t('siteTheme.retry')}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {!(siteThemeQuery.isLoading || siteThemeQuery.isError) && (
         <>
           {activeWindow && (
             <p className="rounded-xl border bg-muted/40 p-4 text-sm">

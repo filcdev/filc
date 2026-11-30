@@ -1,7 +1,12 @@
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@filcdev/ui/components/alert';
 import { Badge } from '@filcdev/ui/components/badge';
 import { Button } from '@filcdev/ui/components/button';
 import { Skeleton } from '@filcdev/ui/components/skeleton';
-import { Pencil, Plus, Trash } from 'lucide-react';
+import { Pencil, Plus, RefreshCw, Trash } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DeleteConfirmDialog } from '@/components/admin/delete-confirm-dialog';
@@ -45,6 +50,24 @@ export function ThemeSchedulePanel() {
   };
 
   const renderRows = () => {
+    if (scheduleQuery.isError) {
+      return (
+        <Alert variant="destructive">
+          <AlertTitle>{t('siteTheme.schedule.loadError')}</AlertTitle>
+          <AlertDescription>
+            <Button
+              disabled={scheduleQuery.isFetching}
+              onClick={() => scheduleQuery.refetch()}
+              variant="outline"
+            >
+              <RefreshCw className="h-4 w-4" />
+              {t('siteTheme.retry')}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      );
+    }
+
     if (scheduleQuery.isLoading) {
       return <Skeleton className="h-24 w-full rounded-2xl" />;
     }

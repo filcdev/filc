@@ -215,6 +215,8 @@
     "applying": "Applying…",
     "saved": "Site theme updated",
     "saveError": "Failed to update the site theme",
+    "loadError": "Failed to load the site theme",
+    "retry": "Try again",
     "previewLabel": "Preview",
     "currentTheme": "Current theme",
     "schedule": {
@@ -242,7 +244,8 @@
       "created": "Window added",
       "updated": "Window updated",
       "deleted": "Window deleted",
-      "deleteError": "Failed to delete the window"
+      "deleteError": "Failed to delete the window",
+      "loadError": "Failed to load the schedule"
     },
     "notice": {
       "title": "New theme: {{name}}",
