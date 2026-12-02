@@ -4,11 +4,11 @@ import type {
   Messaging as FirebaseMessaging,
   MulticastMessage,
 } from 'firebase-admin/messaging';
-import { db } from '#database';
-import { fcmToken } from '#modules/notifications/schema';
-import { env } from '#utils/environment';
-import { interpretFcmBatch } from '#utils/notifications/fcm-outcome';
-import type { ChannelAttemptResult } from '#utils/notifications/queue-outcome';
+import { db } from '@/database';
+import { fcmToken } from '@/modules/notifications/schema';
+import { env } from '@/utils/environment';
+import { interpretFcmBatch } from '@/utils/notifications/fcm-outcome';
+import type { ChannelAttemptResult } from '@/utils/notifications/queue-outcome';
 
 const logger = getLogger(['chronos', 'notifications', 'fcm']);
 

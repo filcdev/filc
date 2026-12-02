@@ -3,18 +3,18 @@
  * allow-list, the trusted client address, and the request-body ceiling.
  *
  * One module because each is a decision about what to trust. The transport in
- * `#index` applies `withSecurityHeaders` to every response it returns (the
+ * `@/index` applies `withSecurityHeaders` to every response it returns (the
  * better-auth surface, the RPC and OpenAPI handlers, the unsubscribe pages and
  * the door-lock WebSocket handshake) and builds its handlers from `corsPlugins`
  * and its request context from `resolveClientIp`, so a header, an allowed
  * origin, a forwarding header or the body ceiling changes here and nowhere else.
  */
 import { CORSPlugin, ResponseHeadersPlugin } from '@orpc/server/plugins';
-import type { ChronosContext } from '#_types/globals';
-// Type-only: importing the socket module for real would drag `#index` in and
+import type { ChronosContext } from '@/_types/globals';
+// Type-only: importing the socket module for real would drag `@/index` in and
 // close a cycle back onto this file.
-import type { DeviceSocketData } from '#modules/doorlock/device-socket';
-import { env } from '#utils/environment';
+import type { DeviceSocketData } from '@/modules/doorlock/device-socket';
+import { env } from '@/utils/environment';
 
 /**
  * The directive set every response carries.

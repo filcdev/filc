@@ -1,13 +1,13 @@
 import { afterAll, beforeEach, describe, expect, it, mock } from 'bun:test';
-import { userPreferences } from '#modules/notifications/schema';
-import { teacher } from '#modules/timetable/schema';
+import { userPreferences } from '@/modules/notifications/schema';
+import { teacher } from '@/modules/timetable/schema';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
-} from '#utils/notifications/types';
+} from '@/utils/notifications/types';
 
 /**
- * `handleUnsubscribe` reaches the database through `#database` at call time, so
+ * `handleUnsubscribe` reaches the database through `@/database` at call time, so
  * the module is mocked before either the handler or the token helper is
  * imported. Both imports are dynamic for that reason: a static import would
  * bind the real module before the mock registers.
@@ -94,13 +94,13 @@ const fakeDb = {
 };
 
 mock.module('@logtape/logtape', () => ({ getLogger: () => fakeLogger }));
-mock.module('#database', () => ({ db: fakeDb }));
+mock.module('@/database', () => ({ db: fakeDb }));
 /**
  * The handler signs and renders its links through the SMTP provider, which
  * reads the environment at load time. Stub it so the file runs without a local
  * `.env`.
  */
-mock.module('#utils/environment', () => ({
+mock.module('@/utils/environment', () => ({
   env: {
     authSecret: 'test-unsubscribe-secret',
     baseUrl: 'https://filc.test',
@@ -110,10 +110,10 @@ mock.module('#utils/environment', () => ({
 }));
 
 const { handleUnsubscribe } = await import(
-  '#modules/notifications/unsubscribe-html'
+  '@/modules/notifications/unsubscribe-html'
 );
 const { generateUnsubscribeToken } = await import(
-  '#utils/notifications/providers/smtp'
+  '@/utils/notifications/providers/smtp'
 );
 
 const USER_ID = '8f2f4f1e-9b3d-4c5a-8a7e-1d2c3b4a5f60';

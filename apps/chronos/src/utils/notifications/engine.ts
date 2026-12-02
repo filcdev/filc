@@ -1,24 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import { getLogger } from '@logtape/logtape';
 import { and, eq, inArray, not } from 'drizzle-orm';
-import { db } from '#database';
-import { user as userTable } from '#database/schema/authentication';
-import { notification, userPreferences } from '#modules/notifications/schema';
-import { lessonCohortMTM } from '#modules/timetable/schema';
-import { linkedTeacherExists } from '#utils/notifications/channel-defaults';
-import { enqueue } from '#utils/notifications/queue';
+import { db } from '@/database';
+import { user as userTable } from '@/database/schema/authentication';
+import { notification, userPreferences } from '@/modules/notifications/schema';
+import { lessonCohortMTM } from '@/modules/timetable/schema';
+import { linkedTeacherExists } from '@/utils/notifications/channel-defaults';
+import { enqueue } from '@/utils/notifications/queue';
 import type {
   AudienceUser,
   NotificationContent,
   NotificationHandler,
   NotificationPreferences,
   NotificationType,
-} from '#utils/notifications/types';
+} from '@/utils/notifications/types';
 import {
   completePreferences,
   isNotificationAllowed,
   resolveEmailAllowed,
-} from '#utils/notifications/types';
+} from '@/utils/notifications/types';
 
 const logger = getLogger(['chronos', 'notifications', 'engine']);
 

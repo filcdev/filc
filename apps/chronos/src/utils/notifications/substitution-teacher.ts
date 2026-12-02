@@ -8,7 +8,7 @@ import {
 } from '@filcdev/i18n';
 import type { EmailDetail } from '@filcdev/mail';
 import { eq, inArray } from 'drizzle-orm';
-import { db } from '#database';
+import { db } from '@/database';
 import {
   classroom,
   cohort,
@@ -17,7 +17,7 @@ import {
   period,
   subject,
   teacher,
-} from '#modules/timetable/schema';
+} from '@/modules/timetable/schema';
 import { uniqueStrings } from './strings';
 import { resolveTeacherUserAudience } from './teacher-audience';
 import type { AudienceUser, NotificationContent } from './types';

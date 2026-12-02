@@ -1,10 +1,13 @@
 import { eq } from 'drizzle-orm';
-import { db } from '#database';
-import { substitution, substitutionLessonMTM } from '#modules/timetable/schema';
+import { db } from '@/database';
+import {
+  substitution,
+  substitutionLessonMTM,
+} from '@/modules/timetable/schema';
 import {
   loadSubstitutionTeacherPayload,
   type SubstitutionTeacherPayload,
-} from '#utils/notifications/substitution-teacher';
+} from '@/utils/notifications/substitution-teacher';
 
 /** The payload both timetable substitution handlers consume. */
 export type SubstitutionNotificationPayload = SubstitutionTeacherPayload & {

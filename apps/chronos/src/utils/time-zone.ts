@@ -3,8 +3,8 @@
  * when `CHRONOS_TIME_ZONE` is unset. Runtime code reads the configured zone from
  * `env.timeZone`; this constant only supplies the default.
  *
- * Kept in this leaf module (no app imports) so `#utils/environment` can import
- * it without a cycle through `#utils/date`.
+ * Kept in this leaf module (no app imports) so `@/utils/environment` can import
+ * it without a cycle through `@/utils/date`.
  */
 export const DEFAULT_TIME_ZONE = 'Europe/Budapest' as const;
 
