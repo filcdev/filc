@@ -14,6 +14,7 @@ import { Spinner } from '@filcdev/ui/components/spinner';
 import { cn } from '@filcdev/ui/lib/utils';
 import { useEffect, useId, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import {
   initialNotificationPreferencesState,
   notificationPreferencesReducer,
@@ -144,7 +145,7 @@ export function NotificationsPane({
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1">
-            <h3 className="font-medium text-sm">{t('preferences.channels')}</h3>
+            <h3 className="text-sm font-medium">{t('preferences.channels')}</h3>
             <p className="text-muted-foreground text-xs">
               {t('preferences.channelsDescription')}
             </p>
@@ -155,12 +156,12 @@ export function NotificationsPane({
               // and the row never changes size or alignment.
               '-mx-2 flex items-start justify-between gap-4 rounded-lg px-2 py-2',
               highlightChannel === 'email' &&
-                'bg-primary/5 ring-2 ring-primary/40'
+                'bg-primary/5 ring-primary/40 ring-2'
             )}
           >
             <div className="space-y-0.5">
               <label
-                className="cursor-pointer font-medium text-sm leading-none"
+                className="cursor-pointer text-sm leading-none font-medium"
                 htmlFor={`${idPrefix}-channel-emailEnabled`}
               >
                 {t('preferences.emailEnabled')}
@@ -178,7 +179,7 @@ export function NotificationsPane({
           <div className="ml-6 flex items-start justify-between gap-4">
             <div className="space-y-0.5">
               <label
-                className="cursor-pointer font-medium text-sm leading-none"
+                className="cursor-pointer text-sm leading-none font-medium"
                 htmlFor={announcementEmailId}
               >
                 {t('preferences.announcementEmail')}
@@ -195,7 +196,7 @@ export function NotificationsPane({
             />
           </div>
           <div className="space-y-1 border-t pt-4">
-            <h3 className="font-medium text-sm">{t('preferences.types')}</h3>
+            <h3 className="text-sm font-medium">{t('preferences.types')}</h3>
             <p className="text-muted-foreground text-xs">
               {t('preferences.typesDescription')}
             </p>
@@ -207,7 +208,7 @@ export function NotificationsPane({
                 <div className="space-y-0.5">
                   <label
                     className={cn(
-                      'font-medium text-sm leading-none',
+                      'text-sm leading-none font-medium',
                       // A disabled row is not a control the user can operate,
                       // so it does not offer a pointer either.
                       alwaysOnKey ? undefined : 'cursor-pointer'

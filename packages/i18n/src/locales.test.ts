@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+
 import en from './locales/en/notifications.json';
 import hu from './locales/hu/notifications.json';
 

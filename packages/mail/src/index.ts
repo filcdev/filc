@@ -1,7 +1,5 @@
-// biome-ignore-all lint/performance/noBarrelFile: this package's `exports` map
-// points only at this file, so it is the one place the transports and the
-// template surface can be reached from.
 import { createTransport } from 'nodemailer';
+
 import { fetchEntraAccessToken } from './entra';
 import { assertSafeHeaders } from './headers';
 import { renderNotification } from './templates/notification';
@@ -40,8 +38,10 @@ export const createMailTransport = (config: SmtpConfig): MailTransport => {
         ? {
             provisionCallback: (_user, _renew, callback) => {
               fetchEntraAccessToken(auth.entra).then(
+                // oxlint-disable-next-line promise/no-callback-in-promise -- nodemailer's provisionCallback is callback-based
                 ({ expires, token }) => callback(null, token, expires),
                 (error: unknown) =>
+                  // oxlint-disable-next-line promise/no-callback-in-promise -- nodemailer's provisionCallback is callback-based
                   callback(
                     error instanceof Error ? error : new Error(String(error))
                   )

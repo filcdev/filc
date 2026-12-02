@@ -6,6 +6,7 @@ import { CalendarClock, CircleCheck, KeyRound, RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { z } from 'zod';
+
 import { AdminApiKeysTable } from '@/components/admin/api-keys-table';
 import { StatCard } from '@/components/admin/stat-card';
 import { PermissionGuard } from '@/components/util/permission-guard';
@@ -111,7 +112,7 @@ function AdminApiKeysContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-bold text-3xl tracking-tight">
+        <h1 className="text-3xl font-bold tracking-tight">
           {t('adminApiKeys.title')}
         </h1>
         <p className="text-muted-foreground">{t('adminApiKeys.description')}</p>

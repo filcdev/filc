@@ -1,8 +1,9 @@
 import { createInstance, type TFunction } from 'i18next';
+
 import { type Locale, resources } from './resources';
 
 // The package entry point is the one place that re-exports the public surface.
-// biome-ignore lint/performance/noBarrelFile: package entry point
+// oxlint-disable-next-line oxc/no-barrel-file -- package entry point
 export {
   formatMailDate,
   formatMailDateWithWeekday,

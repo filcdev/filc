@@ -1,4 +1,5 @@
 import { S3Client, type S3File } from 'bun';
+
 import { env } from '#utils/environment';
 
 /** Storage is optional: without a full config, uploads are refused and images cannot be served. */

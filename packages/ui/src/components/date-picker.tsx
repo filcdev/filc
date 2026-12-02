@@ -1,6 +1,7 @@
 import { Calendar as CalendarIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import type { Matcher } from 'react-day-picker';
+
 import { cn } from '../lib/utils';
 import { Button } from './button';
 import { Calendar } from './calendar';
@@ -87,7 +88,7 @@ export function DatePicker({
         translate="no"
       >
         {title ? (
-          <div className="border-b px-3 pt-3 pb-2 font-medium text-sm">
+          <div className="border-b px-3 pt-3 pb-2 text-sm font-medium">
             {title}
           </div>
         ) : null}

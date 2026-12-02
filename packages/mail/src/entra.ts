@@ -1,4 +1,5 @@
 import { z } from 'zod';
+
 import type { AccessToken, EntraCredentials } from './types';
 
 const MICROSOFT_AUTHORITY = 'https://login.microsoftonline.com';

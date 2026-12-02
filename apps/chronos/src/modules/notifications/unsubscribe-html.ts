@@ -1,7 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
+
 import { unsubscribeSchema } from '@filcdev/api/domains/notifications';
 import { getLogger } from '@logtape/logtape';
 import { eq } from 'drizzle-orm';
+
 import { db } from '#database';
 import { userPreferences } from '#modules/notifications/schema';
 import { channelDefaultsForUser } from '#utils/notifications/channel-defaults';

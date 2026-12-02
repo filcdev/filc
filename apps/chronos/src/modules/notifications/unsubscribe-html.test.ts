@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, mock } from 'bun:test';
+
 import { userPreferences } from '#modules/notifications/schema';
 import { teacher } from '#modules/timetable/schema';
 import {
@@ -109,12 +110,10 @@ mock.module('#utils/environment', () => ({
   },
 }));
 
-const { handleUnsubscribe } = await import(
-  '#modules/notifications/unsubscribe-html'
-);
-const { generateUnsubscribeToken } = await import(
-  '#utils/notifications/providers/smtp'
-);
+const { handleUnsubscribe } =
+  await import('#modules/notifications/unsubscribe-html');
+const { generateUnsubscribeToken } =
+  await import('#utils/notifications/providers/smtp');
 
 const USER_ID = '8f2f4f1e-9b3d-4c5a-8a7e-1d2c3b4a5f60';
 

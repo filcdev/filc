@@ -3,6 +3,7 @@ import { permissions } from '@filcdev/api/permissions';
 import { getLogger } from '@logtape/logtape';
 import { ORPCError } from '@orpc/server';
 import { and, asc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
+
 import { db } from '#database';
 import { requireAuthorization } from '#middleware/auth';
 import { recordActivity } from '#modules/activity-log/utils/record';
@@ -321,7 +322,6 @@ export const getAllSubstitutions = base.timetable.substitutions.list.handler(
         // is only ever displayed by name, so the email and linked user account
         // stay in the database. `id` must stay first — drizzle nulls a
         // left-joined nested object whose first selected column is NULL.
-        // biome-ignore assist/source/useSortedKeys: see above
         teacher: {
           id: teacher.id,
           firstName: teacher.firstName,
@@ -401,7 +401,6 @@ export const getRelevantSubstitutions =
         )`.as('lessons'),
         substitution,
         // Public shape: unauthenticated response, name only (see `list`).
-        // biome-ignore assist/source/useSortedKeys: `id` must be first — drizzle nulls a left-joined nested object whose first selected column is NULL
         teacher: {
           id: teacher.id,
           firstName: teacher.firstName,
@@ -439,7 +438,6 @@ export const getRelevantSubstitutionsForCohort =
         )`.as('lessons'),
         substitution,
         // Public shape: unauthenticated response, name only (see `list`).
-        // biome-ignore assist/source/useSortedKeys: `id` must be first — drizzle nulls a left-joined nested object whose first selected column is NULL
         teacher: {
           id: teacher.id,
           firstName: teacher.firstName,

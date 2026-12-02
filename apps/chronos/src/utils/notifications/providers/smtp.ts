@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+
 import { createTranslator } from '@filcdev/i18n';
 import {
   createGraphTransport,
@@ -12,6 +13,7 @@ import {
   type SmtpAuth,
 } from '@filcdev/mail';
 import { getLogger } from '@logtape/logtape';
+
 import { env } from '#utils/environment';
 import { mailLocale } from '#utils/notifications/locale';
 import type { NotificationType } from '#utils/notifications/types';

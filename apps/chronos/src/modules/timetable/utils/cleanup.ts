@@ -1,5 +1,6 @@
 import { getLogger } from '@logtape/logtape';
 import { asc, inArray } from 'drizzle-orm';
+
 import { db } from '#database';
 import { user } from '#database/schema/authentication';
 import {

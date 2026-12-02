@@ -1,4 +1,5 @@
 import { afterAll, describe, expect, it, mock } from 'bun:test';
+
 import type { Messaging } from 'firebase-admin/messaging';
 
 /**
