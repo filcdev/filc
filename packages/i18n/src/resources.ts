@@ -17,7 +17,6 @@ export type Locale = 'en' | 'hu';
 
 declare module 'i18next' {
   // Module augmentation merges an interface; a type alias cannot.
-  // biome-ignore lint/style/useConsistentTypeDefinitions: declaration merging needs an interface
   interface CustomTypeOptions {
     defaultNS: 'notifications';
     resources: { notifications: typeof en };

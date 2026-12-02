@@ -155,8 +155,7 @@ export function parsePetrikNewsFeed(xml: string): PetrikNewsItem[] {
   }
 
   const channel = (parsed as { rss?: unknown })?.rss as
-    | { channel?: unknown }
-    | undefined;
+    { channel?: unknown } | undefined;
   if (!channel?.channel || typeof channel.channel !== 'object') {
     return [];
   }

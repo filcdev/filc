@@ -10,6 +10,7 @@ import {
 import { cn } from '@filcdev/ui/lib/utils';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { useSettingsDialog } from '@/components/settings-dialog-store';
 import {
   type NotificationItem,
@@ -69,7 +70,7 @@ export function NotificationViewerDialog({
     if (open && notification && !notification.read) {
       markReadMutation.mutate({ id: notification.id });
     }
-  }, [open, notification, markReadMutation.mutate]);
+  }, [open, notification, markReadMutation]);
 
   if (!notification) {
     return null;
@@ -90,7 +91,7 @@ export function NotificationViewerDialog({
           </div>
         </DialogHeader>
 
-        <p className="whitespace-pre-wrap text-sm">{notification.content}</p>
+        <p className="text-sm whitespace-pre-wrap">{notification.content}</p>
 
         {highlights.length > 0 && (
           <NotificationHighlights className="gap-1.5" highlights={highlights} />
@@ -101,13 +102,13 @@ export function NotificationViewerDialog({
             {details.map((detail, index) => (
               <div
                 className="flex items-start justify-between gap-4 px-3 py-1.5"
-                // biome-ignore lint/suspicious/noArrayIndexKey: two rows can carry the same label, so the position is part of the identity
+                // oxlint-disable-next-line react/no-array-index-key -- two rows can carry the same label, so the position is part of the identity
                 key={`${detail.label}-${index}`}
               >
-                <dt className="text-muted-foreground uppercase tracking-wide">
+                <dt className="text-muted-foreground tracking-wide uppercase">
                   {detail.label}
                 </dt>
-                <dd className="min-w-0 break-words text-right">
+                <dd className="min-w-0 text-right break-words">
                   {detail.value}
                 </dd>
               </div>

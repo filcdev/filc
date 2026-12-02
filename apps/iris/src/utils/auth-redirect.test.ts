@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+
 import { callbackUrlWithRedirect, resolveReturnTo } from './auth-redirect';
 
 const ORIGIN = 'http://localhost:3000';

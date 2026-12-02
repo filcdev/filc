@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+
 import type { EmailAccent } from './types';
 
 const FONT_STACK =

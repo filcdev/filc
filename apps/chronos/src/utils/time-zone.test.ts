@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+
 import {
   cutoffLiteral,
   formatDateInTimeZone,
@@ -7,7 +8,7 @@ import {
   isTimeZone,
   offsetMinutesAt,
   startOfDayInTimeZone,
-} from '#utils/time-zone';
+} from '@/utils/time-zone';
 
 const BUDAPEST = 'Europe/Budapest';
 

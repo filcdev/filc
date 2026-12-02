@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+
 import { filterLessonsForWeek, isLessonDisplayable } from './helpers';
 import type { LessonOverlay, LessonOverlayLookup } from './lesson-overlay';
 import type { LessonItem } from './types';

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+
 import { fetchEntraAccessToken, GRAPH_SCOPE, OUTLOOK_SCOPE } from './entra';
 import type { EntraCredentials } from './types';
 

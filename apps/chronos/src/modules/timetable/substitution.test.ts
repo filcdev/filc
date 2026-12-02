@@ -1,14 +1,16 @@
 import { afterAll, beforeAll, describe, expect, it, mock } from 'bun:test';
 import process from 'node:process';
+
 import { eq, inArray } from 'drizzle-orm';
-import type { ChronosContext } from '#_types/globals';
+
+import type { ChronosContext } from '@/_types/globals';
 
 /**
  * Manual substitutions over the real helpers and handlers: a manual lesson is
  * reused when the slot already has one, created as `origin = 'manual'` when it
  * does not, and removed with its last substitution. The database tests skip
  * when the app has no database configured, and the modules are imported lazily
- * because `#database` parses the env at import time.
+ * because `@/database` parses the env at import time.
  */
 const hasDatabase = Boolean(process.env.CHRONOS_DATABASE_URL);
 
@@ -17,27 +19,27 @@ const noop = () => undefined;
 // The guards and the audit/notification side effects are not what these tests
 // prove, and the notification dispatcher arms timers that would keep the test
 // process alive.
-mock.module('#utils/authorization', () => ({
+mock.module('@/utils/authorization', () => ({
   getUserPermissions: async () => [],
   getUserPermissionsBulk: async () => new Map(),
   rbac: { can: () => true, registerPermission: noop },
   userHasPermission: async () => true,
 }));
-mock.module('#utils/notifications/engine', () => ({
+mock.module('@/utils/notifications/engine', () => ({
   cancelPendingNotification: noop,
   dispatchPendingNotification: noop,
   enrichUsersWithLanguage: async (users: unknown) => users,
 }));
-mock.module('#modules/activity-log/utils/record', () => ({
+mock.module('@/modules/activity-log/utils/record', () => ({
   recordActivity: async () => undefined,
 }));
 
 const loadModules = async () => {
   const [database, schema, substitution, movedLesson] = await Promise.all([
-    import('#database'),
-    import('#modules/timetable/schema'),
-    import('#modules/timetable/substitution'),
-    import('#modules/timetable/moved-lesson'),
+    import('@/database'),
+    import('@/modules/timetable/schema'),
+    import('@/modules/timetable/substitution'),
+    import('@/modules/timetable/moved-lesson'),
   ]);
   return { ...database, ...schema, ...substitution, ...movedLesson };
 };
@@ -456,7 +458,7 @@ describe.skipIf(!hasDatabase)('manual substitutions', () => {
   it('rejects a manual lesson as a moved-lesson source', async () => {
     // A moved lesson only accepts lessons from the active timetable, so make
     // this world the active one.
-    const { toDateOnlyString } = await import('#utils/date');
+    const { toDateOnlyString } = await import('@/utils/date');
     const world = await createWorld(toDateOnlyString(new Date()));
 
     try {

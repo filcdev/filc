@@ -2,6 +2,7 @@ import { Button } from '@filcdev/ui/components/button';
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { useUnsubscribe } from '@/hooks/notifications';
 
 export const Route = createFileRoute('/_public/unsubscribe')({
@@ -58,15 +59,15 @@ function UnsubscribePage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/50 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-card p-8 text-center shadow-2xl">
-        <h1 className="font-bold text-2xl">{titleMap[status]}</h1>
-        <p className="mt-4 text-muted-foreground">
+    <div className="bg-muted/50 flex min-h-screen items-center justify-center p-4">
+      <div className="bg-card w-full max-w-md rounded-2xl p-8 text-center shadow-2xl">
+        <h1 className="text-2xl font-bold">{titleMap[status]}</h1>
+        <p className="text-muted-foreground mt-4">
           {status === 'loading'
             ? t('common.loading')
             : message || t('unsubscribe.description')}
         </p>
-        <p className="mt-2 text-muted-foreground text-xs">
+        <p className="text-muted-foreground mt-2 text-xs">
           {t('unsubscribe.systemMessageNote')}
         </p>
         {status === 'done' && token && userId && !message && (

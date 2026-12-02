@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+
 import {
   applyPreferencesPatch,
   completePreferences,
@@ -6,7 +7,7 @@ import {
   isNotificationAllowed,
   type NotificationPreferences,
   resolveEmailAllowed,
-} from '#utils/notifications/types';
+} from '@/utils/notifications/types';
 
 /** The pre-split unsubscribe state: the master switch off, no email flag. */
 const LEGACY_OFF = { channelsEnabled: false };

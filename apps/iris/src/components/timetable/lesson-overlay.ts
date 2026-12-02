@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+
 import type { MovedLessonItem } from '@/hooks/moved-lessons';
 import type { SubstitutionItem } from '@/hooks/substitutions';
 import {
@@ -6,6 +7,7 @@ import {
   formatShortWeekday,
   getLocalizedWeekdayName,
 } from '@/utils/date-locale';
+
 import type { FilterType, LessonItem } from './types';
 
 export type LessonOverlayTone = 'cancelled' | 'substitution' | 'moved';

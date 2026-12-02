@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import { interpretFcmBatch } from '#utils/notifications/fcm-outcome';
-import { isChannelSatisfied } from '#utils/notifications/queue-outcome';
+
+import { interpretFcmBatch } from '@/utils/notifications/fcm-outcome';
+import { isChannelSatisfied } from '@/utils/notifications/queue-outcome';
 
 const delivered = { success: true };
 const failed = (code: string) => ({ error: { code }, success: false });
