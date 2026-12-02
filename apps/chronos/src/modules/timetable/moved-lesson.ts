@@ -1,6 +1,6 @@
 import { permissions } from '@filcdev/api/permissions';
 import { ORPCError } from '@orpc/server';
-import { and, eq, gte, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, ne, or, sql } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
@@ -75,7 +75,10 @@ const ensureLessonsExist = async (
       timetableId
         ? and(
             inArray(lesson.id, lessonIds),
-            eq(lesson.timetableId, timetableId)
+            eq(lesson.timetableId, timetableId),
+            // Manual rows carry a manual substitution, not a real lesson a
+            // moved lesson may use as its source.
+            ne(lesson.origin, 'manual')
           )
         : sql`false`
     );

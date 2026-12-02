@@ -563,7 +563,7 @@ export const createSubstitution = base.timetable.substitutions.create
 
 // Find an existing lesson that matches the manual substitution parameters, or
 // create one if none exists yet. Returns the lesson id.
-async function findOrCreateManualLesson(
+export async function findOrCreateManualLesson(
   tx: TxOrDb,
   params: {
     cohortId: string;
@@ -603,7 +603,7 @@ async function findOrCreateManualLesson(
         eq(lesson.dayDefinitionId, dayDefinitionId),
         eq(lesson.periodId, periodId),
         subjectCondition,
-        // teacherIds is a text array; check it contains exactly the teacher
+        // teacherIds is a text array; check it contains the teacher
         sql`${lesson.teacherIds} @> ARRAY[${teacherId}]::text[]`
       )
     )
@@ -613,19 +613,79 @@ async function findOrCreateManualLesson(
     return existing[0]?.lessonId ?? '';
   }
 
+  // A manual substitution may leave the subject empty, or name a subject the
+  // stored lesson does not carry. The slot itself is still the same lesson, so
+  // match it by teacher + slot alone and prefer the row that has a subject.
+  const sameSlot = await tx
+    .select({ lessonId: lessonCohortMTM.lessonId })
+    .from(lessonCohortMTM)
+    .innerJoin(lesson, eq(lessonCohortMTM.lessonId, lesson.id))
+    .where(
+      and(
+        eq(lessonCohortMTM.cohortId, cohortId),
+        eq(lesson.timetableId, timetableId),
+        eq(lesson.dayDefinitionId, dayDefinitionId),
+        eq(lesson.periodId, periodId),
+        ne(lesson.origin, 'manual'),
+        sql`${lesson.teacherIds} @> ARRAY[${teacherId}]::text[]`
+      )
+    )
+    .orderBy(sql`${lesson.subjectId} nulls last`, asc(lesson.id))
+    .limit(1);
+
+  if (sameSlot.length > 0) {
+    return sameSlot[0]?.lessonId ?? '';
+  }
+
+  // A new lesson must reference a week and term. Copy them from the timetable's
+  // own lessons — the same day/period first, then any lesson — and only fall
+  // back to the caller's global rows when the timetable has no lessons at all.
+  const [sameSlotDefinition] = await tx
+    .select({
+      termDefinitionId: lesson.termDefinitionId,
+      weeksDefinitionId: lesson.weeksDefinitionId,
+    })
+    .from(lesson)
+    .where(
+      and(
+        eq(lesson.timetableId, timetableId),
+        eq(lesson.dayDefinitionId, dayDefinitionId),
+        eq(lesson.periodId, periodId)
+      )
+    )
+    .orderBy(asc(lesson.id))
+    .limit(1);
+
+  const [timetableDefinition] = sameSlotDefinition
+    ? [sameSlotDefinition]
+    : await tx
+        .select({
+          termDefinitionId: lesson.termDefinitionId,
+          weeksDefinitionId: lesson.weeksDefinitionId,
+        })
+        .from(lesson)
+        .where(eq(lesson.timetableId, timetableId))
+        .orderBy(asc(lesson.id))
+        .limit(1);
+
   const lessonId = crypto.randomUUID();
   await tx.insert(lesson).values({
     classroomIds: [],
     dayDefinitionId,
     groupsIds: [],
     id: lessonId,
+    origin: 'manual',
     periodId,
     periodsPerWeek: 1,
     subjectId,
     teacherIds: [teacherId],
-    termDefinitionId,
+    termDefinitionId: timetableDefinition
+      ? timetableDefinition.termDefinitionId
+      : termDefinitionId,
     timetableId,
-    weeksDefinitionId,
+    weeksDefinitionId: timetableDefinition
+      ? timetableDefinition.weeksDefinitionId
+      : weeksDefinitionId,
   });
   await tx.insert(lessonCohortMTM).values({ cohortId, lessonId });
   return lessonId;
@@ -988,11 +1048,52 @@ export const deleteSubstitution = base.timetable.substitutions.delete
       throw notFound('Substitution not found');
     }
 
-    // The many-to-many relationships will be automatically deleted due to the CASCADE constraint
-    const [deletedSubstitution] = await db
-      .delete(substitution)
-      .where(eq(substitution.id, id))
-      .returning();
+    const deletedSubstitution = await db.transaction(async (tx) => {
+      const linkedLessons = await tx
+        .select({ lessonId: substitutionLessonMTM.lessonId })
+        .from(substitutionLessonMTM)
+        .where(eq(substitutionLessonMTM.substitutionId, id));
+
+      // The many-to-many relationships are automatically deleted due to the
+      // CASCADE constraint.
+      const [deleted] = await tx
+        .delete(substitution)
+        .where(eq(substitution.id, id))
+        .returning();
+
+      if (!deleted) {
+        return null;
+      }
+
+      const lessonIds = linkedLessons.map((link) => link.lessonId);
+      if (lessonIds.length > 0) {
+        // A manual lesson exists only for its substitutions. Delete the ones
+        // this delete orphaned, but keep any still linked elsewhere.
+        const remainingLinks = await tx
+          .select({ lessonId: substitutionLessonMTM.lessonId })
+          .from(substitutionLessonMTM)
+          .where(inArray(substitutionLessonMTM.lessonId, lessonIds));
+        const stillLinked = new Set(
+          remainingLinks.map((link) => link.lessonId)
+        );
+        const orphanedManualLessonIds = lessonIds.filter(
+          (lessonId) => !stillLinked.has(lessonId)
+        );
+
+        if (orphanedManualLessonIds.length > 0) {
+          await tx
+            .delete(lesson)
+            .where(
+              and(
+                inArray(lesson.id, orphanedManualLessonIds),
+                eq(lesson.origin, 'manual')
+              )
+            );
+        }
+      }
+
+      return deleted;
+    });
 
     if (!deletedSubstitution) {
       throw notFound('Substitution not found');

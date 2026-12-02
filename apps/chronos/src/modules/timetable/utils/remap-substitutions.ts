@@ -1,4 +1,4 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, ne } from 'drizzle-orm';
 
 import type { db } from '@/database';
 import {
@@ -187,7 +187,14 @@ export const remapSubstitutionLessonsToTimetable = async (
     })
     .from(substitutionLessonMTM)
     .innerJoin(lesson, eq(substitutionLessonMTM.lessonId, lesson.id))
-    .where(eq(lesson.timetableId, sourceTimetableId));
+    .where(
+      and(
+        eq(lesson.timetableId, sourceTimetableId),
+        // A manual lesson has no equivalent in another timetable; its link is
+        // dropped with the timetable rather than remapped.
+        ne(lesson.origin, 'manual')
+      )
+    );
 
   if (sourceLinks.length === 0) {
     return {
@@ -204,7 +211,9 @@ export const remapSubstitutionLessonsToTimetable = async (
     tx
       .select(lessonIdentitySelection)
       .from(lesson)
-      .where(inArray(lesson.id, sourceLessonIds)),
+      .where(
+        and(inArray(lesson.id, sourceLessonIds), ne(lesson.origin, 'manual'))
+      ),
     tx
       .select(lessonIdentitySelection)
       .from(lesson)

@@ -1,0 +1,2 @@
+ALTER TABLE "lesson" ADD COLUMN "origin" text DEFAULT 'import' NOT NULL;--> statement-breakpoint
+ALTER TABLE "lesson" ADD CONSTRAINT "lesson_origin_valid" CHECK ("lesson"."origin" IN ('import', 'manual'));
