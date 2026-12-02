@@ -233,6 +233,11 @@ export function useTimetableUserSettings(enabled: boolean) {
  */
 export const publicTimetableSearchSchema = z.object({
   cohort: z.string().optional(),
+  /** The week to overlay, as `YYYY-MM-DD`; any day of that week. */
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
   room: z.string().optional(),
   teacher: z.string().optional(),
   timetable: z.string().optional(),

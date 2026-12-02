@@ -7,8 +7,10 @@ import {
 } from '@filcdev/ui/components/toggle-group';
 import { Building2, GraduationCap, Printer, UserRound } from 'lucide-react';
 import { useState } from 'react';
+import { enUS } from 'react-day-picker/locale/en-US';
+import { hu } from 'react-day-picker/locale/hu';
 import { useTranslation } from 'react-i18next';
-import { getIntlLocale } from '@/utils/date-locale';
+import { formatHungarianWeekdayName, getIntlLocale } from '@/utils/date-locale';
 import { FilterCombobox } from './filter-combobox';
 import type { WeekFilter } from './helpers';
 import { TimetableSelector } from './timetable-selector';
@@ -184,6 +186,7 @@ export function FilterBar({
 }) {
   const { i18n, t } = useTranslation();
   const [comboboxOpen, setComboboxOpen] = useState(false);
+  const hungarian = (i18n.language ?? 'hu').toLowerCase().startsWith('hu');
 
   const filterOptions = getFilterOptions(activeFilter, {
     classrooms,
@@ -281,8 +284,15 @@ export function FilterBar({
           title={t('timetable.changeWeek')}
         >
           <DatePicker
+            ariaLabel={t('timetable.changeWeek')}
+            calendarLocale={hungarian ? hu : enUS}
             date={selectedDate}
             disabled={disabled}
+            formatters={
+              hungarian
+                ? { formatWeekdayName: formatHungarianWeekdayName }
+                : undefined
+            }
             locale={getIntlLocale(i18n.language)}
             onDateChange={(date) => {
               if (date) {

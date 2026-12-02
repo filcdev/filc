@@ -1,7 +1,6 @@
 import { Calendar as CalendarIcon } from 'lucide-react';
+import type { ComponentProps } from 'react';
 import type { Matcher } from 'react-day-picker';
-import { enUS } from 'react-day-picker/locale/en-US';
-import { hu } from 'react-day-picker/locale/hu';
 import { cn } from '../lib/utils';
 import { Button } from './button';
 import { Calendar } from './calendar';
@@ -17,13 +16,13 @@ type DatePickerProps = {
   title?: string;
   /** BCP-47 tag used for the month names and the trigger label, e.g. `hu-HU`. */
   locale: string;
+  /** Optional day-picker locale; defaults to a bare `{ code: locale }`. */
+  calendarLocale?: ComponentProps<typeof Calendar>['locale'];
+  /** Optional day-picker formatters, e.g. the app's own weekday labels. */
+  formatters?: ComponentProps<typeof Calendar>['formatters'];
+  /** Accessible name for the trigger, when its visible text is just a date. */
+  ariaLabel?: string;
 };
-
-// Indexed by JS weekday (Sunday first), so `getDay()` maps directly.
-const HUNGARIAN_WEEKDAYS = ['Va', 'Hé', 'Ke', 'Sze', 'Csü', 'Pé', 'Szo'];
-
-const formatHungarianWeekday = (weekday: Date): string =>
-  HUNGARIAN_WEEKDAYS[weekday.getDay()] ?? '';
 
 function toLocalNoon(date: Date) {
   return new Date(
@@ -45,15 +44,20 @@ export function DatePicker({
   disabled = false,
   title,
   locale,
+  calendarLocale,
+  formatters,
+  ariaLabel,
 }: DatePickerProps) {
-  const hungarian = locale.toLowerCase().startsWith('hu');
-  const dayPickerLocale = hungarian ? hu : enUS;
+  const dayPickerLocale =
+    calendarLocale ??
+    ({ code: locale } as ComponentProps<typeof Calendar>['locale']);
 
   return (
     <Popover>
       <PopoverTrigger
         render={
           <Button
+            aria-label={ariaLabel}
             className={cn(
               'w-full min-w-0 justify-start text-left font-normal',
               !date && 'text-muted-foreground'
@@ -90,11 +94,7 @@ export function DatePicker({
         <Calendar
           autoFocus
           disabled={disabledDays}
-          formatters={
-            hungarian
-              ? { formatWeekdayName: formatHungarianWeekday }
-              : undefined
-          }
+          formatters={formatters}
           locale={dayPickerLocale}
           mode="single"
           onSelect={(selectedDate) => {

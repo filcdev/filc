@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { MovedLessonItem } from '@/hooks/moved-lessons';
 import type { SubstitutionItem } from '@/hooks/substitutions';
 import {
@@ -28,17 +29,18 @@ export type LessonOverlay = {
 /** Timetable changes keyed by the id of the affected lesson. */
 export type LessonOverlayLookup = Map<string, LessonOverlay[]>;
 
-/** Moved lessons use a bright amber, independent of the active theme token. */
-export const MOVED_OVERLAY_BADGE_CLASS = 'bg-[#ffb900] px-1 text-black';
-export const MOVED_OVERLAY_RING_CLASS = 'ring-[#ffb900]/60';
-export const MOVED_OVERLAY_SOFT_CLASS = 'bg-[#ffb900]/15';
+/** Moved lessons use the theme's warning colour. */
+export const MOVED_OVERLAY_BADGE_CLASS =
+  'bg-warning px-1 text-warning-foreground';
+export const MOVED_OVERLAY_RING_CLASS = 'ring-warning/60';
+export const MOVED_OVERLAY_SOFT_CLASS = 'bg-warning/15';
 
 export const overlayTextClass = (tone: LessonOverlayTone): string => {
   if (tone === 'cancelled') {
     return 'text-destructive';
   }
   if (tone === 'moved') {
-    return 'text-[#ffb900]';
+    return 'text-warning';
   }
   return 'text-primary';
 };
@@ -59,18 +61,17 @@ export const dominantOverlayTone = (
   return 'moved';
 };
 
-type Translator = (
-  key: string,
-  options?: { name?: string; target?: string }
-) => string;
-
-/** Monday–Friday of the week containing `date`, as local `YYYY-MM-DD` keys. */
-function getSchoolWeekDates(date: Date): Set<string> {
+/**
+ * Every date of the week containing `date`, Monday first, as local
+ * `YYYY-MM-DD` keys. All seven days, not Monday–Friday: a timetable may teach
+ * on Saturday and the API does not say which days it uses.
+ */
+export function getSchoolWeekDates(date: Date): Set<string> {
   const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
 
   const dates = new Set<string>();
-  for (let dayOffset = 0; dayOffset < 5; dayOffset++) {
+  for (let dayOffset = 0; dayOffset < 7; dayOffset++) {
     const day = new Date(monday);
     day.setDate(monday.getDate() + dayOffset);
     dates.add(formatIsoDateOnly(day));
@@ -85,7 +86,7 @@ const formatChangeDay = (date: Date, language: string | undefined): string =>
 function formatMoveTarget(
   item: MovedLessonItem,
   language: string | undefined,
-  t: Translator
+  t: TFunction
 ): string {
   const day = item.dayDefinition
     ? getLocalizedWeekdayName(
@@ -105,13 +106,13 @@ function formatMoveTarget(
   return [day, period, room].filter(Boolean).join(' ');
 }
 
-const isInWeek = (date: Date, weekDates: Set<string>): boolean =>
+const isInWeek = (date: Date, weekDates: ReadonlySet<string>): boolean =>
   weekDates.has(formatIsoDateOnly(date));
 
 function substitutionOverlay(
   item: SubstitutionItem,
   language: string | undefined,
-  t: Translator
+  t: TFunction
 ): LessonOverlay {
   const cancelled = item.teacher === null;
   const fullName = item.teacher
@@ -133,7 +134,7 @@ function substitutionOverlay(
 function movedLessonOverlay(
   item: MovedLessonItem,
   language: string | undefined,
-  t: Translator
+  t: TFunction
 ): LessonOverlay {
   const target = formatMoveTarget(item, language, t);
 
@@ -152,7 +153,7 @@ function movedLessonOverlay(
 function formatMoveSource(
   item: MovedLessonItem,
   language: string | undefined,
-  t: Translator
+  t: TFunction
 ): string {
   const source = item.lessons.find((lesson) => lesson !== null) ?? null;
   const day = source?.day
@@ -183,11 +184,11 @@ function formatMoveSource(
     .join(' ');
 }
 
-/** The overlay hung on a card rendered at a move's *target* room and slot. */
+/** The overlay hung on a card rendered at a move's *target* slot. */
 function movedInOverlay(
   item: MovedLessonItem,
   language: string | undefined,
-  t: Translator
+  t: TFunction
 ): LessonOverlay {
   const source = formatMoveSource(item, language, t);
 
@@ -218,6 +219,27 @@ function addForLessons(
 }
 
 /**
+ * Whether a change belongs to the timetable on screen: at least one of its
+ * linked or manual cohorts is part of that timetable. A change that does not
+ * (a substitute teaching another timetable on the same day) must not inject a
+ * card into this grid.
+ */
+const belongsToTimetable = (
+  lessons: readonly LessonItem[],
+  manual: MovedLessonItem['manual'],
+  timetableCohortIds: ReadonlySet<string>
+): boolean => {
+  if (timetableCohortIds.size === 0) {
+    return true;
+  }
+  const cohorts = [
+    ...lessons.flatMap((lesson) => lesson.cohorts),
+    ...(manual?.cohorts ?? []),
+  ];
+  return cohorts.some((cohort) => timetableCohortIds.has(cohort.id));
+};
+
+/**
  * Build the lookup for the school week containing the selected date. Both
  * public lists carry the same enriched lessons as the timetable endpoints, so
  * the lesson id is the exact join key — no backend change is needed.
@@ -225,11 +247,10 @@ function addForLessons(
 export function buildLessonOverlayLookup(
   substitutions: SubstitutionItem[] | undefined,
   movedLessons: MovedLessonItem[] | undefined,
-  selectedDate: Date,
+  weekDates: ReadonlySet<string>,
   language: string | undefined,
-  t: Translator
+  t: TFunction
 ): LessonOverlayLookup {
-  const weekDates = getSchoolWeekDates(selectedDate);
   const lookup: LessonOverlayLookup = new Map();
 
   for (const item of substitutions ?? []) {
@@ -260,9 +281,10 @@ type OverlayExtrasParams = {
   activeSelectionId: string | null;
   language: string | undefined;
   movedLessons?: MovedLessonItem[];
-  selectedDate: Date;
   substitutions?: SubstitutionItem[];
-  t: Translator;
+  t: TFunction;
+  timetableCohortIds: ReadonlySet<string>;
+  weekDates: ReadonlySet<string>;
 };
 
 type OverlayExtras = {
@@ -274,8 +296,9 @@ type ExtraBuilderParams = {
   extras: OverlayExtras;
   language: string | undefined;
   selectionId: string;
-  t: Translator;
-  weekDates: Set<string>;
+  t: TFunction;
+  timetableCohortIds: ReadonlySet<string>;
+  weekDates: ReadonlySet<string>;
 };
 
 const createExtras = (): OverlayExtras => ({
@@ -322,6 +345,9 @@ function addSubstituteExtras(
   if (!isInWeek(item.substitution.date, params.weekDates)) {
     return;
   }
+  if (!belongsToTimetable(item.lessons, null, params.timetableCohortIds)) {
+    return;
+  }
 
   const overlay = substitutionOverlay(item, params.language, params.t);
 
@@ -335,101 +361,193 @@ function addSubstituteExtras(
     ) {
       continue;
     }
+    // On the substitute's own timetable the useful name is whose lesson they
+    // are taking, not their own name back again.
+    const originals = lesson.teachers
+      .map((teacher) => teacher.short || teacher.name)
+      .filter(Boolean)
+      .join(', ');
     addExtraLesson(
       params.extras,
       {
         ...lesson,
         id: `substitute:${item.substitution.id}:${lesson.id}`,
       },
-      overlay
+      originals
+        ? {
+            ...overlay,
+            detail: params.t('timetable.substitutingFor', { name: originals }),
+            label: `→ ${originals}`,
+          }
+        : overlay
     );
   }
 }
 
-/** A move's target room is not part of the original lesson's `classrooms`. */
-function addMoveTargetExtras(
+/** Every entity a move targets: its classes, teachers and rooms. */
+function moveTargetEntities(item: MovedLessonItem) {
+  const { classroom, lessons, manual } = item;
+  const rooms = lessons.flatMap((lesson) => lesson.classrooms);
+  const cohorts = [...(manual?.cohorts ?? [])];
+  const teachers = [...(manual?.teachers ?? [])];
+  for (const lesson of lessons) {
+    cohorts.push(...lesson.cohorts);
+    teachers.push(...lesson.teachers);
+  }
+  if (classroom) {
+    rooms.push(classroom);
+  }
+  if (manual?.sourceRoom) {
+    rooms.push(manual.sourceRoom);
+  }
+  return { cohorts, rooms, teachers };
+}
+
+const targetEntitiesFor = (item: MovedLessonItem, activeFilter: FilterType) => {
+  const target = moveTargetEntities(item);
+  if (activeFilter === 'class') {
+    return target.cohorts;
+  }
+  if (activeFilter === 'teacher') {
+    return target.teachers;
+  }
+  return target.rooms;
+};
+
+/** Whether a linked lesson belongs on the selected class/teacher timetable. */
+const lessonBelongsToSelection = (
+  lesson: LessonItem,
+  activeFilter: FilterType,
+  selectionId: string
+): boolean => {
+  if (activeFilter === 'class') {
+    return lesson.cohorts.some((cohort) => cohort.id === selectionId);
+  }
+  if (activeFilter === 'teacher') {
+    return lesson.teachers.some((teacher) => teacher.id === selectionId);
+  }
+  return true;
+};
+
+const manualTargetLesson = (
   item: MovedLessonItem,
-  params: ExtraBuilderParams
+  manual: NonNullable<MovedLessonItem['manual']>
+): LessonItem => {
+  const { classroom, dayDefinition, movedLesson, period } = item;
+  let classrooms: ReturnType<typeof toLessonRef>[] = [];
+  if (classroom) {
+    classrooms = [toLessonRef(classroom)];
+  } else if (manual.sourceRoom) {
+    classrooms = [toLessonRef(manual.sourceRoom)];
+  }
+
+  return {
+    classrooms,
+    cohorts: manual.cohorts,
+    day: dayDefinition ?? undefined,
+    groups: [],
+    groupsIds: [],
+    id: `move-manual-target:${movedLesson.id}`,
+    period: toLessonPeriod(period),
+    periodsPerWeek: 1,
+    subject: manual.subject,
+    teachers: manual.teachers,
+    termDefinitionId: null,
+    weekDefinition: null,
+    weeksDefinitionId: '',
+  };
+};
+
+function addTargetCard(
+  lesson: LessonItem,
+  item: MovedLessonItem,
+  params: ExtraBuilderParams & { activeFilter: FilterType },
+  overlay: LessonOverlay
 ): void {
-  const { classroom, dayDefinition, manual, movedLesson, period, lessons } =
-    item;
+  const { classroom, dayDefinition, movedLesson, period } = item;
+  const { activeFilter } = params;
   if (!(dayDefinition && period)) {
     return;
   }
-  if (!isInWeek(movedLesson.date, params.weekDates)) {
+  if (!lessonBelongsToSelection(lesson, activeFilter, params.selectionId)) {
     return;
   }
-
-  // A room-only move names its target room; a slot-only move keeps the
-  // lesson's own rooms, so either way the card belongs to the target slot.
-  const targetMatchesSelection = classroom
-    ? classroom.id === params.selectionId
-    : lessons.some((lesson) =>
-        lesson.classrooms.some((room) => room.id === params.selectionId)
-      );
-  if (!targetMatchesSelection) {
-    return;
-  }
-
-  const overlay = movedInOverlay(item, params.language, params.t);
-
-  for (const lesson of lessons) {
-    const classrooms = classroom ? [toLessonRef(classroom)] : lesson.classrooms;
-    const sameSlot =
-      lesson.day?.id === dayDefinition.id && lesson.period?.id === period.id;
-    // The room's own recurring card already sits in this cell and carries the
-    // move overlay; a second card would duplicate it.
-    if (
-      sameSlot &&
-      lesson.classrooms.some((room) => room.id === params.selectionId)
-    ) {
-      continue;
-    }
-    addExtraLesson(
-      params.extras,
-      {
-        ...lesson,
-        classrooms,
-        day: dayDefinition,
-        id: `move-target:${movedLesson.id}:${lesson.id}`,
-        period: toLessonPeriod(period),
-      },
-      overlay
-    );
-  }
-
-  // A manual move has no linked lesson id, so only its metadata can place a
-  // card on the target room's timetable.
-  if (lessons.length > 0 || !manual) {
+  const sameSlot =
+    lesson.day?.id === dayDefinition.id && lesson.period?.id === period.id;
+  // The selected entity's own recurring card already sits in this cell and
+  // carries the move overlay; a second card would duplicate it. A room move
+  // still needs the target-room card when the slot did not change.
+  const alreadyVisible =
+    activeFilter !== 'classroom' ||
+    lesson.classrooms.some((room) => room.id === params.selectionId);
+  if (sameSlot && alreadyVisible) {
     return;
   }
   addExtraLesson(
     params.extras,
     {
-      classrooms: classroom ? [toLessonRef(classroom)] : [],
-      cohorts: manual.cohorts,
+      ...lesson,
+      classrooms: classroom ? [toLessonRef(classroom)] : lesson.classrooms,
       day: dayDefinition,
-      groups: [],
-      groupsIds: [],
-      id: `move-manual-target:${movedLesson.id}`,
+      id: `move-target:${movedLesson.id}:${lesson.id}`,
       period: toLessonPeriod(period),
-      periodsPerWeek: 1,
-      subject: manual.subject,
-      teachers: manual.teachers,
-      termDefinitionId: null,
-      weekDefinition: null,
-      weeksDefinitionId: '',
     },
     overlay
   );
 }
 
 /**
+ * A move's target slot is not where the lesson's own card sits: the target
+ * class, teacher or room needs a card at the target day/period. The target
+ * entity depends on the view — class, teacher or room — not only on the room.
+ */
+function addMoveTargetExtras(
+  item: MovedLessonItem,
+  params: ExtraBuilderParams & { activeFilter: FilterType }
+): void {
+  const { activeFilter } = params;
+  const { dayDefinition, manual, movedLesson, period } = item;
+  const { lessons } = item;
+  if (!(dayDefinition && period)) {
+    return;
+  }
+  if (!isInWeek(movedLesson.date, params.weekDates)) {
+    return;
+  }
+  if (!belongsToTimetable(lessons, manual, params.timetableCohortIds)) {
+    return;
+  }
+  if (
+    !targetEntitiesFor(item, activeFilter).some(
+      (entry) => entry.id === params.selectionId
+    )
+  ) {
+    return;
+  }
+
+  const overlay = movedInOverlay(item, params.language, params.t);
+
+  for (const lesson of lessons) {
+    addTargetCard(lesson, item, params, overlay);
+  }
+
+  // A manual move has no linked lesson id, so only its metadata can place a
+  // card on the target entity's timetable.
+  if (lessons.length === 0 && manual) {
+    addExtraLesson(params.extras, manualTargetLesson(item, manual), overlay);
+  }
+}
+
+/**
  * Changes whose affected entity is *not* one of the linked lesson's stored
  * teachers/classrooms. `buildLessonOverlayLookup` can only key on the original
- * lesson id; a substitute teacher and a move's target room never appear in
+ * lesson id; a substitute teacher and a move's target slot never appear in
  * that lesson's arrays, so their timetable needs an extra card to hang the
  * change on. Cards for the original teacher and source room already exist.
+ *
+ * Every extra is scoped to the timetable on screen: the public lists are
+ * global, and a substitute or a room shared with another timetable must not
+ * add a lesson to this grid.
  */
 export function buildOverlayLessonExtras(
   params: OverlayExtrasParams
@@ -445,7 +563,8 @@ export function buildOverlayLessonExtras(
     language: params.language,
     selectionId,
     t: params.t,
-    weekDates: getSchoolWeekDates(params.selectedDate),
+    timetableCohortIds: params.timetableCohortIds,
+    weekDates: params.weekDates,
   };
 
   if (params.activeFilter === 'teacher') {
@@ -454,10 +573,11 @@ export function buildOverlayLessonExtras(
     }
   }
 
-  if (params.activeFilter === 'classroom') {
-    for (const item of params.movedLessons ?? []) {
-      addMoveTargetExtras(item, shared);
-    }
+  for (const item of params.movedLessons ?? []) {
+    addMoveTargetExtras(item, {
+      ...shared,
+      activeFilter: params.activeFilter,
+    });
   }
 
   return extras;

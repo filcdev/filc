@@ -61,7 +61,7 @@ export function formatLocalizedDate(
  * terse for the change badges; the school timetable uses these two-letter
  * (where possible) labels instead.
  */
-export const HUNGARIAN_WEEKDAY_SHORT = [
+const HUNGARIAN_WEEKDAY_SHORT = [
   'Hé',
   'Ke',
   'Sze',
@@ -82,6 +82,11 @@ export function formatShortWeekday(
 
   const date = parseDateOnly(typeof value === 'string' ? value : toDate(value));
   return HUNGARIAN_WEEKDAY_SHORT[(date.getDay() + 6) % 7] ?? '';
+}
+
+/** Day-picker header formatter, which passes a Date already on the weekday. */
+export function formatHungarianWeekdayName(weekday: Date): string {
+  return HUNGARIAN_WEEKDAY_SHORT[(weekday.getDay() + 6) % 7] ?? '';
 }
 
 export function normalizeDayText(value: string): string {

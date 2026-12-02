@@ -21,6 +21,7 @@ import {
 import {
   buildLessonOverlayLookup,
   buildOverlayLessonExtras,
+  getSchoolWeekDates,
   type LessonOverlayLookup,
 } from '@/components/timetable/lesson-overlay';
 import { PrintDialog } from '@/components/timetable/print-dialog';
@@ -54,6 +55,7 @@ import {
 } from '@/hooks/timetable-public';
 import { useTimetableView } from '@/hooks/use-timetable-view';
 import { Route } from '@/routes/_public/index';
+import { formatIsoDateOnly, parseDateOnly } from '@/utils/date-locale';
 import { orpc } from '@/utils/orpc';
 
 // Helpers
@@ -370,10 +372,12 @@ const isSelectorLoading = (
 const buildSelectionSearch = ({
   activeFilter,
   activeSelectionId,
+  selectedDate,
   selectedTimetableId,
 }: {
   activeFilter: FilterType;
   activeSelectionId: string | null;
+  selectedDate: Date;
   selectedTimetableId: string | null;
 }): z.Infer<typeof publicTimetableSearchSchema> | null => {
   if (!activeSelectionId) {
@@ -382,6 +386,7 @@ const buildSelectionSearch = ({
 
   const params: z.Infer<typeof publicTimetableSearchSchema> = {
     cohort: undefined,
+    date: formatIsoDateOnly(selectedDate),
     room: undefined,
     teacher: undefined,
     timetable: selectedTimetableId ?? undefined,
@@ -603,11 +608,11 @@ function useTimetablePageData() {
 
   const periodsQuery = useTimetablePeriods(selectedTimetableId);
 
-  // The grid is date-free, so the toolbar's date picks the school week whose
-  // timetable changes are overlaid on the recurring lessons. Anonymous visitors
-  // never see substitutions, cancellations or moved lessons.
-  const substitutionsQuery = usePublicSubstitutions(isAuthenticated);
-  const movedLessonsQuery = usePublicMovedLessons(isAuthenticated);
+  // The grid is date-free, so the toolbar's week (kept in the URL) picks the
+  // school week whose timetable changes are overlaid on the recurring lessons.
+  // Both lists are public, like the timetable itself.
+  const substitutionsQuery = usePublicSubstitutions(true);
+  const movedLessonsQuery = usePublicMovedLessons(true);
 
   const myTeacherQuery = useMyTeacher(isAuthenticated, session?.user?.id);
   const myTeacher = myTeacherQuery.data ?? null;
@@ -638,7 +643,23 @@ function useTimetablePageData() {
   });
 
   const [weekFilter, setWeekFilter] = useState<WeekFilter>('all');
-  const [selectedDate, setSelectedDate] = useState(() => new Date());
+  const today = useMemo(() => parseDateOnly(formatIsoDateOnly(new Date())), []);
+  const selectedDate = useMemo(
+    () => (search.date ? parseDateOnly(search.date) : today),
+    [search.date, today]
+  );
+  const setSelectedDate = useCallback(
+    (date: Date) => {
+      navigate({
+        replace: true,
+        search: (previous) => ({
+          ...previous,
+          date: formatIsoDateOnly(date),
+        }),
+      });
+    },
+    [navigate]
+  );
 
   // Fetch lessons
   const lessonsQuery = useTimetableLessons(
@@ -661,17 +682,24 @@ function useTimetablePageData() {
       settingsQuery.data?.timetableGroupDisplay
     );
 
-  // Mirror the selection into the URL so a link is shareable.
+  // Mirror the selection and week into the URL so a link is shareable.
   useEffect(() => {
     const params = buildSelectionSearch({
       activeFilter,
       activeSelectionId,
+      selectedDate,
       selectedTimetableId,
     });
     if (params) {
       navigate({ replace: true, search: () => params });
     }
-  }, [activeFilter, activeSelectionId, selectedTimetableId, navigate]);
+  }, [
+    activeFilter,
+    activeSelectionId,
+    selectedDate,
+    selectedTimetableId,
+    navigate,
+  ]);
 
   const weekFilteredLessons = useMemo(
     () =>
@@ -683,22 +711,30 @@ function useTimetablePageData() {
   );
 
   // Overlay cards for entities the changed lesson does not point at (the
-  // substitute teacher, a move's target room) are built separately so the PDF
+  // substitute teacher, a move's target slot) are built separately so the PDF
   // keeps using a model made only of real lessons.
+  const weekDates = useMemo(
+    () => getSchoolWeekDates(selectedDate),
+    [selectedDate]
+  );
+  const timetableCohortIds = useMemo(
+    () => new Set((cohortsQuery.data ?? []).map((cohort) => cohort.id)),
+    [cohortsQuery.data]
+  );
+
   const baseLessonOverlays = useMemo(
     () =>
       buildLessonOverlayLookup(
-        isAuthenticated ? substitutionsQuery.data : undefined,
-        isAuthenticated ? movedLessonsQuery.data : undefined,
-        selectedDate,
+        substitutionsQuery.data,
+        movedLessonsQuery.data,
+        weekDates,
         i18n.language,
         t
       ),
     [
-      isAuthenticated,
       substitutionsQuery.data,
       movedLessonsQuery.data,
-      selectedDate,
+      weekDates,
       i18n.language,
       t,
     ]
@@ -710,20 +746,21 @@ function useTimetablePageData() {
         activeFilter,
         activeSelectionId,
         language: i18n.language,
-        movedLessons: isAuthenticated ? movedLessonsQuery.data : undefined,
-        selectedDate,
-        substitutions: isAuthenticated ? substitutionsQuery.data : undefined,
+        movedLessons: movedLessonsQuery.data,
+        substitutions: substitutionsQuery.data,
         t,
+        timetableCohortIds,
+        weekDates,
       }),
     [
       activeFilter,
       activeSelectionId,
-      isAuthenticated,
       i18n.language,
       movedLessonsQuery.data,
-      selectedDate,
       substitutionsQuery.data,
       t,
+      timetableCohortIds,
+      weekDates,
     ]
   );
 
@@ -742,17 +779,6 @@ function useTimetablePageData() {
         weekFilter
       ),
     [weekFilteredLessons, overlayExtras.lessons, weekFilter]
-  );
-
-  // The PDF deliberately uses `model`, which contains only real lessons.
-  const model = useMemo(
-    () =>
-      buildViewModel(
-        weekFilteredLessons,
-        i18n.language,
-        (periodsQuery.data ?? []) as PeriodItem[]
-      ),
-    [weekFilteredLessons, periodsQuery.data, i18n.language]
   );
 
   const overlayModel = useMemo(
@@ -806,11 +832,17 @@ function useTimetablePageData() {
     });
 
     // Deliberately dynamic: keeps the heavy PDF renderer out of the entry
-    // chunk until the user actually requests a printout.
+    // chunk until the user actually requests a printout. The PDF uses only
+    // real lessons, not the overlay extras.
     const [{ pdf }, { TimetablePDF }] = await Promise.all([
       import('@react-pdf/renderer'),
       import('@/components/timetable/pdf/document'),
     ]);
+    const model = buildViewModel(
+      weekFilteredLessons,
+      i18n.language,
+      (periodsQuery.data ?? []) as PeriodItem[]
+    );
 
     const blob = await pdf(
       <TimetablePDF
@@ -839,7 +871,9 @@ function useTimetablePageData() {
     cohortsQuery.error ??
       teachersQuery.error ??
       classroomsQuery.error ??
-      lessonsQuery.error
+      lessonsQuery.error ??
+      substitutionsQuery.error ??
+      movedLessonsQuery.error
   );
 
   return {

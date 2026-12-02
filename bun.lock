@@ -87,6 +87,7 @@
         "next-themes": "catalog:",
         "react": "catalog:",
         "react-cookie": "^8.1.2",
+        "react-day-picker": "^10.0.2",
         "react-dom": "catalog:",
         "react-i18next": "^18.0.3",
         "recharts": "catalog:",
