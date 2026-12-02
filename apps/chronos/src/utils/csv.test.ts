@@ -24,6 +24,15 @@ describe('escapeCsvField', () => {
       'Árvíztűrő tükörfúrógép'
     );
   });
+
+  it('keeps a formula-shaped cell as text', () => {
+    expect(escapeCsvField('=HYPERLINK("https://example.com")')).toBe(
+      '"\'=HYPERLINK(""https://example.com"")"'
+    );
+    expect(escapeCsvField('+36 1 234 5678')).toBe("'+36 1 234 5678");
+    expect(escapeCsvField('-1')).toBe("'-1");
+    expect(escapeCsvField('@user')).toBe("'@user");
+  });
 });
 
 describe('toCsv', () => {

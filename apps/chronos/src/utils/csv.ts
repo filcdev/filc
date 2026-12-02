@@ -1,13 +1,19 @@
 /** A field needs quoting when it could otherwise break the row or record. */
 const CSV_SPECIAL_CHARS = /[",\n\r]/;
 const CSV_QUOTE = /"/g;
+/** A leading character Excel would evaluate as a formula. */
+const CSV_FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
 /** One CSV cell, RFC 4180 style: quoted when it has to be, `""` for a quote. */
 export const escapeCsvField = (value: unknown): string => {
   if (value === null || value === undefined) {
     return '';
   }
-  const str = String(value);
+  let str = String(value);
+  // A leading apostrophe keeps a formula-shaped cell as text.
+  if (CSV_FORMULA_PREFIX.test(str)) {
+    str = `'${str}`;
+  }
   if (CSV_SPECIAL_CHARS.test(str)) {
     return `"${str.replace(CSV_QUOTE, '""')}"`;
   }
@@ -27,7 +33,8 @@ export const toCsv = (
   const lines = rows.map((row) =>
     header.map((col) => escapeCsvField(row[col])).join(',')
   );
-  return [header.join(','), ...lines].join('\n');
+  // LF, not RFC 4180's CRLF: Excel and this app's parser accept it.
+  return [header.map(escapeCsvField).join(','), ...lines].join('\n');
 };
 
 export const csvFilename = (prefix: string): string =>

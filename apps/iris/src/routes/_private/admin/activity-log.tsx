@@ -227,7 +227,8 @@ function ActivityLogRow({ entry }: { entry: ActivityLogEntry }) {
   const [expanded, setExpanded] = useState(false);
   const hasMetadata = entry.metadata != null;
   const createdAt = new Date(entry.createdAt);
-  const isoTimestamp = createdAt.toISOString();
+  const isValidDate = !Number.isNaN(createdAt.getTime());
+  const isoTimestamp = isValidDate ? createdAt.toISOString() : '';
 
   return (
     <>
@@ -235,14 +236,16 @@ function ActivityLogRow({ entry }: { entry: ActivityLogEntry }) {
         <TableCell>
           <time
             className="whitespace-nowrap"
-            dateTime={isoTimestamp}
-            title={isoTimestamp}
+            dateTime={isoTimestamp || undefined}
+            title={isoTimestamp || undefined}
           >
-            {formatLocalizedDate(createdAt, i18n.language, {
-              dateStyle: 'medium',
-              timeStyle: 'medium',
-              timeZone: 'Europe/Budapest',
-            })}
+            {isValidDate
+              ? formatLocalizedDate(createdAt, i18n.language, {
+                  dateStyle: 'medium',
+                  timeStyle: 'medium',
+                  timeZone: 'Europe/Budapest',
+                })
+              : ''}
           </time>
         </TableCell>
         <TableCell>

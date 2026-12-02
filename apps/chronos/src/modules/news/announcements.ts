@@ -80,7 +80,8 @@ async function auditAnnouncementUpdate(
   context: ChronosContext,
   id: string,
   body: AnnouncementUpdateInput,
-  existing: typeof announcement.$inferSelect
+  existing: typeof announcement.$inferSelect,
+  targetingBefore: { cohortIds?: string[]; kioskIds?: string[] }
 ) {
   const diff = diffActivity(existing, body, [
     'content',
@@ -98,10 +99,10 @@ async function auditAnnouncementUpdate(
   const before = {
     ...(body.cohortIds === undefined
       ? {}
-      : { cohortIds: await announcementCohortIds(id) }),
+      : { cohortIds: targetingBefore.cohortIds }),
     ...(body.kioskIds === undefined
       ? {}
-      : { kioskIds: await announcementKioskIds(id) }),
+      : { kioskIds: targetingBefore.kioskIds }),
     ...(diff?.before ?? {}),
   };
   if (Object.keys(after).length > 0) {
@@ -410,12 +411,25 @@ export const updateAnnouncement = base.news.announcements.update
       updated = row;
     }
 
+    // Read the stored targeting before the write, or the audit records the new
+    // lists as both `before` and `after`.
+    const targetingBefore = {
+      cohortIds:
+        body.cohortIds === undefined
+          ? undefined
+          : await announcementCohortIds(id),
+      kioskIds:
+        body.kioskIds === undefined
+          ? undefined
+          : await announcementKioskIds(id),
+    };
+
     await setAnnouncementTargeting(id, {
       cohortIds: body.cohortIds,
       kioskIds: body.kioskIds,
     });
 
-    await auditAnnouncementUpdate(context, id, body, existing);
+    await auditAnnouncementUpdate(context, id, body, existing, targetingBefore);
 
     const cohortIds = body.cohortIds ?? (await announcementCohortIds(id));
     const kioskIds = body.kioskIds ?? (await announcementKioskIds(id));

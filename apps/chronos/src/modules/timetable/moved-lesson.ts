@@ -814,7 +814,11 @@ export const updateMovedLesson = base.timetable.movedLessons.update
         ],
         lessonIds === undefined
           ? undefined
-          : { after: { lessonIds }, before: { lessonIds: storedLessonIds } }
+          : {
+              after: { lessonIds },
+              before: { lessonIds: storedLessonIds },
+              unordered: ['lessonIds'],
+            }
       );
       if (diff) {
         await recordActivity(

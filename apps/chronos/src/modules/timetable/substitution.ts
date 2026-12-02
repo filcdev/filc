@@ -929,6 +929,7 @@ export const updateSubstitution = base.timetable.substitutions.update
             : {
                 after: { lessonIds: body.lessonIds },
                 before: { lessonIds: oldLessonIds },
+                unordered: ['lessonIds'],
               }
         );
 

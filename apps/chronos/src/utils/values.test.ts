@@ -96,4 +96,14 @@ describe('diffActivity', () => {
       })
     ).not.toBe(null);
   });
+
+  it('records nothing for an extras value equal to its stored one', () => {
+    expect(
+      diffActivity({}, {}, [], {
+        after: { lessonIds: ['a', 'b'] },
+        before: { lessonIds: ['a', 'b'] },
+        unordered: ['lessonIds'],
+      })
+    ).toBe(null);
+  });
 });

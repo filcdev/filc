@@ -160,8 +160,9 @@ export function ExportButton({
     setExporting(true);
     try {
       const text = await fetchCsv();
+      // `Blob.text()` decodes and strips a leading BOM, so put it back for Excel.
       downloadBlob(
-        new Blob([text], { type: 'text/csv;charset=utf-8' }),
+        new Blob(['\uFEFF', text], { type: 'text/csv;charset=utf-8' }),
         exportFilename(filenamePrefix, 'csv')
       );
       toast.success(t(successKey));

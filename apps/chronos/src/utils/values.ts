@@ -13,7 +13,9 @@ const canonicalJson = (value: unknown): string =>
   JSON.stringify(value, (_key, inner) =>
     inner !== null && typeof inner === 'object' && !Array.isArray(inner)
       ? Object.fromEntries(
-          Object.entries(inner).sort(([a], [b]) => a.localeCompare(b))
+          Object.entries(inner).sort(
+            ([a], [b]) => Number(a > b) - Number(a < b)
+          )
         )
       : inner
   );
@@ -42,7 +44,13 @@ export const valuesEqual = (before: unknown, after: unknown): boolean => {
     typeof before === 'object' &&
     typeof after === 'object'
   ) {
-    return canonicalJson(before) === canonicalJson(after);
+    // A cyclic or BigInt value cannot be canonicalized; treat it as changed
+    // rather than throwing inside the caller's transaction.
+    try {
+      return canonicalJson(before) === canonicalJson(after);
+    } catch {
+      return false;
+    }
   }
   return false;
 };
@@ -59,9 +67,13 @@ const equalUnordered = (before: unknown, after: unknown): boolean => {
   if (before.length !== after.length) {
     return false;
   }
-  const left = before.map(canonicalJson).sort();
-  const right = after.map(canonicalJson).sort();
-  return left.every((value, index) => value === right[index]);
+  try {
+    const left = before.map(canonicalJson).sort();
+    const right = after.map(canonicalJson).sort();
+    return left.every((value, index) => value === right[index]);
+  } catch {
+    return false;
+  }
 };
 
 /**
