@@ -30,7 +30,8 @@ const searchSchema = z.object({
 export const Route = createFileRoute('/_private/admin/api-keys')({
   component: AdminApiKeysPage,
   // Params come off the location rather than `loaderDeps`, matching the admin
-  // users page; see the routes override in biome.jsonc for why the order matters.
+  // users page; see the route-property order note in AGENTS.md for why the
+  // order matters.
   validateSearch: searchSchema,
   loader: ({ context, location }) => {
     const params = new URLSearchParams(location.searchStr);

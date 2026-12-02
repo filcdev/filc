@@ -31,8 +31,8 @@ const searchSchema = z.object({
 export const Route = createFileRoute('/_private/admin/users')({
   component: AdminUsersPage,
   // The params come off the location rather than `loaderDeps`; either is valid
-  // now that `validateSearch` comes first (see the routes override in
-  // biome.jsonc), and this predates that change.
+  // now that `validateSearch` comes first (see the route-property order note
+  // in AGENTS.md), and this predates that change.
   validateSearch: searchSchema,
   loader: ({ context, location }) => {
     const params = new URLSearchParams(location.searchStr);
