@@ -13,6 +13,7 @@ import {
   Text,
 } from '@react-email/components';
 import type { ReactNode } from 'react';
+
 import {
   bodyContentStyle,
   bodyStyle,

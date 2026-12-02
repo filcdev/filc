@@ -9,6 +9,7 @@ import { Skeleton } from '@filcdev/ui/components/skeleton';
 import { Pencil, Plus, RefreshCw, Trash } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { DeleteConfirmDialog } from '@/components/admin/delete-confirm-dialog';
 import { THEME_COPY, windowText } from '@/components/admin/theme-catalog';
 import { ThemeScheduleDialog } from '@/components/admin/theme-schedule-dialog';
@@ -74,7 +75,7 @@ export function ThemeSchedulePanel() {
 
     if (items.length === 0) {
       return (
-        <p className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground text-sm">
+        <p className="text-muted-foreground rounded-2xl border border-dashed p-6 text-center text-sm">
           {t('siteTheme.schedule.empty')}
         </p>
       );
@@ -106,7 +107,7 @@ export function ThemeSchedulePanel() {
                 size="icon-sm"
                 variant="ghost"
               >
-                <Trash className="h-4 w-4 text-destructive" />
+                <Trash className="text-destructive h-4 w-4" />
               </Button>
             </div>
           </li>
@@ -119,10 +120,10 @@ export function ThemeSchedulePanel() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <h2 className="font-semibold text-xl">
+          <h2 className="text-xl font-semibold">
             {t('siteTheme.schedule.title')}
           </h2>
-          <p className="max-w-2xl text-muted-foreground text-sm">
+          <p className="text-muted-foreground max-w-2xl text-sm">
             {t('siteTheme.schedule.description')}
           </p>
         </div>

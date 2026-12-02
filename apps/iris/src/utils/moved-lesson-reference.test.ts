@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+
 import type { EnrichedLesson, MovedLessonItem } from '@/hooks/moved-lessons';
 import type { SubstitutionItem } from '@/hooks/substitutions';
+
 import {
   extractReferenceData,
   includeEditedMoveLessons,

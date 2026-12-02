@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+
 import {
   activeThemeFor,
   easterSunday,
@@ -9,7 +10,7 @@ import {
   todayInTimeZone,
   windowContains,
   windowsOverlap,
-} from '#modules/theme/utils/schedule';
+} from '@/modules/theme/utils/schedule';
 
 const window = (
   startMonth: number,

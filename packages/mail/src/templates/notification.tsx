@@ -7,6 +7,7 @@ import {
   Section,
   Text,
 } from '@react-email/components';
+
 import { EmailLayout } from './email-layout';
 import { renderEmailElement } from './render';
 import {
@@ -58,7 +59,7 @@ export const renderNotification = (
       {highlights.length > 0 ? (
         <Section style={chipRowStyle}>
           {highlights.map((highlight, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: highlights are trimmed and deduplicated above, so the index is stable and unique.
+            // oxlint-disable-next-line react/no-array-index-key -- highlights are trimmed and deduplicated above, so the index is stable and unique.
             <Text key={index} style={chipStyle(accent)}>
               {highlight}
             </Text>
@@ -81,7 +82,7 @@ export const renderNotification = (
       unsubscribeUrl={data.unsubscribeUrl}
     >
       {bodyParagraphs.map((paragraph, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: paragraphs are split from one string, so the index is the position in the message and no two are the same text by construction.
+        // oxlint-disable-next-line react/no-array-index-key -- paragraphs are split from one string, so the index is the position in the message and no two are the same text by construction.
         <Text key={index} style={textStyle}>
           {paragraph}
         </Text>
@@ -91,7 +92,7 @@ export const renderNotification = (
           <Hr style={dividerStyle(accent)} />
           <Section style={detailsSectionStyle(accent)}>
             {data.details.map((detail, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: a detail's label repeats in real payloads, so it cannot key the row; the index is the row's position in the block.
+              // oxlint-disable-next-line react/no-array-index-key -- a detail's label repeats in real payloads, so it cannot key the row; the index is the row's position in the block.
               <Row key={index}>
                 <Column style={detailLabelCellStyle(accent, index)}>
                   <Text style={detailLabelStyle}>{detail.label}</Text>

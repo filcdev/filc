@@ -1,7 +1,8 @@
-import { exists, type SQL, type SQLWrapper, sql } from 'drizzle-orm';
-import { db } from '#database';
-import { teacher } from '#modules/timetable/schema';
-import type { ChannelDefaults } from '#utils/notifications/types';
+import { exists, type SQL, sql, type SQLWrapper } from 'drizzle-orm';
+
+import { db } from '@/database';
+import { teacher } from '@/modules/timetable/schema';
+import type { ChannelDefaults } from '@/utils/notifications/types';
 
 /**
  * The one definition of "this account is linked to a teacher row":

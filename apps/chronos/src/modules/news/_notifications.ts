@@ -1,10 +1,11 @@
 import { createTranslator } from '@filcdev/i18n';
-import { env } from '#utils/environment';
-import { resolveAudienceByCohortOrAll } from '#utils/notifications/engine';
+
+import { env } from '@/utils/environment';
+import { resolveAudienceByCohortOrAll } from '@/utils/notifications/engine';
 import type {
   NotificationContent,
   NotificationHandler,
-} from '#utils/notifications/types';
+} from '@/utils/notifications/types';
 
 /** The payload is the record this module's own handlers dispatch with. */
 function byCohortOrAll(payload: unknown) {

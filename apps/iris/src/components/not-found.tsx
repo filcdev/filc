@@ -234,18 +234,18 @@ export function NotFoundPage() {
           className="size-8"
           strokeWidth={1.75}
         />
-        <span className="font-semibold text-2xl">filc</span>
+        <span className="text-2xl font-semibold">filc</span>
       </div>
 
       <div className="flex w-full max-w-2xl flex-col items-center text-center">
-        <h1 className="-mb-4 font-extrabold text-[#f4fff8] text-[clamp(4.5rem,16vw,8rem)] leading-none tracking-tight">
+        <h1 className="-mb-4 text-[clamp(4.5rem,16vw,8rem)] leading-none font-extrabold tracking-tight text-[#f4fff8]">
           404
         </h1>
         <NotFoundScene />
-        <h2 className="mt-8 font-bold text-3xl sm:text-4xl">
+        <h2 className="mt-8 text-3xl font-bold sm:text-4xl">
           {t('notFound.title')}
         </h2>
-        <p className="mt-4 max-w-xl text-[#b9d5c3] leading-relaxed">
+        <p className="mt-4 max-w-xl leading-relaxed text-[#b9d5c3]">
           {t('notFound.message')}
         </p>
         {/* Override the shared button's theme tokens with the mockup's mint. */}
@@ -258,7 +258,7 @@ export function NotFoundPage() {
         </Button>
       </div>
 
-      <p className="mt-12 text-center text-[#4f8a68] text-sm">
+      <p className="mt-12 text-center text-sm text-[#4f8a68]">
         {t('notFound.footer', { code: 404 })}
       </p>
     </main>

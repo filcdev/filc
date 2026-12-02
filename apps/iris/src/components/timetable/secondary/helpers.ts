@@ -1,4 +1,5 @@
 import { getDayOrder } from '@/utils/date-locale';
+
 import { compareLessonsInSlot, getSplitGroups, toHHMM } from '../helpers';
 import type { LessonItem, PeriodItem } from '../types';
 import type {

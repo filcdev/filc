@@ -1,19 +1,20 @@
 import { afterAll, describe, expect, it, mock } from 'bun:test';
+
 import type { Messaging } from 'firebase-admin/messaging';
 
 /**
- * `providers/fcm.ts` reads `#database` (which connects a pool) and
- * `#utils/environment` at module load, so both are mocked before the dynamic
+ * `providers/fcm.ts` reads `@/database` (which connects a pool) and
+ * `@/utils/environment` at module load, so both are mocked before the dynamic
  * import below. `sendPush` takes its messaging client and token store as an
  * optional argument, so the tests themselves touch neither.
  */
 
-mock.module('#database', () => ({ db: {} }));
-mock.module('#utils/environment', () => ({
+mock.module('@/database', () => ({ db: {} }));
+mock.module('@/utils/environment', () => ({
   env: { fcmCredentials: undefined, fcmProjectId: undefined },
 }));
 
-const { sendPush } = await import('#utils/notifications/providers/fcm');
+const { sendPush } = await import('@/utils/notifications/providers/fcm');
 
 afterAll(() => {
   mock.restore();

@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+
 import type { NotificationPreferences } from '@filcdev/api/domains/notifications';
+
 import {
   initialNotificationPreferencesState,
-  type NotificationPreferencesState,
   notificationPreferencesReducer,
+  type NotificationPreferencesState,
 } from './notification-preferences-reducer';
 
 const serverPrefs = (

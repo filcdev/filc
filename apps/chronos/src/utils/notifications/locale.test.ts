@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { mailLocale } from '#utils/notifications/locale';
+
+import { mailLocale } from '@/utils/notifications/locale';
 
 describe('mailLocale', () => {
   it('resolves English tags and their regional variants to en', () => {

@@ -1,6 +1,7 @@
 import { createTranslator } from '@filcdev/i18n';
-import { resolveAudienceForUser } from '#utils/notifications/engine';
-import type { NotificationHandler } from '#utils/notifications/types';
+
+import { resolveAudienceForUser } from '@/utils/notifications/engine';
+import type { NotificationHandler } from '@/utils/notifications/types';
 
 /**
  * The notification the door lock owns: a card was used, told to the user the
