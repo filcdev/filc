@@ -5,14 +5,7 @@ export type Locale = I18nLocale;
 
 /** Accent identity of a notification email. */
 export type EmailAccent =
-  | 'teal'
-  | 'indigo'
-  | 'amber'
-  | 'violet'
-  | 'blue'
-  | 'slate'
-  | 'rose'
-  | 'orange';
+  'teal' | 'indigo' | 'amber' | 'violet' | 'blue' | 'slate' | 'rose' | 'orange';
 
 /** One label/value row in the optional details block of a notification email. */
 export type EmailDetail = { label: string; value: string };

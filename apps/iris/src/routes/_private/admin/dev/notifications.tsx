@@ -22,6 +22,7 @@ import { Eye, Monitor, Send, Smartphone } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+
 import { PermissionGuard } from '@/components/util/permission-guard';
 import {
   describeTestNotificationError,
@@ -128,7 +129,7 @@ function DevNotificationsPage() {
       form.setFieldValue('subject', mock.title);
       form.setFieldValue('content', mock.content);
     }
-  }, [values.type, values.language, form.setFieldValue]);
+  }, [values.type, values.language, form]);
 
   const handlePreview = async () => {
     const mock = NOTIFICATION_MOCKS[values.type]?.[values.language];
@@ -197,7 +198,7 @@ function DevNotificationsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-bold text-3xl tracking-tight">
+        <h1 className="text-3xl font-bold tracking-tight">
           {t('devNotifications.title')}
         </h1>
         <p className="text-muted-foreground">
@@ -445,7 +446,7 @@ function DevNotificationsPage() {
                   title={t('devNotifications.previewTitle')}
                 />
               ) : (
-                <div className="mx-auto h-full max-h-[844px] w-full max-w-[390px] overflow-hidden rounded-[2rem] border-4 border-foreground/10">
+                <div className="border-foreground/10 mx-auto h-full max-h-[844px] w-full max-w-[390px] overflow-hidden rounded-[2rem] border-4">
                   <iframe
                     className="h-full w-full"
                     sandbox=""

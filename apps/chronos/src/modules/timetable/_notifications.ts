@@ -8,6 +8,7 @@ import {
   WEEKDAY_NAMES_HU,
 } from '@filcdev/i18n';
 import type { EmailDetail } from '@filcdev/mail';
+
 import {
   type MovedLessonNotificationPayload,
   resolveMovedLessonTeacherAudience,

@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
+
 import { getLogger } from '@logtape/logtape';
 import { and, eq, inArray, not } from 'drizzle-orm';
+
 import { db } from '@/database';
 import { user as userTable } from '@/database/schema/authentication';
 import { notification, userPreferences } from '@/modules/notifications/schema';

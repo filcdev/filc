@@ -1,4 +1,5 @@
-import { exists, type SQL, type SQLWrapper, sql } from 'drizzle-orm';
+import { exists, type SQL, sql, type SQLWrapper } from 'drizzle-orm';
+
 import { db } from '@/database';
 import { teacher } from '@/modules/timetable/schema';
 import type { ChannelDefaults } from '@/utils/notifications/types';

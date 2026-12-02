@@ -1,7 +1,9 @@
 import { inArray } from 'drizzle-orm';
+
 import { db } from '@/database';
 import { user as userTable } from '@/database/schema/authentication';
 import { teacher } from '@/modules/timetable/schema';
+
 import { enrichUsersWithLanguage } from './engine';
 import type { AudienceUser } from './types';
 

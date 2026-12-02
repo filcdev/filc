@@ -13,6 +13,7 @@ import {
   type SQL,
   sql,
 } from 'drizzle-orm';
+
 import { db } from '@/database';
 import { user as userTable } from '@/database/schema/authentication';
 import { requireAuthentication } from '@/middleware/auth';
@@ -331,8 +332,7 @@ export const updateNotificationSettings = base.notifications.updateSettings
       values.notificationPreferences = applyPreferencesPatch(
         completePreferences(
           existing?.notificationPreferences as
-            | Partial<NotificationPreferences>
-            | undefined,
+            Partial<NotificationPreferences> | undefined,
           defaults
         ),
         body.notificationPreferences,

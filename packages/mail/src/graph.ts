@@ -1,5 +1,6 @@
 import MailComposer from 'nodemailer/lib/mail-composer';
 import { z } from 'zod';
+
 import { fetchEntraAccessToken, GRAPH_SCOPE } from './entra';
 import { assertSafeHeaders } from './headers';
 import type {

@@ -10,7 +10,9 @@ import { useState } from 'react';
 import { enUS } from 'react-day-picker/locale/en-US';
 import { hu } from 'react-day-picker/locale/hu';
 import { useTranslation } from 'react-i18next';
+
 import { formatHungarianWeekdayName, getIntlLocale } from '@/utils/date-locale';
+
 import { FilterCombobox } from './filter-combobox';
 import type { WeekFilter } from './helpers';
 import { TimetableSelector } from './timetable-selector';
@@ -218,7 +220,7 @@ export function FilterBar({
 
     return (
       <FilterCombobox
-        className="w-full min-w-0 font-medium text-sm"
+        className="w-full min-w-0 text-sm font-medium"
         emptyMessage={getEmptyMessage(activeFilter, t)}
         id={`filter-${activeFilter}`}
         onOpenChange={setComboboxOpen}

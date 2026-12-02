@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+
 import { createTranslator } from '@filcdev/i18n';
+
 import { EmailLayout } from './email-layout';
 import { renderNotification } from './notification';
 import { renderEmailElement } from './render';

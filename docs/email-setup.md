@@ -4,10 +4,10 @@ Chronos delivers notification email through Microsoft Graph in production and th
 
 ## 1. Overview
 
-| Transport | Selected by | Used for |
-| --- | --- | --- |
-| Microsoft Graph | `CHRONOS_MAIL_TRANSPORT=graph` | Production |
-| SMTP | `CHRONOS_MAIL_TRANSPORT=smtp` (default) | Local development, against Mailpit |
+| Transport       | Selected by                             | Used for                           |
+| --------------- | --------------------------------------- | ---------------------------------- |
+| Microsoft Graph | `CHRONOS_MAIL_TRANSPORT=graph`          | Production                         |
+| SMTP            | `CHRONOS_MAIL_TRANSPORT=smtp` (default) | Local development, against Mailpit |
 
 Graph sends as an application, not as a user. `createGraphTransport` (`packages/mail/src/graph.ts`) mints an app-only token with the client-credentials grant for `https://graph.microsoft.com/.default` (`packages/mail/src/entra.ts`), compiles the message to base64 MIME with nodemailer, and posts it to:
 
@@ -25,14 +25,14 @@ An incomplete Graph configuration does not stop Chronos from starting. The trans
 
 Create a registration for mail, separate from the sign-in app in [entra-setup.md](entra-setup.md).
 
-| Setting | Value |
-| --- | --- |
-| Name | `Filc mail` (any name; recipients never see it) |
-| Supported account types | Accounts in this organizational directory only (single tenant) |
-| Redirect URI | none — this is an app-only client-credentials flow |
-| API permissions | Microsoft Graph → **Application permissions** → `Mail.Send` |
-| Admin consent | Granted for the tenant |
-| Client secret | **Certificates & secrets** → new client secret, expiry 24 months or less |
+| Setting                 | Value                                                                    |
+| ----------------------- | ------------------------------------------------------------------------ |
+| Name                    | `Filc mail` (any name; recipients never see it)                          |
+| Supported account types | Accounts in this organizational directory only (single tenant)           |
+| Redirect URI            | none — this is an app-only client-credentials flow                       |
+| API permissions         | Microsoft Graph → **Application permissions** → `Mail.Send`              |
+| Admin consent           | Granted for the tenant                                                   |
+| Client secret           | **Certificates & secrets** → new client secret, expiry 24 months or less |
 
 After registering, copy the **Application (client) ID** and **Directory (tenant) ID** from the overview page. The secret **Value** is shown once, when it is created; Entra never displays it again.
 
@@ -92,16 +92,16 @@ The alias makes mail addressed to `noreply@…` land in the same mailbox, but it
 
 ## 5. Configure Chronos
 
-| Variable | Default / fallback | Purpose |
-| --- | --- | --- |
-| `CHRONOS_MAIL_TRANSPORT` | `smtp` | `graph` selects Microsoft Graph; `smtp` selects the nodemailer transport. |
-| `CHRONOS_GRAPH_MAILBOX` | `CHRONOS_SMTP_FROM_EMAIL` | The mailbox Graph posts to (`/users/{mailbox}/sendMail`); must be its primary SMTP address. |
-| `CHRONOS_MAIL_ENTRA_CLIENT_ID` | `CHRONOS_ENTRA_CLIENT_ID` | Application (client) ID of the mail app. |
-| `CHRONOS_MAIL_ENTRA_CLIENT_SECRET` | `CHRONOS_ENTRA_CLIENT_SECRET` | Client secret **value** of the mail app. |
-| `CHRONOS_MAIL_ENTRA_TENANT_ID` | `CHRONOS_ENTRA_TENANT_ID` | Directory (tenant) ID the token is minted against. |
-| `CHRONOS_SMTP_FROM_EMAIL` | none — required for delivery | `From` address; the mailbox's primary SMTP address. |
-| `CHRONOS_SMTP_FROM_NAME` | empty string | Display name in the `From` header. |
-| `CHRONOS_BASE_URL` | `http://localhost:3000` in `.env.example` | Public origin of Iris; drives the CTA and the unsubscribe link. |
+| Variable                           | Default / fallback                        | Purpose                                                                                     |
+| ---------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `CHRONOS_MAIL_TRANSPORT`           | `smtp`                                    | `graph` selects Microsoft Graph; `smtp` selects the nodemailer transport.                   |
+| `CHRONOS_GRAPH_MAILBOX`            | `CHRONOS_SMTP_FROM_EMAIL`                 | The mailbox Graph posts to (`/users/{mailbox}/sendMail`); must be its primary SMTP address. |
+| `CHRONOS_MAIL_ENTRA_CLIENT_ID`     | `CHRONOS_ENTRA_CLIENT_ID`                 | Application (client) ID of the mail app.                                                    |
+| `CHRONOS_MAIL_ENTRA_CLIENT_SECRET` | `CHRONOS_ENTRA_CLIENT_SECRET`             | Client secret **value** of the mail app.                                                    |
+| `CHRONOS_MAIL_ENTRA_TENANT_ID`     | `CHRONOS_ENTRA_TENANT_ID`                 | Directory (tenant) ID the token is minted against.                                          |
+| `CHRONOS_SMTP_FROM_EMAIL`          | none — required for delivery              | `From` address; the mailbox's primary SMTP address.                                         |
+| `CHRONOS_SMTP_FROM_NAME`           | empty string                              | Display name in the `From` header.                                                          |
+| `CHRONOS_BASE_URL`                 | `http://localhost:3000` in `.env.example` | Public origin of Iris; drives the CTA and the unsubscribe link.                             |
 
 ```env
 CHRONOS_MAIL_TRANSPORT=graph
@@ -140,26 +140,26 @@ CHRONOS_SMTP_FROM_EMAIL=noreply@filc.hu
 
 Three test endpoints preview and send mail. All require a session and are gated by `CHRONOS_ENABLE_TEST_NOTIFICATIONS=true` (default `false`):
 
-| Endpoint | Effect |
-| --- | --- |
-| `POST /api/notifications/test` | Drops a test notification into the caller's own inbox (in-app only). |
-| `POST /api/notifications/test/send` | Sends a real message over email, in-app and/or push to an arbitrary address, through the configured transport — captured by Mailpit locally, sent for real under Graph. |
-| `POST /api/notifications/test/preview` | Renders the template and returns the HTML without sending anything. |
+| Endpoint                               | Effect                                                                                                                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/notifications/test`         | Drops a test notification into the caller's own inbox (in-app only).                                                                                                    |
+| `POST /api/notifications/test/send`    | Sends a real message over email, in-app and/or push to an arbitrary address, through the configured transport — captured by Mailpit locally, sent for real under Graph. |
+| `POST /api/notifications/test/preview` | Renders the template and returns the HTML without sending anything.                                                                                                     |
 
 Never enable `CHRONOS_ENABLE_TEST_NOTIFICATIONS` in production: `sendTest` accepts any recipient address.
 
 ## 7. Troubleshooting
 
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| `403` with `ErrorSendAsDenied` | `From` is not the sending mailbox's primary SMTP address, or the app has no send scope on that mailbox. | Set `CHRONOS_GRAPH_MAILBOX` and `CHRONOS_SMTP_FROM_EMAIL` to the primary address; re-run `Test-ServicePrincipalAuthorization`. |
-| `403` with no Graph code, right after setup | RBAC propagation, up to about an hour. | Wait and retry. Do not re-register or widen the scope while `Test-ServicePrincipalAuthorization` already reports `InScope: True`. |
-| `401` | The client secret expired or was rotated, or the client/tenant IDs belong to another app. A `401` from `sendMail` is retried once with a freshly minted token before the error surfaces; a `401` from the token endpoint is reported as-is. | Put the new secret value in `CHRONOS_MAIL_ENTRA_CLIENT_SECRET` and restart. |
-| `429` | Graph is throttling the mailbox. `Retry-After` is parsed into the error and extends the next attempt's wait when it is longer than the queue's own backoff, capped at the 15-minute ceiling (`MAX_RETRY_WAIT_MS`): a bad header cannot park the job forever, and the 3-attempt budget still bounds the number of attempts, not the elapsed time. The schedule is in memory, so a restart drops the pending attempt. Without a usable hint the queue uses its own backoff. | Nothing for a single burst; a persistent `429` means the mailbox's send volume is too high for it. |
-| `202` | Graph accepted the message for delivery. This is not proof that it was delivered. | Confirm with Exchange `Get-MessageTrace`; do not resend from Chronos. |
-| Mail stops with no obvious error | The client secret reached its expiry (24 months at most). The token request fails with `Entra token request failed (401)`. | Renew the secret, update the environment, restart. |
-| Correct sender, wrong display name | Recipients see `CHRONOS_SMTP_FROM_NAME`, compiled into the MIME `From`; the Entra app name and the mailbox display name play no part. | Set `CHRONOS_SMTP_FROM_NAME`. |
-| `Graph sendMail did not complete: …` | The request never got an answer — DNS, TLS, the 30 s per-attempt timeout or an abort. It surfaces as a `GraphMailError` with `status: 0` so a caller switching on the status still sees a number. | Check outbound HTTPS from the host; the queue retries it like any other failure. |
+| Symptom                                     | Cause                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Fix                                                                                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `403` with `ErrorSendAsDenied`              | `From` is not the sending mailbox's primary SMTP address, or the app has no send scope on that mailbox.                                                                                                                                                                                                                                                                                                                                                                   | Set `CHRONOS_GRAPH_MAILBOX` and `CHRONOS_SMTP_FROM_EMAIL` to the primary address; re-run `Test-ServicePrincipalAuthorization`.    |
+| `403` with no Graph code, right after setup | RBAC propagation, up to about an hour.                                                                                                                                                                                                                                                                                                                                                                                                                                    | Wait and retry. Do not re-register or widen the scope while `Test-ServicePrincipalAuthorization` already reports `InScope: True`. |
+| `401`                                       | The client secret expired or was rotated, or the client/tenant IDs belong to another app. A `401` from `sendMail` is retried once with a freshly minted token before the error surfaces; a `401` from the token endpoint is reported as-is.                                                                                                                                                                                                                               | Put the new secret value in `CHRONOS_MAIL_ENTRA_CLIENT_SECRET` and restart.                                                       |
+| `429`                                       | Graph is throttling the mailbox. `Retry-After` is parsed into the error and extends the next attempt's wait when it is longer than the queue's own backoff, capped at the 15-minute ceiling (`MAX_RETRY_WAIT_MS`): a bad header cannot park the job forever, and the 3-attempt budget still bounds the number of attempts, not the elapsed time. The schedule is in memory, so a restart drops the pending attempt. Without a usable hint the queue uses its own backoff. | Nothing for a single burst; a persistent `429` means the mailbox's send volume is too high for it.                                |
+| `202`                                       | Graph accepted the message for delivery. This is not proof that it was delivered.                                                                                                                                                                                                                                                                                                                                                                                         | Confirm with Exchange `Get-MessageTrace`; do not resend from Chronos.                                                             |
+| Mail stops with no obvious error            | The client secret reached its expiry (24 months at most). The token request fails with `Entra token request failed (401)`.                                                                                                                                                                                                                                                                                                                                                | Renew the secret, update the environment, restart.                                                                                |
+| Correct sender, wrong display name          | Recipients see `CHRONOS_SMTP_FROM_NAME`, compiled into the MIME `From`; the Entra app name and the mailbox display name play no part.                                                                                                                                                                                                                                                                                                                                     | Set `CHRONOS_SMTP_FROM_NAME`.                                                                                                     |
+| `Graph sendMail did not complete: …`        | The request never got an answer — DNS, TLS, the 30 s per-attempt timeout or an abort. It surfaces as a `GraphMailError` with `status: 0` so a caller switching on the status still sees a number.                                                                                                                                                                                                                                                                         | Check outbound HTTPS from the host; the queue retries it like any other failure.                                                  |
 
 Graph's own `error.code` and message are carried into `GraphMailError` and logged by the `chronos.notifications.smtp` category as `Failed to send email to {to}`. The one `Mail transport created` line at `info` is emitted when the transport is built on the first send and names the transport (and, under Graph, the mailbox), which is the quickest way to tell which configuration a running process actually holds.
 

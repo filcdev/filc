@@ -1,6 +1,6 @@
 import type { NotificationTypeValue } from '@filcdev/api/domains/notifications';
 
-// biome-ignore lint/performance/noBarrelFile: this module is the single source of the notification type list and its labels
+// oxlint-disable-next-line oxc/no-barrel-file -- this module is the single source of the notification type list and its labels
 export { notificationTypeValues as NOTIFICATION_TYPES } from '@filcdev/api/domains/notifications';
 
 export function typeLabel(

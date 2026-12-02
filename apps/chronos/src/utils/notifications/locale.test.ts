@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+
 import { mailLocale } from '@/utils/notifications/locale';
 
 describe('mailLocale', () => {

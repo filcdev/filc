@@ -17,6 +17,7 @@ import { Spinner } from '@filcdev/ui/components/spinner';
 import { useForm, useStore } from '@tanstack/react-form';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import type { BaseDialogProps } from '@/components/admin/admin.types';
 import { THEMES } from '@/components/admin/theme-catalog';
 import {
@@ -187,7 +188,7 @@ export function ThemeScheduleDialog({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <p className="font-medium text-sm">
+              <p className="text-sm font-medium">
                 {t('siteTheme.schedule.start')}
               </p>
               <form.Field name="startMonth">
@@ -237,7 +238,7 @@ export function ThemeScheduleDialog({
             </div>
 
             <div className="space-y-2">
-              <p className="font-medium text-sm">
+              <p className="text-sm font-medium">
                 {t('siteTheme.schedule.end')}
               </p>
               <form.Field name="endMonth">

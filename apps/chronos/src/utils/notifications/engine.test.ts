@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, mock } from 'bun:test';
+
 import { user as userTable } from '@/database/schema/authentication';
 import { userPreferences } from '@/modules/notifications/schema';
 import type {
