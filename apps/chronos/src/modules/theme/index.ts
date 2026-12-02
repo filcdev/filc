@@ -7,10 +7,10 @@ import {
 import { permissions } from '@filcdev/api/permissions';
 import { getLogger } from '@logtape/logtape';
 import { eq, ne, sql } from 'drizzle-orm';
-import { db } from '#database';
-import { requireAuthorization } from '#middleware/auth';
-import { recordActivity } from '#modules/activity-log/utils/record';
-import { siteTheme, siteThemeSchedule } from '#modules/theme/schema';
+import { db } from '@/database';
+import { requireAuthorization } from '@/middleware/auth';
+import { recordActivity } from '@/modules/activity-log/utils/record';
+import { siteTheme, siteThemeSchedule } from '@/modules/theme/schema';
 import {
   type CalendarDay,
   isRealMonthDay,
@@ -19,10 +19,10 @@ import {
   todayInTimeZone,
   windowContains,
   windowsOverlap,
-} from '#modules/theme/utils/schedule';
-import { base } from '#orpc';
-import { env } from '#utils/environment';
-import { badRequest, conflict, notFound } from '#utils/http';
+} from '@/modules/theme/utils/schedule';
+import { base } from '@/orpc';
+import { env } from '@/utils/environment';
+import { badRequest, conflict, notFound } from '@/utils/http';
 
 const logger = getLogger(['chronos', 'theme']);
 

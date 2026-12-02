@@ -1,16 +1,16 @@
 import { afterAll, beforeEach, describe, expect, it, mock } from 'bun:test';
-import { user as userTable } from '#database/schema/authentication';
-import { userPreferences } from '#modules/notifications/schema';
+import { user as userTable } from '@/database/schema/authentication';
+import { userPreferences } from '@/modules/notifications/schema';
 import type {
   AudienceUser,
   DeliveryJob,
   NotificationHandler,
   NotificationPreferences,
-} from '#utils/notifications/types';
+} from '@/utils/notifications/types';
 
 /**
- * `deliverToUser` reads the recipient's teacher link from `#database` and hands
- * the delivery to `#utils/notifications/queue`. Both are mocked before the
+ * `deliverToUser` reads the recipient's teacher link from `@/database` and hands
+ * the delivery to `@/utils/notifications/queue`. Both are mocked before the
  * engine is imported: the real modules touch the environment at load time and
  * would put a live database and mail transport behind the assertions. The
  * engine import is dynamic for that reason — a static import would bind the
@@ -105,8 +105,8 @@ mock.module('@logtape/logtape', () => ({
     warning: noop,
   }),
 }));
-mock.module('#database', () => ({ db: fakeDb }));
-mock.module('#utils/notifications/queue', () => ({
+mock.module('@/database', () => ({ db: fakeDb }));
+mock.module('@/utils/notifications/queue', () => ({
   attemptJob: noop,
   enqueue: (job: DeliveryJob) => {
     state.jobs.push(job);
@@ -114,7 +114,7 @@ mock.module('#utils/notifications/queue', () => ({
 }));
 
 const { deliverToUser, enrichUsersWithLanguage, resolveAudienceForUser } =
-  await import('#utils/notifications/engine');
+  await import('@/utils/notifications/engine');
 
 const recipient = (overrides: Partial<AudienceUser> = {}): AudienceUser => ({
   cohortId: null,

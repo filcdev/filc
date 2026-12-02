@@ -9,7 +9,7 @@ import {
 } from 'bun:test';
 import { and, type SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
-import { cutoffLiteral } from '#utils/time-zone';
+import { cutoffLiteral } from '@/utils/time-zone';
 
 /**
  * The inbox list's WHERE chain, rendered with the real Postgres dialect. That
@@ -34,11 +34,11 @@ mock.module('@logtape/logtape', () => ({
 }));
 /** The module reads its zone from the environment at import time. */
 const TEST_TIME_ZONE = 'Europe/Budapest';
-mock.module('#utils/environment', () => ({
+mock.module('@/utils/environment', () => ({
   env: { enableTestNotifications: false, timeZone: TEST_TIME_ZONE },
 }));
-mock.module('#database', () => ({ db: {} }));
-mock.module('#middleware/auth', () => ({
+mock.module('@/database', () => ({ db: {} }));
+mock.module('@/middleware/auth', () => ({
   requireAuthentication: noop,
   requireAuthorization: () => noop,
 }));
@@ -47,7 +47,7 @@ const {
   createdBeforeToday,
   notificationListConditions,
   notificationReadColumn,
-} = await import('#modules/notifications/notifications');
+} = await import('@/modules/notifications/notifications');
 
 const dialect = new PgDialect();
 const render = (expression: SQL) => dialect.sqlToQuery(expression);

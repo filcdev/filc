@@ -8,10 +8,10 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { timestamps } from '#database/helpers';
-import { user } from '#database/schema/authentication';
-import type { NotificationPreferences } from '#utils/notifications/types';
-import { NOTIFICATION_PREFERENCES_COLUMN_DEFAULT } from '#utils/notifications/types';
+import { timestamps } from '@/database/helpers';
+import { user } from '@/database/schema/authentication';
+import type { NotificationPreferences } from '@/utils/notifications/types';
+import { NOTIFICATION_PREFERENCES_COLUMN_DEFAULT } from '@/utils/notifications/types';
 
 export const userPreferences = pgTable('user_preferences', {
   id: uuid('id').primaryKey().defaultRandom(),
