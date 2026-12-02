@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "i18next": "^27.1.1"
+    "i18next": "^27.2.10"
   },
   "devDependencies": {
     "@filcdev/tsconfig": "workspace:*",
