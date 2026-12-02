@@ -727,13 +727,24 @@ export const updateMovedLesson = base.timetable.movedLessons.update
       throw notFound('Moved lesson not found');
     }
 
-    // Only IDs that are new in this patch are validated. A class or teacher
-    // deleted after the move was created stays in the stored array (there is
-    // no FK to cascade it), and re-sending that stale id must not make the
-    // whole move uneditable.
+    const storedLessonIds = (
+      await db
+        .select({ lessonId: movedLessonLessonMTM.lessonId })
+        .from(movedLessonLessonMTM)
+        .where(eq(movedLessonLessonMTM.movedLessonId, id))
+    ).map(({ lessonId }) => lessonId);
+
+    // Only IDs that are new in this patch are validated. A class, teacher or
+    // lesson deleted after the move was created stays in the stored array
+    // (there is no FK to cascade it), and re-sending that stale id must not
+    // make the whole move uneditable. The linked lessons get the same
+    // treatment: the admin UI re-sends the full selection, and a lesson of a
+    // retired timetable is no longer accepted by `ensureLessonsExist`.
     await validateMovedLessonReferences({
       ...columns,
-      lessonIds,
+      lessonIds: lessonIds?.filter(
+        (lessonId) => !storedLessonIds.includes(lessonId)
+      ),
       manualCohortIds: manualCohortIds?.filter(
         (cohortId) => !existing.manualCohortIds.includes(cohortId)
       ),
@@ -748,13 +759,6 @@ export const updateMovedLesson = base.timetable.movedLessons.update
     // (a rejected reference, a transaction rollback) must not drop the
     // notification for the move that is still stored. The dispatch below
     // cancels and re-arms it, so the debounce window restarts on success.
-    const storedLessonIds = (
-      await db
-        .select({ lessonId: movedLessonLessonMTM.lessonId })
-        .from(movedLessonLessonMTM)
-        .where(eq(movedLessonLessonMTM.movedLessonId, id))
-    ).map(({ lessonId }) => lessonId);
-
     const {
       effectiveManualCohortIds,
       effectiveManualSourceRoomId,
