@@ -14,40 +14,40 @@ import {
   sql,
 } from 'drizzle-orm';
 
-import { db } from '#database';
-import { user as userTable } from '#database/schema/authentication';
-import { requireAuthentication } from '#middleware/auth';
+import { db } from '@/database';
+import { user as userTable } from '@/database/schema/authentication';
+import { requireAuthentication } from '@/middleware/auth';
 import {
   buildAnnouncementContent,
   buildBlogPostContent,
   buildSystemMessageContent,
-} from '#modules/news/_notifications';
-import { announcement, blogPost, systemMessage } from '#modules/news/schema';
-import { resolveTitle } from '#modules/news/utils/shared';
+} from '@/modules/news/_notifications';
+import { announcement, blogPost, systemMessage } from '@/modules/news/schema';
+import { resolveTitle } from '@/modules/news/utils/shared';
 import {
   fcmToken,
   notification,
   userPreferences,
-} from '#modules/notifications/schema';
+} from '@/modules/notifications/schema';
 import {
   buildMovedLessonNotificationContent,
   buildMovedLessonTeacherContent,
   buildSubstitutionNotificationContent,
-} from '#modules/timetable/_notifications';
-import { loadMovedLessonNotificationPayload } from '#modules/timetable/utils/moved-lesson-notifications';
-import { loadSubstitutionNotificationPayload } from '#modules/timetable/utils/substitution-notifications';
-import { base } from '#orpc';
-import { env } from '#utils/environment';
-import { badRequest, forbidden, notFound } from '#utils/http';
-import { channelDefaultsForUser } from '#utils/notifications/channel-defaults';
-import { mailLocale } from '#utils/notifications/locale';
-import { sendPush } from '#utils/notifications/providers/fcm';
+} from '@/modules/timetable/_notifications';
+import { loadMovedLessonNotificationPayload } from '@/modules/timetable/utils/moved-lesson-notifications';
+import { loadSubstitutionNotificationPayload } from '@/modules/timetable/utils/substitution-notifications';
+import { base } from '@/orpc';
+import { env } from '@/utils/environment';
+import { badRequest, forbidden, notFound } from '@/utils/http';
+import { channelDefaultsForUser } from '@/utils/notifications/channel-defaults';
+import { mailLocale } from '@/utils/notifications/locale';
+import { sendPush } from '@/utils/notifications/providers/fcm';
 import {
   renderPreviewEmail,
   sendEmail,
-} from '#utils/notifications/providers/smtp';
-import { enqueue } from '#utils/notifications/queue';
-import { buildSubstitutionTeacherContent } from '#utils/notifications/substitution-teacher';
+} from '@/utils/notifications/providers/smtp';
+import { enqueue } from '@/utils/notifications/queue';
+import { buildSubstitutionTeacherContent } from '@/utils/notifications/substitution-teacher';
 import {
   applyPreferencesPatch,
   type ChannelDefaults,
@@ -55,8 +55,8 @@ import {
   type NotificationContent,
   type NotificationPreferences,
   type NotificationType,
-} from '#utils/notifications/types';
-import { cutoffLiteral, startOfDayInTimeZone } from '#utils/time-zone';
+} from '@/utils/notifications/types';
+import { cutoffLiteral, startOfDayInTimeZone } from '@/utils/time-zone';
 
 const logger = getLogger(['chronos', 'notifications', 'preview']);
 

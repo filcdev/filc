@@ -10,7 +10,7 @@ import {
   todayInTimeZone,
   windowContains,
   windowsOverlap,
-} from '#modules/theme/utils/schedule';
+} from '@/modules/theme/utils/schedule';
 
 const window = (
   startMonth: number,

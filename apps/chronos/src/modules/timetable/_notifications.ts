@@ -12,24 +12,24 @@ import type { EmailDetail } from '@filcdev/mail';
 import {
   type MovedLessonNotificationPayload,
   resolveMovedLessonTeacherAudience,
-} from '#modules/timetable/utils/moved-lesson-notifications';
-import { isMatchingWeekday } from '#modules/timetable/utils/weekday';
-import { env } from '#utils/environment';
+} from '@/modules/timetable/utils/moved-lesson-notifications';
+import { isMatchingWeekday } from '@/modules/timetable/utils/weekday';
+import { env } from '@/utils/environment';
 import {
   resolveAudienceForLessonChange,
   resolveAudienceForUser,
-} from '#utils/notifications/engine';
-import { uniqueStrings } from '#utils/notifications/strings';
+} from '@/utils/notifications/engine';
+import { uniqueStrings } from '@/utils/notifications/strings';
 import {
   buildSubstitutionDetails,
   buildSubstitutionTeacherContent,
   resolveSubstituteTeacherAudience,
   type SubstitutionTeacherPayload,
-} from '#utils/notifications/substitution-teacher';
+} from '@/utils/notifications/substitution-teacher';
 import type {
   NotificationContent,
   NotificationHandler,
-} from '#utils/notifications/types';
+} from '@/utils/notifications/types';
 
 function dayName(day: string, locale: Locale): string {
   const names = locale === 'en' ? WEEKDAY_NAMES_EN : WEEKDAY_NAMES_HU;

@@ -1,7 +1,7 @@
 import { getLogger } from '@logtape/logtape';
 import { and, eq } from 'drizzle-orm';
 
-import { db } from '#database';
+import { db } from '@/database';
 
 import { wifiAuthLog, wifiDevice, wifiNas, wifiUser } from '../schema';
 import {

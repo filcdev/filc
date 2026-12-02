@@ -13,7 +13,7 @@
  * 2. The schedule row whose annual window contains today.
  * 3. Nothing in season — the manually pinned skin.
  */
-import { getZonedDateTimeParts } from '#utils/time-zone';
+import { getZonedDateTimeParts } from '@/utils/time-zone';
 
 /** A month/day pair without a year; `annual` windows repeat every year. */
 export type AnnualWindow = {

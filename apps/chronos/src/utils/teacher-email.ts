@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 
-import { db } from '#database';
-import { user } from '#database/schema/authentication';
+import { db } from '@/database';
+import { user } from '@/database/schema/authentication';
 
 /** Anything with the `select` of a database client, including a transaction. */
 type EmailExecutor = Pick<typeof db, 'select'>;

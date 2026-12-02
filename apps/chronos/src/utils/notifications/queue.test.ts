@@ -1,8 +1,8 @@
 import { describe, expect, it, mock } from 'bun:test';
 
-import type { DeliveryDeps } from '#utils/notifications/queue';
-import { MAX_RETRY_WAIT_MS } from '#utils/notifications/queue-outcome';
-import type { DeliveryJob } from '#utils/notifications/types';
+import type { DeliveryDeps } from '@/utils/notifications/queue';
+import { MAX_RETRY_WAIT_MS } from '@/utils/notifications/queue-outcome';
+import type { DeliveryJob } from '@/utils/notifications/types';
 
 /**
  * The queue module reaches the environment and the database through its two
@@ -10,7 +10,7 @@ import type { DeliveryJob } from '#utils/notifications/types';
  * file runs without a local `.env` (a static import would bind the real
  * modules, whose schema parse needs every secret).
  */
-mock.module('#utils/environment', () => ({
+mock.module('@/utils/environment', () => ({
   env: {
     authSecret: 'test-unsubscribe-secret',
     baseUrl: 'https://filc.test',
@@ -24,9 +24,9 @@ mock.module('#utils/environment', () => ({
     timeZone: 'Europe/Budapest',
   },
 }));
-mock.module('#database', () => ({ db: {} }));
+mock.module('@/database', () => ({ db: {} }));
 
-const { attemptJob } = await import('#utils/notifications/queue');
+const { attemptJob } = await import('@/utils/notifications/queue');
 
 /** A job with both channels enabled, overridable per test. */
 function deliveryJob(overrides: Partial<DeliveryJob> = {}): DeliveryJob {

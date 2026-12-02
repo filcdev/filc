@@ -4,9 +4,9 @@ import { getLogger } from '@logtape/logtape';
 import { ORPCError } from '@orpc/server';
 import { and, asc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
 
-import { db } from '#database';
-import { requireAuthorization } from '#middleware/auth';
-import { recordActivity } from '#modules/activity-log/utils/record';
+import { db } from '@/database';
+import { requireAuthorization } from '@/middleware/auth';
+import { recordActivity } from '@/modules/activity-log/utils/record';
 import {
   cohort,
   dayDefinition,
@@ -19,25 +19,25 @@ import {
   teacher,
   termDefinition,
   weekDefinition,
-} from '#modules/timetable/schema';
-import { getActiveTimetableId } from '#modules/timetable/utils/active';
+} from '@/modules/timetable/schema';
+import { getActiveTimetableId } from '@/modules/timetable/utils/active';
 import {
   enrichLessons,
   loadLessonsByIds,
-} from '#modules/timetable/utils/enrich-lessons';
-import { loadSubstitutionNotificationPayload } from '#modules/timetable/utils/substitution-notifications';
+} from '@/modules/timetable/utils/enrich-lessons';
+import { loadSubstitutionNotificationPayload } from '@/modules/timetable/utils/substitution-notifications';
 import {
   getWeekdayInSchoolTimeZone,
   isMatchingWeekday,
-} from '#modules/timetable/utils/weekday';
-import { base } from '#orpc';
-import { env } from '#utils/environment';
-import { badRequest, conflict, notFound } from '#utils/http';
+} from '@/modules/timetable/utils/weekday';
+import { base } from '@/orpc';
+import { env } from '@/utils/environment';
+import { badRequest, conflict, notFound } from '@/utils/http';
 import {
   cancelPendingNotification,
   dispatchPendingNotification,
-} from '#utils/notifications/engine';
-import { diffActivity } from '#utils/values';
+} from '@/utils/notifications/engine';
+import { diffActivity } from '@/utils/values';
 
 const logger = getLogger(['chronos', 'timetable', 'substitution']);
 
@@ -322,6 +322,7 @@ export const getAllSubstitutions = base.timetable.substitutions.list.handler(
         // is only ever displayed by name, so the email and linked user account
         // stay in the database. `id` must stay first — drizzle nulls a
         // left-joined nested object whose first selected column is NULL.
+        // biome-ignore assist/source/useSortedKeys: see above
         teacher: {
           id: teacher.id,
           firstName: teacher.firstName,
@@ -401,6 +402,7 @@ export const getRelevantSubstitutions =
         )`.as('lessons'),
         substitution,
         // Public shape: unauthenticated response, name only (see `list`).
+        // biome-ignore assist/source/useSortedKeys: `id` must be first — drizzle nulls a left-joined nested object whose first selected column is NULL
         teacher: {
           id: teacher.id,
           firstName: teacher.firstName,
@@ -438,6 +440,7 @@ export const getRelevantSubstitutionsForCohort =
         )`.as('lessons'),
         substitution,
         // Public shape: unauthenticated response, name only (see `list`).
+        // biome-ignore assist/source/useSortedKeys: `id` must be first — drizzle nulls a left-joined nested object whose first selected column is NULL
         teacher: {
           id: teacher.id,
           firstName: teacher.firstName,

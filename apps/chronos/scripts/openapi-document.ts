@@ -2,7 +2,7 @@ import { appContract } from '@filcdev/api/contract';
 import { OpenAPIGenerator } from '@orpc/openapi';
 import { ZodToJsonSchemaConverter } from '@orpc/zod/zod4';
 
-import { openApiSpecOptions } from '#utils/openapi-spec';
+import { openApiSpecOptions } from '@/utils/openapi-spec';
 
 /**
  * Builds the Chronos OpenAPI document in memory. Shared by
@@ -10,7 +10,7 @@ import { openApiSpecOptions } from '#utils/openapi-spec';
  * the committed copy), so the two can never drift from each other.
  *
  * The document is exactly what `/api/doc/openapi.json` serves: the same
- * contract and the same options (`#utils/openapi-spec`), nothing
+ * contract and the same options (`@/utils/openapi-spec`), nothing
  * post-processed.
  */
 export const buildOpenApiDocument = () =>

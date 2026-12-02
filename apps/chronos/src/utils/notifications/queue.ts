@@ -1,16 +1,16 @@
 import { getLogger } from '@logtape/logtape';
 import { captureException } from '@sentry/bun';
 
-import { sendPush } from '#utils/notifications/providers/fcm';
-import { sendEmail } from '#utils/notifications/providers/smtp';
+import { sendPush } from '@/utils/notifications/providers/fcm';
+import { sendEmail } from '@/utils/notifications/providers/smtp';
 import {
   failedChannels,
   initialChannelState,
   isChannelSatisfied,
   isJobDone,
   retryDelayMs,
-} from '#utils/notifications/queue-outcome';
-import type { DeliveryJob } from '#utils/notifications/types';
+} from '@/utils/notifications/queue-outcome';
+import type { DeliveryJob } from '@/utils/notifications/types';
 
 const logger = getLogger(['chronos', 'notifications', 'queue']);
 

@@ -5,7 +5,7 @@ import {
   listThemeSchedule,
   updateSiteTheme,
   updateThemeSchedule,
-} from '#modules/theme/index';
+} from '@/modules/theme/index';
 
 export const themeRouter = {
   get: getSiteTheme,

@@ -7,7 +7,7 @@ import {
   isJobDone,
   MAX_RETRY_WAIT_MS,
   retryDelayMs,
-} from '#utils/notifications/queue-outcome';
+} from '@/utils/notifications/queue-outcome';
 
 describe('isChannelSatisfied', () => {
   it('leaves a retryable failure pending', () => {

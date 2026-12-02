@@ -14,9 +14,9 @@ import {
 } from '@filcdev/mail';
 import { getLogger } from '@logtape/logtape';
 
-import { env } from '#utils/environment';
-import { mailLocale } from '#utils/notifications/locale';
-import type { NotificationType } from '#utils/notifications/types';
+import { env } from '@/utils/environment';
+import { mailLocale } from '@/utils/notifications/locale';
+import type { NotificationType } from '@/utils/notifications/types';
 
 const logger = getLogger(['chronos', 'notifications', 'smtp']);
 

@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it, mock } from 'bun:test';
 import { GraphMailError, type OutboundMessage } from '@filcdev/mail';
 
 /**
- * `providers/smtp.ts` reads `#utils/environment` at module load (branding, the
+ * `providers/smtp.ts` reads `@/utils/environment` at module load (branding, the
  * Entra credentials) and memoises its transport, so the environment is mocked
  * before the dynamic import below. The transport itself is injected per call:
  * the first test exercises the real "nothing configured" path, the rest hand
@@ -12,7 +12,7 @@ import { GraphMailError, type OutboundMessage } from '@filcdev/mail';
 
 const BASE_URL = 'https://filc.test';
 
-mock.module('#utils/environment', () => ({
+mock.module('@/utils/environment', () => ({
   env: {
     authSecret: 'test-auth-secret',
     baseUrl: BASE_URL,
@@ -30,7 +30,7 @@ mock.module('#utils/environment', () => ({
 }));
 
 const { generateUnsubscribeToken, renderPreviewEmail, sendEmail } =
-  await import('#utils/notifications/providers/smtp');
+  await import('@/utils/notifications/providers/smtp');
 
 afterAll(() => {
   mock.restore();

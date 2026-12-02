@@ -1,7 +1,7 @@
 import type { Lesson } from '@filcdev/api/domains/timetable/lesson';
 import { eq, inArray, sql } from 'drizzle-orm';
 
-import { db } from '#database';
+import { db } from '@/database';
 import {
   classroom,
   cohort,
@@ -11,14 +11,14 @@ import {
   period,
   subject,
   teacher,
-} from '#modules/timetable/schema';
+} from '@/modules/timetable/schema';
 import {
   enrichLessons,
   loadLessonsByIds,
-} from '#modules/timetable/utils/enrich-lessons';
-import { uniqueStrings } from '#utils/notifications/strings';
-import { resolveTeacherUserAudience } from '#utils/notifications/teacher-audience';
-import type { AudienceUser } from '#utils/notifications/types';
+} from '@/modules/timetable/utils/enrich-lessons';
+import { uniqueStrings } from '@/utils/notifications/strings';
+import { resolveTeacherUserAudience } from '@/utils/notifications/teacher-audience';
+import type { AudienceUser } from '@/utils/notifications/types';
 
 // Shared by every moved-lesson list endpoint: rows carry the target joins and
 // their linked lessons already enriched.
