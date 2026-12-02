@@ -14,6 +14,14 @@ updates:
         update-types:
           - "patch"
           - "minor"
+    ignore:
+      # Vite 8.4 bundles es-module-lexer 3.0.5's SIMD WebAssembly for the
+      # build-import-analysis plugin. The preview host is a Westmere Xeon
+      # (sse4.2, no AVX), where JavaScriptCore will not enable wasm SIMD, so
+      # the image build fails. Unpin once the host has AVX2.
+      - dependency-name: "vite"
+        versions:
+          - ">= 8.4.0, < 8.5.0"
 
   - package-ecosystem: "github-actions"
     directory: "/"
