@@ -16,6 +16,7 @@ import {
   buildViewModel,
   filterLessonsForGroupDisplay,
   filterLessonsForWeek,
+  isLessonDisplayable,
   type WeekFilter,
 } from '@/components/timetable/helpers';
 import {
@@ -777,8 +778,8 @@ function useTimetablePageData() {
       filterLessonsForWeek(
         [...weekFilteredLessons, ...overlayExtras.lessons],
         weekFilter
-      ),
-    [weekFilteredLessons, overlayExtras.lessons, weekFilter]
+      ).filter((lesson) => isLessonDisplayable(lesson, lessonOverlays)),
+    [weekFilteredLessons, overlayExtras.lessons, weekFilter, lessonOverlays]
   );
 
   const overlayModel = useMemo(
@@ -839,7 +840,7 @@ function useTimetablePageData() {
       import('@/components/timetable/pdf/document'),
     ]);
     const model = buildViewModel(
-      weekFilteredLessons,
+      weekFilteredLessons.filter((lesson) => lesson.origin !== 'manual'),
       i18n.language,
       (periodsQuery.data ?? []) as PeriodItem[]
     );

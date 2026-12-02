@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   bit,
   boolean,
+  check,
   date,
   doublePrecision,
   index,
@@ -187,34 +188,43 @@ export const userGroup = pgTable(
   ]
 );
 
-export const lesson = pgTable('lesson', {
-  classroomIds: text('classroom_ids').array(),
-  dayDefinitionId: text('day_definition_id')
-    .notNull()
-    .references(() => dayDefinition.id),
-  groupsIds: text('group_ids').array(),
-  id: text('id').primaryKey(),
-  periodId: text('period_id')
-    .notNull()
-    .references(() => period.id),
-  periodsPerWeek: integer('periods_per_week').notNull(),
-  subjectId: text('subject_id').references(() => subject.id),
-  teacherIds: text('teacher_ids').array(),
-  termDefinitionId: text('term_definition_id')
-    // .notNull()
-    .references(() => termDefinition.id),
-  timetableId: text('timetable_id')
-    .references(() => timetable.id, {
-      onDelete: 'cascade',
-    })
-    .notNull(),
-  weeksDefinitionId: text('weeks_definition_id')
-    .notNull()
-    .references(() => weekDefinition.id),
-  // TODO: figure out if we need this
-  // TLDR: We don't need this.
-  // capacity: integer('capacity').notNull(),
-});
+export const lesson = pgTable(
+  'lesson',
+  {
+    classroomIds: text('classroom_ids').array(),
+    dayDefinitionId: text('day_definition_id')
+      .notNull()
+      .references(() => dayDefinition.id),
+    groupsIds: text('group_ids').array(),
+    id: text('id').primaryKey(),
+    // `import` rows are real timetable lessons; `manual` rows exist only to
+    // carry a manual substitution and show only while a change links them.
+    origin: text('origin').notNull().default('import'),
+    periodId: text('period_id')
+      .notNull()
+      .references(() => period.id),
+    periodsPerWeek: integer('periods_per_week').notNull(),
+    subjectId: text('subject_id').references(() => subject.id),
+    teacherIds: text('teacher_ids').array(),
+    termDefinitionId: text('term_definition_id')
+      // .notNull()
+      .references(() => termDefinition.id),
+    timetableId: text('timetable_id')
+      .references(() => timetable.id, {
+        onDelete: 'cascade',
+      })
+      .notNull(),
+    weeksDefinitionId: text('weeks_definition_id')
+      .notNull()
+      .references(() => weekDefinition.id),
+    // TODO: figure out if we need this
+    // TLDR: We don't need this.
+    // capacity: integer('capacity').notNull(),
+  },
+  (t) => [
+    check('lesson_origin_valid', sql`${t.origin} IN ('import', 'manual')`),
+  ]
+);
 
 export const cohortTimetableMtm = pgTable(
   'cohort_timetable_mtm',

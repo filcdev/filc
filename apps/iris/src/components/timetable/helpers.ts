@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import { getDayOrder, getLocalizedWeekdayName } from '@/utils/date-locale';
+import type { LessonOverlayLookup } from './lesson-overlay';
 import type {
   DayColumn,
   FilterType,
@@ -319,11 +320,27 @@ export const filterLessonsForWeek = (
   }
 
   return lessons.filter((lesson) => {
+    // A substitution applies to a date, not to a week letter, so a manual
+    // lesson survives the A/B filter; its overlay decides when it shows.
+    if (lesson.origin === 'manual') {
+      return true;
+    }
+
     const lessonWeek = getLessonWeekType(lesson);
 
     return lessonWeek === 'all' || lessonWeek === weekFilter;
   });
 };
+
+/**
+ * A manual lesson is not part of the recurring timetable: it shows only in the
+ * week a change overlays it. Every other lesson always shows.
+ */
+export const isLessonDisplayable = (
+  lesson: LessonItem,
+  overlays: LessonOverlayLookup
+): boolean =>
+  lesson.origin !== 'manual' || (overlays.get(lesson.id)?.length ?? 0) > 0;
 
 /** A-week lessons first, then B-week, then week-agnostic ones. */
 const WEEK_ORDER: Record<LessonWeekType, number> = {

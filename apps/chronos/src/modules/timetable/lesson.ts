@@ -6,6 +6,7 @@ import {
   arrayOverlaps,
   eq,
   inArray,
+  ne,
   or,
 } from 'drizzle-orm';
 import { db } from '#database';
@@ -201,7 +202,8 @@ async function buildCandidateLessonsMap(
     .where(
       and(
         arrayOverlaps(lesson.teacherIds, candidateTeacherIds),
-        eq(lesson.timetableId, timetableId)
+        eq(lesson.timetableId, timetableId),
+        ne(lesson.origin, 'manual')
       )
     );
 
@@ -302,7 +304,8 @@ async function getParallelLessons(
         inArray(lesson.id, parallelLessonIds),
         inArray(lesson.periodId, periodIds),
         inArray(lesson.dayDefinitionId, dayIds),
-        eq(lesson.timetableId, timetableId)
+        eq(lesson.timetableId, timetableId),
+        ne(lesson.origin, 'manual')
       )
     );
 
@@ -408,7 +411,10 @@ export const getSubstitutionCandidates =
         .where(
           and(
             arrayContains(lesson.teacherIds, [missingTeacherId]),
-            eq(lesson.timetableId, timetableId)
+            eq(lesson.timetableId, timetableId),
+            // Manual rows are substitution-only; they are not real lessons a
+            // substituter can be offered.
+            ne(lesson.origin, 'manual')
           )
         );
 

@@ -170,6 +170,7 @@ export async function enrichLessons(
         })),
       groupsIds: (Array.isArray(l.groupsIds) ? l.groupsIds : []) as string[],
       id: l.id,
+      origin: l.origin === 'manual' ? 'manual' : 'import',
       period: (() => {
         const p = periodMap.get(l.periodId);
         return p

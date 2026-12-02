@@ -104,7 +104,7 @@ function extractFromSubstitutions(
 ) {
   for (const sub of subs) {
     for (const lesson of sub.lessons) {
-      if (!lesson) {
+      if (!lesson || lesson.origin === 'manual') {
         continue;
       }
       lessonMap.set(lesson.id, lesson);
@@ -141,7 +141,7 @@ function extractFromCohortLessons(
 ) {
   for (const cohortLessons of cohortLessonsLists) {
     for (const lesson of cohortLessons.lessons) {
-      if (!lesson) {
+      if (!lesson || lesson.origin === 'manual') {
         continue;
       }
       lessonMap.set(lesson.id, lesson);

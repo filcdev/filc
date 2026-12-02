@@ -46,6 +46,7 @@ const lesson = (overrides: Partial<LessonItem> = {}): LessonItem =>
     groups: [],
     groupsIds: [],
     id: uuid(10),
+    origin: 'import',
     period: { ...period },
     periodsPerWeek: 1,
     subject: ref(80, 'Math'),

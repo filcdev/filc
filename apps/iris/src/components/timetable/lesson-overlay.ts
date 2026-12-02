@@ -448,6 +448,7 @@ const manualTargetLesson = (
     groups: [],
     groupsIds: [],
     id: `move-manual-target:${movedLesson.id}`,
+    origin: 'manual',
     period: toLessonPeriod(period),
     periodsPerWeek: 1,
     subject: manual.subject,
