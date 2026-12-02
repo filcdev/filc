@@ -1,5 +1,5 @@
 import { ERROR_CODE } from '@filcdev/api/errors';
-import { isDefinedError } from '@orpc/client';
+import { isDefinedError, type ORPCError } from '@orpc/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -59,6 +59,18 @@ export function useUpdateSiteTheme({ onSaved }: MutationCallbacks = {}) {
   );
 }
 
+/** The toast key for a failed schedule write; the backend's own message is
+ *  English, so only the codes with a dedicated translation are mapped. */
+function scheduleErrorKey(error: Error | ORPCError<string, unknown>): string {
+  if (isDefinedError(error) && error.code === ERROR_CODE.CONFLICT) {
+    return 'siteTheme.schedule.overlapError';
+  }
+  if (isDefinedError(error) && error.code === ERROR_CODE.VALIDATION) {
+    return 'siteTheme.schedule.validationError';
+  }
+  return 'siteTheme.schedule.saveError';
+}
+
 /** Add an annual window. Windows may not overlap, so a CONFLICT gets the
  *  schedule's own message instead of the backend's English one. */
 export function useCreateThemeSchedule({ onSaved }: MutationCallbacks = {}) {
@@ -67,11 +79,7 @@ export function useCreateThemeSchedule({ onSaved }: MutationCallbacks = {}) {
   return useMutation(
     orpc.theme.schedule.create.mutationOptions({
       onError: (error) => {
-        toast.error(
-          isDefinedError(error) && error.code === ERROR_CODE.CONFLICT
-            ? t('siteTheme.schedule.overlapError')
-            : error.message || t('siteTheme.schedule.saveError')
-        );
+        toast.error(t(scheduleErrorKey(error)));
       },
       onSuccess: () => {
         invalidate();
@@ -89,11 +97,7 @@ export function useUpdateThemeSchedule({ onSaved }: MutationCallbacks = {}) {
   return useMutation(
     orpc.theme.schedule.update.mutationOptions({
       onError: (error) => {
-        toast.error(
-          isDefinedError(error) && error.code === ERROR_CODE.CONFLICT
-            ? t('siteTheme.schedule.overlapError')
-            : error.message || t('siteTheme.schedule.saveError')
-        );
+        toast.error(t(scheduleErrorKey(error)));
       },
       onSuccess: () => {
         invalidate();

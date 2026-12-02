@@ -174,7 +174,10 @@ export function ThemeScheduleDialog({
                   }
                   value={field.state.value}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger
+                    aria-label={t('siteTheme.schedule.theme')}
+                    className="w-full"
+                  >
                     <SelectValue placeholder={t('siteTheme.schedule.theme')} />
                   </SelectTrigger>
                 </Select>

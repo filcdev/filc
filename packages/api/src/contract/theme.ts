@@ -6,6 +6,7 @@ import {
   siteThemeResponseSchema,
   themeScheduleIdSchema,
   themeScheduleItemSchema,
+  updateSiteThemeResponseSchema,
   updateSiteThemeSchema,
   updateThemeScheduleSchema,
 } from '../domains/theme';
@@ -106,5 +107,5 @@ export const themeContract = {
       })
     )
     .input(updateSiteThemeSchema)
-    .output(siteThemeResponseSchema),
+    .output(updateSiteThemeResponseSchema),
 };

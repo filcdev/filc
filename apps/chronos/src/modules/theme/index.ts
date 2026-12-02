@@ -15,6 +15,7 @@ import {
   type CalendarDay,
   isRealMonthDay,
   resolveTheme,
+  seasonYearFor,
   todayInTimeZone,
   windowContains,
   windowsOverlap,
@@ -171,6 +172,9 @@ export const getSiteTheme = base.theme.get.handler(async ({ context }) => {
   // that forgets the enum) would otherwise fail the output schema and take the
   // whole page down instead of falling back to the everyday look.
   const theme = siteThemeSchema.catch('default').parse(resolved.theme);
+  const manualTheme = siteThemeSchema
+    .catch('default')
+    .parse(stored?.theme ?? 'default');
 
   if (theme !== resolved.theme) {
     logger.warning('site theme is not a known skin, serving the default', {
@@ -180,13 +184,17 @@ export const getSiteTheme = base.theme.get.handler(async ({ context }) => {
     });
   }
 
+  const seasonYear =
+    resolved.source === 'schedule' ? seasonYearFor(rows, today) : today.year;
+
   logger.debug('site theme read', {
     requestId: context.requestId,
+    seasonYear,
     source: resolved.source,
     theme,
   });
 
-  return { theme };
+  return { manualTheme, seasonYear, source: resolved.source, theme };
 });
 
 export const updateSiteTheme = base.theme.update

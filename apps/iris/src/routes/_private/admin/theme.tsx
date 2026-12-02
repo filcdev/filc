@@ -24,6 +24,7 @@ import {
 import { ThemeSchedulePanel } from '@/components/admin/theme-schedule-panel';
 import { PermissionGuard } from '@/components/util/permission-guard';
 import {
+  type ThemeScheduleItem,
   useSiteTheme,
   useThemeSchedule,
   useUpdateSiteTheme,
@@ -47,15 +48,19 @@ export const Route = createFileRoute('/_private/admin/theme')({
 });
 
 function ThemePage() {
-  const { i18n, t } = useTranslation();
+  const { t } = useTranslation();
   const siteThemeQuery = useSiteTheme();
   const scheduleQuery = useThemeSchedule();
   const activeTheme = siteThemeQuery.data?.theme ?? 'default';
-  const [selected, setSelected] = useState<SiteTheme>(activeTheme);
+  const manualTheme = siteThemeQuery.data?.manualTheme ?? 'default';
+  const source = siteThemeQuery.data?.source ?? 'manual';
+  const [selected, setSelected] = useState<SiteTheme>(manualTheme);
   const updateMutation = useUpdateSiteTheme();
 
   const activeOption =
     THEMES.find((option) => option.id === activeTheme) ?? THEMES[0];
+  const manualOption =
+    THEMES.find((option) => option.id === manualTheme) ?? THEMES[0];
   const activeWindow = scheduleQuery.data?.find((item) => item.active);
 
   return (
@@ -105,14 +110,11 @@ function ThemePage() {
 
       {!(siteThemeQuery.isLoading || siteThemeQuery.isError) && (
         <>
-          {activeWindow && (
-            <p className="rounded-xl border bg-muted/40 p-4 text-sm">
-              {t('siteTheme.schedule.override', {
-                theme: t(THEME_COPY[activeWindow.theme].nameKey),
-                window: windowText(activeWindow, i18n.language),
-              })}
-            </p>
-          )}
+          <ThemeOverrideNotice
+            activeWindow={activeWindow}
+            manualOption={manualOption}
+            source={source}
+          />
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {THEMES.map((option) => (
@@ -132,8 +134,13 @@ function ThemePage() {
             <span className="text-muted-foreground text-sm">
               {t('siteTheme.currentTheme')}: {t(activeOption.nameKey)}
             </span>
+            {source !== 'manual' && (
+              <span className="text-muted-foreground text-sm">
+                {t('siteTheme.fallbackTheme')}: {t(manualOption.nameKey)}
+              </span>
+            )}
             <Button
-              disabled={updateMutation.isPending || selected === activeTheme}
+              disabled={updateMutation.isPending || selected === manualTheme}
               onClick={() => updateMutation.mutate({ theme: selected })}
             >
               {updateMutation.isPending && <Spinner className="mr-2 h-4 w-4" />}
@@ -154,6 +161,43 @@ type ThemeCardProps = {
   selected: boolean;
   onSelect: () => void;
 };
+
+type ThemeOverrideNoticeProps = {
+  activeWindow?: ThemeScheduleItem;
+  manualOption: ThemeOption;
+  source: 'easter' | 'schedule' | 'manual';
+};
+
+/** What overrides the manual pick today, and which skin is the fallback. */
+function ThemeOverrideNotice({
+  activeWindow,
+  manualOption,
+  source,
+}: ThemeOverrideNoticeProps) {
+  const { i18n, t } = useTranslation();
+
+  if (source === 'manual') {
+    return null;
+  }
+
+  return (
+    <>
+      {source === 'schedule' && activeWindow && (
+        <p className="rounded-xl border bg-muted/40 p-4 text-sm">
+          {t('siteTheme.schedule.override', {
+            theme: t(THEME_COPY[activeWindow.theme].nameKey),
+            window: windowText(activeWindow, i18n.language),
+          })}
+        </p>
+      )}
+      <p className="rounded-xl border bg-muted/40 p-4 text-sm">
+        {t('siteTheme.schedule.fallbackHint', {
+          theme: t(manualOption.nameKey),
+        })}
+      </p>
+    </>
+  );
+}
 
 function ThemeCard({ active, option, selected, onSelect }: ThemeCardProps) {
   const { t } = useTranslation();

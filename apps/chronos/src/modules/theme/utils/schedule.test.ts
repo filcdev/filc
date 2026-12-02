@@ -5,6 +5,7 @@ import {
   easterWindowContains,
   isRealMonthDay,
   resolveTheme,
+  seasonYearFor,
   todayInTimeZone,
   windowContains,
   windowsOverlap,
@@ -224,7 +225,7 @@ describe('resolveTheme', () => {
         month: 3,
         year: 2026,
       })
-    ).toEqual({ source: 'schedule', theme: 'easter' });
+    ).toEqual({ source: 'easter', theme: 'easter' });
   });
 
   test('a containing row beats the stored theme', () => {
@@ -255,6 +256,35 @@ describe('resolveTheme', () => {
         year: 2026,
       })
     ).toEqual({ source: 'schedule', theme: 'halloween' });
+  });
+});
+
+describe('seasonYearFor', () => {
+  const newYear = { ...window(12, 28, 1, 2), theme: 'newYear' };
+  const halloween = { ...window(10, 25, 11, 2), theme: 'halloween' };
+
+  test('is the current year for a window inside one year', () => {
+    expect(seasonYearFor([halloween], { day: 31, month: 10, year: 2026 })).toBe(
+      2026
+    );
+  });
+
+  test('is the previous year for the January side of a wrapped window', () => {
+    expect(seasonYearFor([newYear], { day: 2, month: 1, year: 2027 })).toBe(
+      2026
+    );
+  });
+
+  test('is the current year for the December side of a wrapped window', () => {
+    expect(seasonYearFor([newYear], { day: 30, month: 12, year: 2026 })).toBe(
+      2026
+    );
+  });
+
+  test('is the current year when no row matches', () => {
+    expect(seasonYearFor([halloween], { day: 15, month: 7, year: 2026 })).toBe(
+      2026
+    );
   });
 });
 

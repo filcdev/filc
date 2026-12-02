@@ -35410,6 +35410,35 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "manualTheme": {
+                      "enum": [
+                        "default",
+                        "newYear",
+                        "valentines",
+                        "march15",
+                        "easter",
+                        "summer",
+                        "halloween",
+                        "christmas"
+                      ],
+                      "type": "string",
+                      "description": "The admin-picked skin, used when no Easter week or scheduled window is active."
+                    },
+                    "seasonYear": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The calendar year the active period started in; a window that wraps New Year keeps the previous year in January."
+                    },
+                    "source": {
+                      "enum": [
+                        "easter",
+                        "schedule",
+                        "manual"
+                      ],
+                      "type": "string",
+                      "description": "Which rule selected `theme` today: Easter, a scheduled window, or the manual pick."
+                    },
                     "theme": {
                       "enum": [
                         "default",
@@ -35425,6 +35454,9 @@
                     }
                   },
                   "required": [
+                    "manualTheme",
+                    "seasonYear",
+                    "source",
                     "theme"
                   ]
                 }

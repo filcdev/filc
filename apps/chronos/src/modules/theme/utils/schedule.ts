@@ -31,7 +31,7 @@ export type CalendarDay = { year: number; month: number; day: number };
 
 /** Where the skin `GET /theme` serves came from. */
 export type ThemeResolution = {
-  source: 'schedule' | 'manual';
+  source: 'easter' | 'schedule' | 'manual';
   theme: string;
 };
 
@@ -184,11 +184,36 @@ export const resolveTheme = (
   rows: readonly ScheduledWindow[],
   today: CalendarDay
 ): ThemeResolution => {
+  if (easterWindowContains(today.year, today.month, today.day)) {
+    return { source: 'easter', theme: EASTER_THEME };
+  }
+
   const scheduled = activeThemeFor(rows, today);
 
   return scheduled === null
     ? { source: 'manual', theme: storedTheme }
     : { source: 'schedule', theme: scheduled };
+};
+
+/**
+ * The calendar year the active schedule window started in. A window that wraps
+ * New Year is still the same season in January, so a December acknowledgement
+ * must not ask again on 1 January.
+ */
+export const seasonYearFor = (
+  rows: readonly ScheduledWindow[],
+  today: CalendarDay
+): number => {
+  const row = rows.find((candidate) =>
+    windowContains(candidate, today.month, today.day)
+  );
+  if (!row) {
+    return today.year;
+  }
+  const beforeStart =
+    today.month < row.startMonth ||
+    (today.month === row.startMonth && today.day < row.startDay);
+  return beforeStart ? today.year - 1 : today.year;
 };
 
 /**

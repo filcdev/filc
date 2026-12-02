@@ -49,11 +49,37 @@ export type ColorScheme = z.infer<typeof colorSchemeSchema>;
  * single value for the whole site, set by an admin — not a per-user
  * preference — so `get` is public (signed-out visitors read it too) while
  * `update` is admin-only.
+ *
+ * `theme` is what the visitor sees today; `manualTheme` is the admin's pinned
+ * pick, which the admin page needs so it can show and edit the fallback while a
+ * schedule or Easter is in season. `seasonYear` is the year the active period
+ * started in, so the seasonal notice can ask once per occurrence rather than
+ * once per skin.
  */
-export const siteThemeResponseSchema = z.object({ theme: siteThemeSchema });
+export const siteThemeSourceSchema = z.enum(['easter', 'schedule', 'manual']);
+
+export const siteThemeResponseSchema = z.object({
+  manualTheme: siteThemeSchema.describe(
+    'The admin-picked skin, used when no Easter week or scheduled window is active.'
+  ),
+  seasonYear: z
+    .number()
+    .int()
+    .describe(
+      'The calendar year the active period started in; a window that wraps New Year keeps the previous year in January.'
+    ),
+  source: siteThemeSourceSchema.describe(
+    'Which rule selected `theme` today: Easter, a scheduled window, or the manual pick.'
+  ),
+  theme: siteThemeSchema,
+});
 
 /** Payload for an admin setting the site-wide theme. */
 export const updateSiteThemeSchema = z.object({ theme: siteThemeSchema });
+
+export const updateSiteThemeResponseSchema = z.object({
+  theme: siteThemeSchema,
+});
 
 /** An annual schedule window is a month/day pair without a year, so 1–12 and
  *  1–31 are the wire bounds. The pair is validated server-side: impossible days
