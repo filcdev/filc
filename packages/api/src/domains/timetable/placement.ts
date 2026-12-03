@@ -1,6 +1,7 @@
 import type { ModelInput } from '@filcdev/timetable';
 import z from 'zod';
 
+import { classroomTypeSchema } from '../campus/classroom-type';
 import { constraintSchema } from './constraint';
 import {
   classroomSchema,
@@ -73,6 +74,7 @@ export const editorPayloadSchema = z.object({
   teachers: z.array(teacherSchema),
   subjects: z.array(subjectSchema),
   classrooms: z.array(classroomSchema),
+  classroomTypes: z.array(classroomTypeSchema),
   days: z.array(daySchema),
   periods: z.array(periodSchema),
   weeks: z.array(weekSchema),
@@ -109,10 +111,12 @@ export const whatFitsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(50),
 });
 
-// shortcut: api.md omits `classroomTypes` from `editorPayloadSchema` while core.md
-// requires it in `ModelInput`; add it to the payload when the editor needs it.
 type EditorPayloadCoversModelInput =
-  z.infer<typeof editorPayloadSchema> extends Omit<ModelInput, 'classroomTypes'>
+  z.infer<typeof editorPayloadSchema> extends ModelInput & {
+    timetable: unknown;
+    version: number;
+    settings: unknown;
+  }
     ? true
     : never;
 const _editorPayloadCoversModelInput: EditorPayloadCoversModelInput = true;

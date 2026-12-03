@@ -178,6 +178,7 @@ export const editorPayloadSchema = z.object({
   teachers: z.array(teacherSchema),
   subjects: z.array(subjectSchema),
   classrooms: z.array(classroomSchema),
+  classroomTypes: z.array(classroomTypeSchema),
   days: z.array(daySchema),
   periods: z.array(periodSchema),
   weeks: z.array(weekSchema),
@@ -267,7 +268,7 @@ export const gridSchema = z.object({
 | `join`         | POST `/timetable/curriculum/join`                 | `{ requirementIds }`                                                                                                                       | `requirementSchema`               |
 | `unjoin`       | POST `/timetable/curriculum/lessons/{id}/unjoin`  | `{ id }`                                                                                                                                   | `listResponse(requirementSchema)` |
 | `contracts`    | GET `/timetable/curriculum/contracts/{teacherId}` | `{ teacherId, schoolYear? }`                                                                                                               | `listResponse(requirementSchema)` |
-| `removeCell`   | DELETE `/timetable/curriculum/cell`               | `{ subjectId, cohortId, weekDefinitionId? }`                                                                                               | `{ removed }`                     |
+| `removeCell`   | DELETE `/timetable/curriculum/cell`               | `{ subjectId, cohortId, weekDefinitionId? }`                                                                                               | `{ ok: true }`                    |
 
 `upsertCell` finds the requirement by `(subjectId, sorted cohortIds, sorted groupIds,
 weekDefinitionId)` in the given school year (current year when omitted), updates its

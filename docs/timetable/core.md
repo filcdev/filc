@@ -246,7 +246,7 @@ one is a bug in `buildModel`'s input, not a case to handle.
 export type Violation = {
   /** `clash.teacher`, `unplaced`, or a constraint kind such as `subject.maxPerDay`. */
   code: string;
-  severity: 'hard' | 'soft';
+  severity: 'hard' | 'soft' | 'info';
   weight: number;
   params: Record<string, string | number>;
   placementIds: readonly Id[];
@@ -308,6 +308,15 @@ means adding one file and one registry line — never a second switch statement.
 ## Evaluation
 
 ```ts
+export type WeightTable = Readonly<Record<string, number>>;
+
+export type FitnessSummary = {
+  hardPenalty: number;
+  softScore: number;
+  /** `hardPenalty * 1_000 + softScore`. */
+  fitness: number;
+};
+
 export function evaluate(
   model: TimetableModel,
   weights?: WeightTable
