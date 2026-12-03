@@ -237,11 +237,19 @@ function parseLessons(root: Node): AscLesson[] {
   }));
 }
 
+/** A 2012 card names its day as a bitstring; the first set bit is the day. */
+const dayFromMask = (mask: null | string): number => {
+  const index = (mask ?? '').indexOf('1');
+  return index < 0 ? 0 : index + 1;
+};
+
 function parseCards(root: Node): AscCard[] {
   return rows(root, 'cards').map((row) => ({
     classIds: ids(row.classids),
     classroomIds: ids(row.classroomid ?? row.classroomids),
     day: integer(row.day, 0),
+    days: optionalText(row.days),
+    groupIds: ids(row.groupids),
     lessonId: text(row.lessonid),
     period: integer(row.period, 0),
     subjectId: optionalText(row.subjectid),
@@ -249,6 +257,32 @@ function parseCards(root: Node): AscCard[] {
     terms: optionalText(row.terms),
     weeks: optionalText(row.weeks),
   }));
+}
+
+/**
+ * A 2012 `<card>` carries only `lessonid`; its classes, subject, teachers and
+ * groups live in the lesson. The database export keeps them on the card.
+ */
+function resolveCards(
+  cards: readonly AscCard[],
+  lessons: readonly AscLesson[]
+): AscCard[] {
+  const byId = new Map(lessons.map((lesson) => [lesson.id, lesson]));
+  return cards.map((card) => {
+    const lesson = card.lessonId ? byId.get(card.lessonId) : undefined;
+    if (!lesson) {
+      return card;
+    }
+    return {
+      ...card,
+      classIds: card.classIds.length > 0 ? card.classIds : lesson.classIds,
+      day: card.day > 0 ? card.day : dayFromMask(card.days),
+      groupIds: card.groupIds.length > 0 ? card.groupIds : lesson.groupIds,
+      subjectId: card.subjectId ?? lesson.subjectId,
+      teacherIds:
+        card.teacherIds.length > 0 ? card.teacherIds : lesson.teacherIds,
+    };
+  });
 }
 
 function parseSchedules(root: Node): AscSchedule[] {
@@ -307,6 +341,8 @@ function cardsFromSchedules(schedules: readonly AscSchedule[]): AscCard[] {
       classIds,
       classroomIds: sortedUnion([], schedule.classroomIds),
       day: schedule.day,
+      days: null,
+      groupIds: [],
       lessonId: '',
       period: schedule.period,
       subjectId: schedule.subjectId,
@@ -332,7 +368,8 @@ export function parseAsc(xml: string): AscDatabase {
   const parsed = node(parser.parse(xml));
   const root = node(parsed.timetable ?? parsed);
   const schedules = parseSchedules(root);
-  const cards = parseCards(root);
+  const lessons = parseLessons(root);
+  const cards = resolveCards(parseCards(root), lessons);
 
   return {
     cards:
@@ -341,7 +378,7 @@ export function parseAsc(xml: string): AscDatabase {
     classrooms: parseClassrooms(root),
     days: parseDays(root),
     groups: parseGroups(root),
-    lessons: parseLessons(root),
+    lessons,
     periods: parsePeriods(root),
     schedules,
     subjects: parseSubjects(root),

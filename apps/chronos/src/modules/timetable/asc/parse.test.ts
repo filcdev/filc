@@ -106,5 +106,13 @@ describe('parseAscFile', () => {
     expect(data.cards).toHaveLength(1783);
     expect(data.lessons.length).toBeGreaterThan(0);
     expect(data.classes.length).toBeGreaterThan(0);
+    // Each 2012 card is resolved through its lesson, day included.
+    const card = data.cards[0];
+    expect(card?.classIds.length).toBeGreaterThan(0);
+    expect(card?.subjectId).not.toBeNull();
+    expect(card?.teacherIds.length).toBeGreaterThan(0);
+    expect(card?.groupIds.length).toBeGreaterThan(0);
+    expect(card?.day).toBeGreaterThanOrEqual(1);
+    expect(card?.day).toBeLessThanOrEqual(5);
   });
 });

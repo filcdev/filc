@@ -79,6 +79,9 @@ export type AscCard = {
   classIds: string[];
   classroomIds: string[];
   day: number;
+  /** aSc day bitstring, e.g. `00100`; null when the card has a `day` id. */
+  days: string | null;
+  groupIds: string[];
   lessonId: string;
   period: number;
   subjectId: string | null;

@@ -325,7 +325,7 @@ The dialog labels it "Vázlat — a kapcsolatok figyelmen kívül hagyásával".
 
 ## Performance contract
 
-On the 2024/25 fixture (≈2 200 cards, ≈800 requirements), on a modern laptop:
+On the full-week fixture (≈2 200 cards, ≈800 requirements), on a modern laptop:
 
 | Preset | Generations | Wall clock | Hard | Unplaced |
 | ------ | ----------- | ---------- | ---- | -------- |

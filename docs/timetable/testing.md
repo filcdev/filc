@@ -21,7 +21,7 @@ Handler tests use a real Postgres (`pg-dispo start`), a database named
 --isolate` per file. A suite skips itself with a clear message when `DATABASE_URL` is
 absent, so `bun test` alone still runs the pure suites.
 
-Fixtures: `packages/timetable/test/fixtures/asc-2024-25.json` (the real timetable) and
+Fixtures: `packages/timetable/test/fixtures/asc-full-week.json` (the real timetable) and
 `apps/chronos/src/modules/timetable/fixtures/mini-school.ts` (2 classes, 4 teachers, 3
 rooms, 12 requirements) for handler tests.
 
@@ -204,7 +204,7 @@ CI runs the pure suites always; the handler suite runs when `DATABASE_URL` is co
 
 ## Release gate (H02)
 
-On the 2024/25 fixture:
+On the full-week fixture:
 
 1. Bootstrap from the real export.
 2. Emit the fixture's own cards as a draft.

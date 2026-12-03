@@ -6,7 +6,7 @@
  *
  * No database is involved: the asc reader turns the export into the schedule,
  * cards become placements and the placements are grouped into requirements.
- * The output (`packages/timetable/test/fixtures/asc-2024-25.json`) is what the
+ * The output (`packages/timetable/test/fixtures/asc-full-week.json`) is what the
  * evaluate regression reads.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -17,6 +17,8 @@ import { parseArgs } from 'node:util';
 import type {
   Classroom,
   Cohort,
+  Division,
+  Group,
   Id,
   ModelInput,
   Period,
@@ -25,6 +27,7 @@ import type {
   Subject,
   Teacher,
 } from '@filcdev/timetable';
+import { deriveDivisionLabel } from '@filcdev/timetable';
 
 import { parseAscFile } from '@/modules/timetable/asc';
 
@@ -40,7 +43,7 @@ const WEEKS = [
 
 const DEFAULT_OUT = join(
   import.meta.dir,
-  '../../../../../packages/timetable/test/fixtures/asc-2024-25.json'
+  '../../../../../packages/timetable/test/fixtures/asc-full-week.json'
 );
 
 /** aSc ids carry a `*` prefix; keep the numeric tail so they stay readable. */
@@ -89,8 +92,24 @@ function blockLengthsOf(
 const requirementKey = (
   subjectId: Id,
   cohortIds: readonly Id[],
-  teacherIds: readonly Id[]
-): string => JSON.stringify([subjectId, sorted(cohortIds), sorted(teacherIds)]);
+  groupIds: readonly Id[],
+  teacherIds: readonly Id[],
+  weekDefinitionId: Id
+): string =>
+  JSON.stringify([
+    subjectId,
+    sorted(cohortIds),
+    sorted(groupIds),
+    sorted(teacherIds),
+    weekDefinitionId,
+  ]);
+
+/** A card's aSc week mask maps onto the three canonical week definitions. */
+const WEEK_ID_BY_MASK: Record<string, Id> = {
+  '01': 'week-b',
+  '10': 'week-a',
+  '11': WEEK_ID,
+};
 
 async function main() {
   let options: { out?: string; xml?: string };
@@ -161,6 +180,65 @@ async function main() {
     data.classes.map((row) => [row.id, idOf('class', row.id)])
   );
 
+  // A division is one `(class, divisiontag)` pair of split-class groups. The
+  // entire-class group has no division.
+  const divisionKey = (classId: string, tag: string) => `${classId}|${tag}`;
+  const divisionIdByKey = new Map<string, Id>();
+  const divisions: Division[] = [];
+  for (const row of data.groups) {
+    if (row.entireClass || !row.classId || !row.divisionTag) {
+      continue;
+    }
+    const key = divisionKey(row.classId, row.divisionTag);
+    if (divisionIdByKey.has(key)) {
+      continue;
+    }
+    const id = `division-${row.classId.replace(/^\*+/, '')}-${row.divisionTag}`;
+    divisionIdByKey.set(key, id);
+    const name = data.groups
+      .filter(
+        (group) =>
+          group.classId === row.classId &&
+          group.divisionTag === row.divisionTag &&
+          !group.entireClass
+      )
+      .map((group) => deriveDivisionLabel(group.name, false))
+      .find((label) => label !== null);
+    divisions.push({
+      cohortId: cohortId.get(row.classId) ?? idOf('class', row.classId),
+      id,
+      name: name ?? `division ${row.divisionTag}`,
+      order: Number.parseInt(row.divisionTag, 10) || 0,
+    });
+  }
+
+  const groupId = new Map<string, Id>();
+  const groupOrder = new Map<string, number>();
+  const groups: Group[] = [];
+  for (const row of data.groups) {
+    if (!row.classId) {
+      continue;
+    }
+    const orderKey = `${row.classId}|${row.divisionTag ?? ''}`;
+    const order = groupOrder.get(orderKey) ?? 0;
+    groupOrder.set(orderKey, order + 1);
+    const id = idOf('group', row.id);
+    groupId.set(row.id, id);
+    groups.push({
+      cohortId: cohortId.get(row.classId) ?? idOf('class', row.classId),
+      divisionId:
+        row.entireClass || !row.divisionTag
+          ? null
+          : (divisionIdByKey.get(divisionKey(row.classId, row.divisionTag)) ??
+            null),
+      entireClass: row.entireClass,
+      id,
+      name: row.name,
+      order,
+      studentCount: row.studentCount,
+    });
+  }
+
   const teachers: Teacher[] = data.teachers.map((row) => ({
     color: row.color,
     firstName: row.firstName,
@@ -203,7 +281,8 @@ async function main() {
         a.period - b.period ||
         (a.subjectId ?? '').localeCompare(b.subjectId ?? '') ||
         a.classIds.join(',').localeCompare(b.classIds.join(',')) ||
-        a.teacherIds.join(',').localeCompare(b.teacherIds.join(','))
+        a.teacherIds.join(',').localeCompare(b.teacherIds.join(',')) ||
+        (a.weeks ?? '').localeCompare(b.weeks ?? '')
     );
 
   const cardCohorts = (index: number): Id[] =>
@@ -214,6 +293,12 @@ async function main() {
     (cards[index]?.teacherIds ?? []).map(
       (raw) => teacherId.get(raw) ?? idOf('teacher', raw)
     );
+  const cardGroups = (index: number): Id[] =>
+    (cards[index]?.groupIds ?? []).map(
+      (raw) => groupId.get(raw) ?? idOf('group', raw)
+    );
+  const cardWeek = (index: number): Id =>
+    WEEK_ID_BY_MASK[cards[index]?.weeks ?? ''] ?? WEEK_ID;
   const cardSubject = (index: number): Id | null => {
     const raw = cards[index]?.subjectId;
     return raw ? (subjectId.get(raw) ?? raw) : null;
@@ -230,7 +315,9 @@ async function main() {
     const key = requirementKey(
       subject,
       cardCohorts(index),
-      cardTeachers(index)
+      cardGroups(index),
+      cardTeachers(index),
+      cardWeek(index)
     );
     const group = byRequirement.get(key);
     if (group) {
@@ -277,7 +364,7 @@ async function main() {
       allowedClassroomIds: [],
       blockLengths,
       cohortIds: cardCohorts(first),
-      groupIds: [],
+      groupIds: cardGroups(first),
       id,
       minCapacity: null,
       notes: null,
@@ -288,7 +375,7 @@ async function main() {
       schoolYear: SCHOOL_YEAR,
       subjectId: subject,
       teacherIds: cardTeachers(first),
-      weekDefinitionId: WEEK_ID,
+      weekDefinitionId: cardWeek(first),
     });
   }
 
@@ -299,7 +386,7 @@ async function main() {
     cohortIds: cardCohorts(index),
     dayDefinitionId:
       dayId.get(String(card.day)) ?? idOf('day', String(card.day)),
-    groupIds: [],
+    groupIds: cardGroups(index),
     id: `placement-${index}`,
     locked: false,
     periodId:
@@ -307,7 +394,7 @@ async function main() {
     requirementId: requirementIdByCard[index] ?? null,
     subjectId: cardSubject(index),
     teacherIds: cardTeachers(index),
-    weekDefinitionId: WEEK_ID,
+    weekDefinitionId: cardWeek(index),
   }));
 
   const model: ModelInput = {
@@ -316,8 +403,8 @@ async function main() {
     cohorts,
     constraints: [],
     days,
-    divisions: [],
-    groups: [],
+    divisions,
+    groups,
     periods,
     placements,
     requirements,

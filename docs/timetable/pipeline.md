@@ -227,7 +227,7 @@ Adding a notification type touches five places (`validation.md` V10):
 
 `export-timetable-fixture.ts` writes `{ model: ModelInput }` for the published timetable,
 including divisions, time-off and constraints, to
-`packages/timetable/test/fixtures/asc-2024-25.json` (committed, ~2 MB). Used by the
+`packages/timetable/test/fixtures/asc-full-week.json` (committed, ~2 MB). Used by the
 benchmark and by the evaluate regression (the real timetable must produce zero violations).
 
 ## 8. Print
