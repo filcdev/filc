@@ -138,16 +138,16 @@ function LessonsPage() {
 
   if (gridQuery.isLoading && !grid) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-8 w-56" />
         </div>
-        <Skeleton className="h-14 w-full rounded-xl" />
-        <div className="space-y-1 rounded-xl border p-1">
+        <Skeleton className="h-11 w-full rounded-none" />
+        <div className="space-y-px border-y p-1">
           {Array.from({ length: 10 }, (_, index) => `skeleton-${index}`).map(
             (key) => (
-              <Skeleton className="h-9 w-full rounded-md" key={key} />
+              <Skeleton className="h-9 w-full rounded-none" key={key} />
             )
           )}
         </div>
@@ -157,18 +157,23 @@ function LessonsPage() {
 
   if (!grid) {
     return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight">
+      <div className="space-y-3">
+        <h1 className="text-base font-semibold tracking-tight">
           {t('timetable.lessons.title', 'Lesson grid')}
         </h1>
-        <div className="bg-destructive/5 border-destructive/30 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
-          <p className="text-destructive text-sm">
+        <div className="border-destructive/30 bg-destructive/5 flex flex-wrap items-center justify-between gap-3 border-y p-3">
+          <p className="text-destructive text-xs">
             {t(
               'timetable.lessons.loadError',
               'Could not load the lesson grid.'
             )}
           </p>
-          <Button onClick={() => gridQuery.refetch()} variant="outline">
+          <Button
+            className="h-8 rounded-none"
+            onClick={() => gridQuery.refetch()}
+            size="sm"
+            variant="outline"
+          >
             {t('timetable.refresh')}
           </Button>
         </div>
@@ -215,18 +220,19 @@ function LessonsPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-3">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-3 border-b">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-base font-semibold tracking-tight">
             {t('timetable.lessons.title', 'Lesson grid')}
           </h1>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-xs">
             {t('timetable.lessons.subtitle')}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <Button
+            className="h-8 rounded-none"
             onClick={() => setContractsOpen((open) => !open)}
             size="sm"
             variant="outline"
@@ -235,6 +241,7 @@ function LessonsPage() {
           </Button>
           {canManageDivisions ? (
             <Button
+              className="h-8 rounded-none"
               onClick={() => setDivisionsOpen(true)}
               size="sm"
               variant="outline"
@@ -243,6 +250,7 @@ function LessonsPage() {
             </Button>
           ) : null}
           <Button
+            className="h-8 rounded-none"
             onClick={() => setLesson({ cellKey: '', requirementId: null })}
             size="sm"
           >
@@ -252,7 +260,7 @@ function LessonsPage() {
         </div>
       </div>
 
-      <div className="bg-card flex flex-wrap items-center gap-2 rounded-xl border p-2">
+      <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-2 py-1">
         <Select
           items={years.map((year) => ({
             label: String(year),
@@ -271,7 +279,7 @@ function LessonsPage() {
         >
           <SelectTrigger
             aria-label={t('timetable.lessons.schoolYear')}
-            className="h-8 w-28"
+            className="h-8 w-28 rounded-none"
             size="sm"
           >
             <SelectValue />
@@ -279,7 +287,7 @@ function LessonsPage() {
         </Select>
         <Input
           aria-label={t('timetable.lessons.filterSubject', 'Subject')}
-          className="h-8 w-40"
+          className="h-8 w-40 rounded-none"
           onChange={(event) =>
             void navigate({
               search: (previous) => ({
@@ -293,7 +301,7 @@ function LessonsPage() {
         />
         <Input
           aria-label={t('timetable.lessons.filterClass', 'Class')}
-          className="h-8 w-40"
+          className="h-8 w-40 rounded-none"
           onChange={(event) =>
             void navigate({
               search: (previous) => ({
@@ -315,7 +323,7 @@ function LessonsPage() {
         >
           <SelectTrigger
             aria-label={t('timetable.lessons.week', 'Week')}
-            className="h-8 w-36"
+            className="h-8 w-36 rounded-none"
             size="sm"
           >
             <SelectValue />
@@ -323,6 +331,7 @@ function LessonsPage() {
         </Select>
         {subjectFilter || classFilter ? (
           <Button
+            className="h-8 rounded-none"
             onClick={() =>
               void navigate({
                 search: (previous) => ({
@@ -338,7 +347,7 @@ function LessonsPage() {
             {t('timetable.lessons.clearFilters')}
           </Button>
         ) : null}
-        <span className="text-muted-foreground ml-auto text-xs tabular-nums">
+        <span className="text-muted-foreground ml-auto text-[11px] tabular-nums">
           {cohorts.length}/{grid.cohorts.length}{' '}
           {t('timetable.lessons.classes', 'Classes')} · {subjects.length}{' '}
           {t('timetable.lessons.subject', 'Subject')}
@@ -346,16 +355,16 @@ function LessonsPage() {
       </div>
 
       {grid.requirements.length === 0 && (
-        <div className="bg-muted/40 flex flex-col items-center gap-1 rounded-xl border border-dashed px-6 py-10 text-center">
-          <p className="font-medium">
+        <div className="border-border flex flex-col items-center gap-1 border-y px-4 py-8 text-center">
+          <p className="text-sm font-medium">
             {t('timetable.baseImport.emptyYearTitle')}
           </p>
-          <p className="text-muted-foreground max-w-md text-sm">
+          <p className="text-muted-foreground max-w-md text-xs">
             {t('timetable.baseImport.emptyYearDescription')}
           </p>
           {canManageDivisions ? (
             <Button
-              className="mt-2"
+              className="mt-2 h-8 rounded-none"
               onClick={() => setImportOpen(true)}
               size="sm"
               variant="outline"
@@ -379,15 +388,15 @@ function LessonsPage() {
       {grid.requirements.length > 0 &&
         !contractsOpen &&
         (cohorts.length === 0 || subjects.length === 0) && (
-          <div className="bg-muted/40 flex flex-col items-center gap-1 rounded-xl border border-dashed px-6 py-10 text-center">
-            <p className="font-medium">
+          <div className="border-border flex flex-col items-center gap-1 border-y px-4 py-8 text-center">
+            <p className="text-sm font-medium">
               {t('timetable.lessons.noMatchesTitle')}
             </p>
-            <p className="text-muted-foreground max-w-md text-sm">
+            <p className="text-muted-foreground max-w-md text-xs">
               {t('timetable.lessons.noMatchesDescription')}
             </p>
             <Button
-              className="mt-2"
+              className="mt-2 h-8 rounded-none"
               onClick={() =>
                 void navigate({
                   search: (previous) => ({

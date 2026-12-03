@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@filcdev/ui/components/select';
+import { Spinner } from '@filcdev/ui/components/spinner';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -48,26 +49,28 @@ export function SplitDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
+      <DialogContent className="flex flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-md">
+        <DialogHeader className="border-border border-b px-4 py-3">
+          <DialogTitle className="text-sm font-semibold">
             {t('timetable.lessons.divideTitle', 'Divide class')}
           </DialogTitle>
         </DialogHeader>
-        <div className="space-y-2">
-          <Label>{t('timetable.lessons.division', 'Division')}</Label>
+        <div className="space-y-1 px-4 py-3">
+          <Label className="text-xs">
+            {t('timetable.lessons.division', 'Division')}
+          </Label>
           {items.length > 0 ? (
             <Select
               items={items}
               onValueChange={(value) => value && setDivisionId(value)}
               value={activeId}
             >
-              <SelectTrigger className="w-full">
+              <SelectTrigger className="h-8 w-full rounded-none">
                 <SelectValue />
               </SelectTrigger>
             </Select>
           ) : (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-xs">
               {t(
                 'timetable.lessons.noDivisions',
                 'No divisions for this class yet.'
@@ -75,24 +78,29 @@ export function SplitDialog({
             </p>
           )}
         </div>
-        <DialogFooter>
+        <DialogFooter className="border-border border-t px-4 py-2 sm:flex-row sm:justify-end">
           <Button
+            className="h-8 rounded-none"
             onClick={() => {
               onOpenChange(false);
               onOpenManager();
             }}
+            size="sm"
             variant="outline"
           >
             {t('timetable.lessons.manageDivisions', 'Manage divisions')}
           </Button>
           <Button
-            disabled={!requirement || !activeId}
+            className="h-8 rounded-none"
+            disabled={!requirement || !activeId || split.isPending}
             onClick={() => {
               if (requirement && activeId) {
                 split.mutate({ divisionId: activeId, id: requirement.id });
               }
             }}
+            size="sm"
           >
+            {split.isPending ? <Spinner className="size-4" /> : null}
             {t('timetable.lessons.divide', 'Divide class…')}
           </Button>
         </DialogFooter>

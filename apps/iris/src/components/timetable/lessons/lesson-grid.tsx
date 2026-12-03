@@ -1,7 +1,17 @@
 import { Button } from '@filcdev/ui/components/button';
 import { Combobox } from '@filcdev/ui/components/combobox';
 import { Input } from '@filcdev/ui/components/input';
-import { Pencil, SplitSquareVertical, Trash2, Unlink, X } from 'lucide-react';
+import { Spinner } from '@filcdev/ui/components/spinner';
+import {
+  Copy,
+  DoorOpen,
+  FolderTree,
+  Pencil,
+  SplitSquareVertical,
+  Trash2,
+  Unlink,
+  X,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -16,6 +26,8 @@ import {
   useUpsertCell,
 } from '@/hooks/timetable-curriculum';
 
+import { CopyDialog } from './copy-dialog';
+import { DivisionChangeDialog } from './division-change-dialog';
 import {
   type Cell,
   cellCount,
@@ -92,6 +104,15 @@ export function LessonGrid({
     key: string;
     x: number;
     y: number;
+  } | null>(null);
+  const [copy, setCopy] = useState<{
+    ids: string[];
+    sourceCohortIds: string[];
+  } | null>(null);
+  const [divisionChange, setDivisionChange] = useState<{
+    cohortId: string;
+    ids: string[];
+    isDivided: boolean;
   } | null>(null);
   const upsert = useUpsertCell();
   const remove = useRemoveCell();
@@ -362,7 +383,7 @@ export function LessonGrid({
             return (
               <div
                 className={`flex max-w-full min-w-0 items-center gap-1 overflow-hidden text-xs leading-tight ${
-                  teacher ? '' : 'bg-pink-100 text-pink-900 dark:bg-pink-950'
+                  teacher ? '' : 'bg-destructive/10 text-destructive'
                 }`}
                 key={partKey(part)}
                 style={{
@@ -410,6 +431,16 @@ export function LessonGrid({
   const selectedCell = menu ? cells.get(menu.key) : null;
   const menuRequirementId = selectedCell?.parts[0]?.requirementIds[0] ?? null;
   const menuPart = selectedCell?.parts[0];
+  let menuSelection = new Set<string>();
+  if (menu) {
+    menuSelection = selection.has(menu.key) ? selection : new Set([menu.key]);
+  }
+  const menuRequirementIds = selectedRequirementIds(cells, menuSelection);
+  const menuSourceCohortIds = [
+    ...new Set(selectedCell?.parts.flatMap((part) => part.cohortIds) ?? []),
+  ];
+  const menuIsDivided =
+    selectedCell?.parts.some((part) => part.groupIds.length > 0) ?? false;
   const joinIds = selectedRequirementIds(cells, selection);
   const sameSubject =
     new Set([...selection].map((key) => key.split(':')[0])).size === 1;
@@ -423,7 +454,7 @@ export function LessonGrid({
       role="grid"
       tabIndex={0}
     >
-      <div className="max-h-[70vh] overflow-auto rounded-xl border">
+      <div className="border-border max-h-[70vh] overflow-auto border-y">
         <table
           className="table-fixed border-collapse"
           style={{
@@ -508,7 +539,7 @@ export function LessonGrid({
           />
           <div
             aria-label={t('timetable.lessons.options', 'Options')}
-            className="bg-popover text-popover-foreground ring-foreground/5 absolute min-w-48 rounded-xl p-1 shadow-2xl ring-1"
+            className="bg-popover text-popover-foreground border-border absolute min-w-52 border p-0.5 shadow-2xl"
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 setMenu(null);
@@ -519,7 +550,7 @@ export function LessonGrid({
             tabIndex={-1}
           >
             <button
-              className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm disabled:opacity-50"
+              className="hover:bg-accent flex h-7 w-full items-center gap-2 px-2 text-left text-xs disabled:opacity-50"
               disabled={!menuRequirementId}
               onClick={() => {
                 onOpenLesson(menuRequirementId, menu.key);
@@ -527,11 +558,77 @@ export function LessonGrid({
               }}
               type="button"
             >
-              <Pencil className="size-4" />
+              <Pencil className="size-3.5" />
               {t('timetable.lessons.open', 'Open lessons')}
             </button>
             <button
-              className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm disabled:opacity-50"
+              className="hover:bg-accent flex h-7 w-full items-center gap-2 px-2 text-left text-xs disabled:opacity-50"
+              disabled={!menuRequirementId}
+              onClick={() => {
+                onOpenLesson(menuRequirementId, menu.key);
+                setMenu(null);
+              }}
+              type="button"
+            >
+              <DoorOpen className="size-3.5" />
+              {t('timetable.lessons.addRooms', 'Add rooms…')}
+            </button>
+            <button
+              className="hover:bg-accent flex h-7 w-full items-center gap-2 px-2 text-left text-xs disabled:opacity-50"
+              disabled={menuRequirementIds.length === 0}
+              onClick={() => {
+                setCopy({
+                  ids: menuRequirementIds,
+                  sourceCohortIds: menuSourceCohortIds,
+                });
+                setMenu(null);
+              }}
+              type="button"
+            >
+              <Copy className="size-3.5" />
+              {t('timetable.lessons.copyTitle', 'Copy to classes…')}
+            </button>
+            <button
+              className="hover:bg-accent flex h-7 w-full items-center gap-2 px-2 text-left text-xs disabled:opacity-50"
+              disabled={!menuRequirementId || menuSourceCohortIds.length !== 1}
+              onClick={() => {
+                if (!selectedCell) {
+                  return;
+                }
+                setDivisionChange({
+                  cohortId: selectedCell.cohortId,
+                  ids: menuRequirementIds,
+                  isDivided: menuIsDivided,
+                });
+                setMenu(null);
+              }}
+              type="button"
+            >
+              <FolderTree className="size-3.5" />
+              {t('timetable.lessons.changeDivision', 'Change division…')}
+            </button>
+            <button
+              className="hover:bg-accent flex h-7 w-full items-center gap-2 px-2 text-left text-xs disabled:opacity-50"
+              disabled={!menuIsDivided || menuRequirementIds.length === 0}
+              onClick={() => {
+                if (menuRequirementIds.length > 1) {
+                  join.mutate({ requirementIds: menuRequirementIds });
+                } else if (menuRequirementIds[0]) {
+                  updateLesson.mutate({
+                    groupIds: [],
+                    id: menuRequirementIds[0],
+                  });
+                }
+                setMenu(null);
+              }}
+              type="button"
+            >
+              <X className="size-3.5" />
+              {t('timetable.lessons.removeDivision', 'Remove division')}
+            </button>
+            <div className="bg-border my-0.5 h-px" />
+            <button
+              className="hover:bg-accent flex h-7 w-full items-center gap-2 px-2 text-left text-xs disabled:opacity-50"
               disabled={!menuRequirementId}
               onClick={() => {
                 if (menuRequirementId) {
@@ -541,11 +638,11 @@ export function LessonGrid({
               }}
               type="button"
             >
-              <SplitSquareVertical className="size-4" />
+              <SplitSquareVertical className="size-3.5" />
               {t('timetable.lessons.divide', 'Divide class…')}
             </button>
             <button
-              className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm disabled:opacity-50"
+              className="hover:bg-accent flex h-7 w-full items-center gap-2 px-2 text-left text-xs disabled:opacity-50"
               disabled={!menuPart || menuPart.cohortIds.length < 2}
               onClick={() => {
                 if (menuRequirementId) {
@@ -555,11 +652,11 @@ export function LessonGrid({
               }}
               type="button"
             >
-              <Unlink className="size-4" />
+              <Unlink className="size-3.5" />
               {t('timetable.lessons.unjoin', 'Unjoin')}
             </button>
             <button
-              className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm disabled:opacity-50"
+              className="hover:bg-accent flex h-7 w-full items-center gap-2 px-2 text-left text-xs disabled:opacity-50"
               disabled={joinIds.length < 2 || !sameSubject}
               onClick={() => {
                 join.mutate({ requirementIds: joinIds });
@@ -567,22 +664,45 @@ export function LessonGrid({
               }}
               type="button"
             >
-              <SplitSquareVertical className="size-4 rotate-90" />
+              <SplitSquareVertical className="size-3.5 rotate-90" />
               {t('timetable.lessons.join', 'Join classes')}
             </button>
+            <div className="bg-border my-0.5 h-px" />
             <button
-              className="text-destructive hover:bg-destructive/10 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm"
+              className="text-destructive hover:bg-destructive/10 flex h-7 w-full items-center gap-2 px-2 text-left text-xs"
               onClick={() => {
                 onDelete();
                 setMenu(null);
               }}
               type="button"
             >
-              <Trash2 className="size-4" />
+              <Trash2 className="size-3.5" />
               {t('timetable.lessons.delete', 'Delete')}
             </button>
           </div>
         </div>
+      ) : null}
+
+      {copy ? (
+        <CopyDialog
+          grid={grid}
+          key={copy.ids.join(',')}
+          onOpenChange={(open) => !open && setCopy(null)}
+          open
+          requirementIds={copy.ids}
+          sourceCohortIds={copy.sourceCohortIds}
+        />
+      ) : null}
+
+      {divisionChange ? (
+        <DivisionChangeDialog
+          cohortId={divisionChange.cohortId}
+          isDivided={divisionChange.isDivided}
+          key={`${divisionChange.cohortId}:${divisionChange.ids.join(',')}`}
+          onOpenChange={(open) => !open && setDivisionChange(null)}
+          open
+          requirementIds={divisionChange.ids}
+        />
       ) : null}
     </div>
   );
@@ -613,13 +733,16 @@ export function LessonTopPanel({
   const deleteLesson = useDeleteLesson();
   const join = useJoinLessons();
   const teacherById = teacherMap(teachers);
+  const [countValue, setCountValue] = useState('');
   const selectedCells = [...selection]
     .map((key) => ({ cell: cells.get(key), key }))
     .filter((entry): entry is { cell: Cell; key: string } => !!entry.cell);
+  const requirements = selectedRequirementIds(cells, selection);
+  const parsedCount = parseCountInput(countValue);
 
   if (selection.size === 0) {
     return (
-      <div className="bg-muted/40 text-muted-foreground rounded-xl px-4 py-3 text-sm">
+      <div className="border-border text-muted-foreground flex min-h-10 items-center border-y px-2 text-xs">
         {t(
           'timetable.lessons.selectHint',
           'Select a cell, then type a count (221) or a teacher letter.'
@@ -633,22 +756,21 @@ export function LessonTopPanel({
     const { cell, key } = selectedCell;
     const subject = grid.subjects.find((item) => item.id === cell.subjectId);
     const cohort = grid.cohorts.find((item) => item.id === cell.cohortId);
-    const requirements = selectedRequirementIds(cells, selection);
     const firstRequirement = requirements[0] ?? null;
     const firstPart = cell.parts[0];
     const teacher = firstPart ? partTeacher(firstPart, teacherById) : null;
     return (
-      <div className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 text-sm">
+      <div className="border-border bg-muted/30 flex min-h-10 flex-wrap items-center gap-2 border-y px-2 py-1 text-xs">
         <div className="flex min-w-32 flex-col">
           <span className="font-medium">{subject?.name}</span>
-          <span className="text-muted-foreground text-xs">
+          <span className="text-muted-foreground text-[11px]">
             {cohort?.short || cohort?.name} · {cellCount(cell)}
           </span>
         </div>
         {cell.parts.length <= 1 ? (
           <>
             <Combobox
-              className="w-56"
+              className="h-8 w-56 rounded-none"
               emptyMessage={t('timetable.lessons.noTeachers', 'No teachers')}
               onValueChange={(value) => {
                 for (const requirementId of requirements) {
@@ -666,6 +788,7 @@ export function LessonTopPanel({
               value={teacher?.id ?? ''}
             />
             <Button
+              className="h-8 rounded-none"
               onClick={() => onOpenLesson(firstRequirement, key)}
               size="sm"
               variant="outline"
@@ -676,6 +799,7 @@ export function LessonTopPanel({
             firstRequirement &&
             firstPart.cohortIds.length === 1 ? (
               <Button
+                className="h-8 rounded-none"
                 onClick={() => onOpenSplit(firstRequirement)}
                 size="sm"
                 variant="outline"
@@ -690,13 +814,13 @@ export function LessonTopPanel({
               const partTeacherRow = partTeacher(part, teacherById);
               return (
                 <div className="flex items-center gap-2" key={partKey(part)}>
-                  <span className="w-24 truncate text-xs">
+                  <span className="w-24 truncate text-[11px]">
                     {grid.groups.find((group) => group.id === part.groupIds[0])
                       ?.name ??
                       t('timetable.lessons.wholeClass', 'Whole class')}
                   </span>
                   <Combobox
-                    className="w-56"
+                    className="h-8 w-56 rounded-none"
                     emptyMessage={t(
                       'timetable.lessons.noTeachers',
                       'No teachers'
@@ -722,7 +846,12 @@ export function LessonTopPanel({
           </div>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <Button onClick={onDelete} size="sm" variant="destructive">
+          <Button
+            className="h-8 rounded-none"
+            onClick={onDelete}
+            size="sm"
+            variant="destructive"
+          >
             <Trash2 className="size-4" />
             {t('timetable.lessons.delete', 'Delete')}
           </Button>
@@ -732,20 +861,61 @@ export function LessonTopPanel({
   }
 
   const subjectIds = new Set([...selection].map((key) => key.split(':')[0]));
-  const requirements = selectedRequirementIds(cells, selection);
   const canJoin = subjectIds.size === 1 && requirements.length >= 2;
   const singlePart =
     selectedCells.length === 1 ? selectedCells[0]?.cell.parts[0] : undefined;
   const singleRequirementId = singlePart?.requirementIds[0] ?? null;
   return (
-    <div className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 text-sm">
+    <div className="border-border bg-muted/30 flex min-h-10 flex-wrap items-center gap-2 border-y px-2 py-1 text-xs">
       <span className="font-medium">
         {t('timetable.lessons.selectedCells', '{{count}} cells', {
           count: selection.size,
         })}
       </span>
+      <span className="text-muted-foreground tabular-nums">
+        {t('timetable.lessons.selectedRequirements', {
+          count: requirements.length,
+          defaultValue: '{{count}} requirements',
+        })}
+      </span>
+      <Input
+        aria-label={t('timetable.lessons.count', 'Count per week')}
+        className="h-8 w-24 rounded-none"
+        onChange={(event) => setCountValue(event.target.value)}
+        placeholder="221"
+        value={countValue}
+      />
+      <Button
+        className="h-8 rounded-none"
+        disabled={
+          parsedCount.blocks === null ||
+          requirements.length === 0 ||
+          updateLesson.isPending
+        }
+        onClick={() => {
+          if (parsedCount.blocks === null) {
+            return;
+          }
+          for (const requirementId of requirements) {
+            updateLesson.mutate({
+              blockLengths: parsedCount.blocks,
+              id: requirementId,
+            });
+          }
+        }}
+        size="sm"
+      >
+        {updateLesson.isPending ? <Spinner className="size-4" /> : null}
+        {t('timetable.lessons.applyCount', 'Set count')}
+      </Button>
+      {countValue && parsedCount.blocks === null ? (
+        <span className="text-destructive">
+          {t('timetable.lessons.invalidCount', 'Invalid count')}
+        </span>
+      ) : null}
       {canJoin ? (
         <Button
+          className="h-8 rounded-none"
           onClick={() => join.mutate({ requirementIds: requirements })}
           size="sm"
           variant="outline"
@@ -755,6 +925,7 @@ export function LessonTopPanel({
       ) : null}
       {singleRequirementId ? (
         <Button
+          className="h-8 rounded-none"
           onClick={() =>
             deleteLesson.mutate({
               id: singleRequirementId,
@@ -768,7 +939,7 @@ export function LessonTopPanel({
         </Button>
       ) : null}
       <Button
-        className="ml-auto"
+        className="ml-auto h-8 rounded-none"
         onClick={onDelete}
         size="sm"
         variant="destructive"

@@ -53,6 +53,38 @@ export function useCurriculumWeeks() {
   });
 }
 
+/** Day definitions the lesson grid can pin a lesson to. */
+export function useCurriculumDays() {
+  return useQuery({
+    ...orpc.timetable.settings.days.list.queryOptions(),
+    select: (data) => data.items,
+  });
+}
+
+/** Period definitions the lesson grid can pin a lesson to. */
+export function useCurriculumPeriods() {
+  return useQuery({
+    ...orpc.timetable.settings.periods.list.queryOptions(),
+    select: (data) => data.items,
+  });
+}
+
+/** Every classroom the timetable knows, including imported unplaced rooms. */
+export function useCurriculumClassrooms() {
+  return useQuery({
+    ...orpc.campus.classrooms.list.queryOptions(),
+    select: (data) => data.items,
+  });
+}
+
+/** Classroom categories used for the room-type requirement. */
+export function useCurriculumRoomTypes() {
+  return useQuery({
+    ...orpc.campus.classroomTypes.list.queryOptions(),
+    select: (data) => data.items,
+  });
+}
+
 /** A teacher's lesson contracts (the contracts page). */
 export function useCurriculumContracts(
   teacherId: string | null,
