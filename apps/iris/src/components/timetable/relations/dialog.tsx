@@ -52,7 +52,7 @@ type RelationFormValues = {
   strict: boolean;
 };
 
-function allowedScopeTypes(kind: ConstraintKind): ConstraintScopeType[] {
+export function allowedScopeTypes(kind: ConstraintKind): ConstraintScopeType[] {
   if (kind === 'teacher.minFreePerPeriod') {
     return ['school'];
   }
@@ -76,7 +76,7 @@ function allowedScopeTypes(kind: ConstraintKind): ConstraintScopeType[] {
 }
 
 /** Keep only the kind's declared params, dropping blank optional fields. */
-function collectParams(
+export function collectParams(
   kind: ConstraintKind,
   raw: Record<string, unknown>
 ): Record<string, unknown> {

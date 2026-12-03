@@ -19,13 +19,25 @@ import {
 
 type Scope = Partial<Pick<Constraint, 'scopeType' | 'scopeIds' | 'strict'>>;
 
-function check(
+const classScope: Scope = { scopeType: 'class', scopeIds: [COHORT.a] };
+const subjectScope: Scope = { scopeType: 'subject', scopeIds: [SUBJECT.math] };
+const teacherScope: Scope = { scopeType: 'teacher', scopeIds: [TEACHER.one] };
+const roomOneScope: Scope = { scopeType: 'room', scopeIds: [ROOM.one] };
+const roomTwoScope: Scope = { scopeType: 'room', scopeIds: [ROOM.two] };
+const lessonScope: Scope = { scopeType: 'lesson', scopeIds: ['req-1'] };
+const schoolScope: Scope = { scopeType: 'school', scopeIds: [] };
+
+const base = (req = requirement(), extra: Parameters<typeof mini>[0] = {}) =>
+  mini({ requirements: [req], ...extra });
+
+function withRule(
+  model: ReturnType<typeof mini>,
   kind: ConstraintKind,
   params: Record<string, unknown>,
   scope: Scope,
-  model: ReturnType<typeof mini>
+  strict: boolean
 ) {
-  const withRule = mini({
+  return mini({
     cohorts: [...model.cohorts.values()],
     divisions: [...model.divisions.values()],
     groups: [...model.groups.values()],
@@ -38,21 +50,37 @@ function check(
     weeks: [...model.weeks.values()],
     requirements: [...model.requirements.values()],
     placements: [...model.placements],
+    settings: { longBreakMinutes: model.longBreakMinutes },
     timeOff: model.timeOff,
-    constraints: [...model.constraints, c(kind, params, scope)],
+    constraints: [...model.constraints, c(kind, params, { ...scope, strict })],
   });
-  return evaluate(withRule).find((item) => item.code === kind);
 }
 
-const base = (req = requirement(), extra: Parameters<typeof mini>[0] = {}) =>
-  mini({ requirements: [req], ...extra });
+const ofKind = (model: ReturnType<typeof mini>, kind: ConstraintKind) =>
+  evaluate(model).filter((item) => item.code === kind);
 
-const classScope: Scope = { scopeType: 'class', scopeIds: [COHORT.a] };
-const subjectScope: Scope = { scopeType: 'subject', scopeIds: [SUBJECT.math] };
-const teacherScope: Scope = { scopeType: 'teacher', scopeIds: [TEACHER.one] };
-const roomScope: Scope = { scopeType: 'room', scopeIds: [ROOM.one] };
-const lessonScope: Scope = { scopeType: 'lesson', scopeIds: ['req-1'] };
-const schoolScope: Scope = { scopeType: 'school', scopeIds: [] };
+/** `testing.md`'s template: one violation + params, both severities, corrected → none. */
+function expectRule(
+  kind: ConstraintKind,
+  params: Record<string, unknown>,
+  scope: Scope,
+  violating: ReturnType<typeof mini>,
+  corrected: ReturnType<typeof mini>,
+  expected: Record<string, string | number>
+) {
+  const soft = ofKind(withRule(violating, kind, params, scope, false), kind);
+  expect(soft).toHaveLength(1);
+  expect(soft[0]?.params).toEqual(expected);
+  expect(soft[0]?.severity).toBe('soft');
+
+  const hard = ofKind(withRule(violating, kind, params, scope, true), kind);
+  expect(hard).toHaveLength(1);
+  expect(hard[0]?.severity).toBe('hard');
+
+  expect(ofKind(withRule(corrected, kind, params, scope, true), kind)).toEqual(
+    []
+  );
+}
 
 describe('teacher constraints', () => {
   test('teacher.maxPerDay', () => {
@@ -63,26 +91,42 @@ describe('teacher constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p2),
       ],
     });
-    expect(
-      check('teacher.maxPerDay', { max: 1 }, teacherScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    });
+    expectRule(
+      'teacher.maxPerDay',
+      { max: 1 },
+      teacherScope,
+      model,
+      corrected,
+      { teacherName: 'Tanár Anna', day: 'Hétfő', count: 2, max: 1 }
+    );
   });
 
   test('teacher.maxPerWeek', () => {
-    const req = requirement({ weekDefinitionId: 'week-a' });
+    const req = requirement();
     const model = base(req, {
       placements: [
         card('c1', req, DAY.mon, PERIOD.p1),
         card('c2', req, DAY.tue, PERIOD.p1),
       ],
     });
-    expect(
-      check('teacher.maxPerWeek', { max: 1 }, teacherScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    });
+    expectRule(
+      'teacher.maxPerWeek',
+      { max: 1 },
+      teacherScope,
+      model,
+      corrected,
+      { teacherName: 'Tanár Anna', count: 2, max: 1 }
+    );
   });
 
   test('teacher.maxConsecutive', () => {
-    const req = requirement();
+    const req = requirement({ blockLengths: [1, 1, 1] });
     const model = base(req, {
       placements: [
         card('c1', req, DAY.mon, PERIOD.p1),
@@ -90,9 +134,27 @@ describe('teacher constraints', () => {
         card('c3', req, DAY.mon, PERIOD.p3),
       ],
     });
-    expect(
-      check('teacher.maxConsecutive', { max: 2 }, teacherScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.mon, PERIOD.p2),
+        card('c3', req, DAY.tue, PERIOD.p1),
+      ],
+    });
+    expectRule(
+      'teacher.maxConsecutive',
+      { max: 2 },
+      teacherScope,
+      model,
+      corrected,
+      {
+        teacherName: 'Tanár Anna',
+        day: 'Hétfő',
+        length: 3,
+        max: 2,
+        firstPeriod: 1,
+      }
+    );
   });
 
   test('teacher.maxDaysPerWeek', () => {
@@ -103,9 +165,17 @@ describe('teacher constraints', () => {
         card('c2', req, DAY.tue, PERIOD.p1),
       ],
     });
-    expect(
-      check('teacher.maxDaysPerWeek', { max: 1 }, teacherScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    });
+    expectRule(
+      'teacher.maxDaysPerWeek',
+      { max: 1 },
+      teacherScope,
+      model,
+      corrected,
+      { teacherName: 'Tanár Anna', days: 2, max: 1 }
+    );
   });
 
   test('teacher.maxWindowsPerDay', () => {
@@ -116,9 +186,20 @@ describe('teacher constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p3),
       ],
     });
-    expect(
-      check('teacher.maxWindowsPerDay', { max: 0 }, teacherScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.mon, PERIOD.p2),
+      ],
+    });
+    expectRule(
+      'teacher.maxWindowsPerDay',
+      { max: 0 },
+      teacherScope,
+      model,
+      corrected,
+      { teacherName: 'Tanár Anna', day: 'Hétfő', windows: 1, max: 0 }
+    );
   });
 
   test('teacher.firstPeriodMax', () => {
@@ -126,9 +207,17 @@ describe('teacher constraints', () => {
     const model = base(req, {
       placements: [card('c1', req, DAY.mon, PERIOD.p3)],
     });
-    expect(
-      check('teacher.firstPeriodMax', { period: 1 }, teacherScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    });
+    expectRule(
+      'teacher.firstPeriodMax',
+      { period: 1 },
+      teacherScope,
+      model,
+      corrected,
+      { teacherName: 'Tanár Anna', day: 'Hétfő', firstPeriod: 3, max: 1 }
+    );
   });
 
   test('teacher.lastPeriodMax', () => {
@@ -136,9 +225,17 @@ describe('teacher constraints', () => {
     const model = base(req, {
       placements: [card('c1', req, DAY.mon, PERIOD.p3)],
     });
-    expect(
-      check('teacher.lastPeriodMax', { period: 2 }, teacherScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p2)],
+    });
+    expectRule(
+      'teacher.lastPeriodMax',
+      { period: 2 },
+      teacherScope,
+      model,
+      corrected,
+      { teacherName: 'Tanár Anna', day: 'Hétfő', lastPeriod: 3, max: 2 }
+    );
   });
 
   test('teacher.minFreePerPeriod', () => {
@@ -146,9 +243,15 @@ describe('teacher constraints', () => {
     const model = base(req, {
       placements: [card('c1', req, DAY.mon, PERIOD.p1)],
     });
-    expect(
-      check('teacher.minFreePerPeriod', { min: 2 }, schoolScope, model)
-    ).toBeDefined();
+    const corrected = base(req, { placements: [] });
+    expectRule(
+      'teacher.minFreePerPeriod',
+      { min: 2 },
+      schoolScope,
+      model,
+      corrected,
+      { day: 'Hétfő', period: 1, free: 1, min: 2 }
+    );
   });
 });
 
@@ -158,14 +261,35 @@ describe('class constraints', () => {
     const model = base(req, {
       placements: [card('c1', req, DAY.mon, PERIOD.p4)],
     });
-    expect(
-      check(
-        'class.educationBlock',
-        { earliest: 1, latest: 2, minPerDay: 0, maxPerDay: 7 },
-        classScope,
-        model
-      )
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p2)],
+    });
+    expectRule(
+      'class.educationBlock',
+      { earliest: 1, latest: 2, minPerDay: 0, maxPerDay: 7 },
+      classScope,
+      model,
+      corrected,
+      {
+        cohortName: '9.A',
+        day: 'Hétfő',
+        reason: 'outside',
+        firstPeriod: 4,
+        lastPeriod: 4,
+      }
+    );
+  });
+
+  test('class.educationBlock auto-derived too-many', () => {
+    const req = requirement({ blockLengths: [1, 1, 1, 1, 1, 1] });
+    const model = mini({
+      requirements: [req],
+      placements: PERIODS.slice(0, 6).map((period) =>
+        card(`c-${period.id}`, req, DAY.mon, period.id)
+      ),
+    });
+    const items = ofKind(model, 'class.educationBlock');
+    expect(items.some((item) => item.params.reason === 'too-many')).toBe(true);
   });
 
   test('class.maxPerDay', () => {
@@ -176,9 +300,15 @@ describe('class constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p2),
       ],
     });
-    expect(
-      check('class.maxPerDay', { max: 1 }, classScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    });
+    expectRule('class.maxPerDay', { max: 1 }, classScope, model, corrected, {
+      cohortName: '9.A',
+      day: 'Hétfő',
+      count: 2,
+      max: 1,
+    });
   });
 
   test('class.maxGapsPerDay', () => {
@@ -189,9 +319,20 @@ describe('class constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p3),
       ],
     });
-    expect(
-      check('class.maxGapsPerDay', { max: 0 }, classScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.mon, PERIOD.p2),
+      ],
+    });
+    expectRule(
+      'class.maxGapsPerDay',
+      { max: 0 },
+      classScope,
+      model,
+      corrected,
+      { cohortName: '9.A', day: 'Hétfő', gaps: 1, max: 0 }
+    );
   });
 
   test('class.groupsStartTogether', () => {
@@ -204,9 +345,18 @@ describe('class constraints', () => {
         card('c2', second, DAY.mon, PERIOD.p2),
       ],
     });
-    expect(
-      check('class.groupsStartTogether', {}, classScope, model)
-    ).toBeDefined();
+    const corrected = mini({
+      requirements: [first, second],
+      placements: [
+        card('c1', first, DAY.mon, PERIOD.p1),
+        card('c2', second, DAY.mon, PERIOD.p1),
+      ],
+    });
+    expectRule('class.groupsStartTogether', {}, classScope, model, corrected, {
+      cohortName: '9.A',
+      divisionName: '1. csoport',
+      day: 'Hétfő',
+    });
   });
 
   test('class.groupsEndTogether', () => {
@@ -224,9 +374,19 @@ describe('class constraints', () => {
         card('c3', second, DAY.mon, PERIOD.p1),
       ],
     });
-    expect(
-      check('class.groupsEndTogether', {}, classScope, model)
-    ).toBeDefined();
+    const corrected = mini({
+      requirements: [first, second],
+      placements: [
+        card('c1', first, DAY.mon, PERIOD.p1),
+        card('c2', first, DAY.mon, PERIOD.p2),
+        card('c3', second, DAY.mon, PERIOD.p2),
+      ],
+    });
+    expectRule('class.groupsEndTogether', {}, classScope, model, corrected, {
+      cohortName: '9.A',
+      divisionName: '1. csoport',
+      day: 'Hétfő',
+    });
   });
 });
 
@@ -239,9 +399,23 @@ describe('subject constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p2),
       ],
     });
-    expect(
-      check('subject.maxPerDay', { max: 1 }, subjectScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    });
+    expectRule(
+      'subject.maxPerDay',
+      { max: 1 },
+      subjectScope,
+      model,
+      corrected,
+      {
+        cohortName: '9.A',
+        subjectName: 'Matematika',
+        day: 'Hétfő',
+        count: 2,
+        max: 1,
+      }
+    );
   });
 
   test('subject.spreadOverWeek', () => {
@@ -252,9 +426,26 @@ describe('subject constraints', () => {
         card('c2', req, DAY.tue, PERIOD.p1),
       ],
     });
-    expect(
-      check('subject.spreadOverWeek', { minDayGap: 3 }, subjectScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.thu, PERIOD.p1),
+      ],
+    });
+    expectRule(
+      'subject.spreadOverWeek',
+      { minDayGap: 3 },
+      subjectScope,
+      model,
+      corrected,
+      {
+        cohortName: '9.A',
+        subjectName: 'Matematika',
+        day1: 'Hétfő',
+        day2: 'Kedd',
+        minDayGap: 3,
+      }
+    );
   });
 
   test('subject.notOnConsecutiveDays', () => {
@@ -265,9 +456,44 @@ describe('subject constraints', () => {
         card('c2', req, DAY.tue, PERIOD.p1),
       ],
     });
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.wed, PERIOD.p1),
+      ],
+    });
+    expectRule(
+      'subject.notOnConsecutiveDays',
+      {},
+      subjectScope,
+      model,
+      corrected,
+      {
+        cohortName: '9.A',
+        subjectName: 'Matematika',
+        day1: 'Hétfő',
+        day2: 'Kedd',
+        minDayGap: 2,
+      }
+    );
+
     expect(
-      check('subject.notOnConsecutiveDays', {}, subjectScope, model)
-    ).toBeDefined();
+      ofKind(
+        withRule(
+          model,
+          'subject.spreadOverWeek',
+          { minDayGap: 2 },
+          subjectScope,
+          true
+        ),
+        'subject.spreadOverWeek'
+      ).map((item) => item.params)
+    ).toEqual(
+      ofKind(
+        withRule(model, 'subject.notOnConsecutiveDays', {}, subjectScope, true),
+        'subject.notOnConsecutiveDays'
+      ).map((item) => item.params)
+    );
   });
 
   test('subject.forbiddenDays', () => {
@@ -275,9 +501,17 @@ describe('subject constraints', () => {
     const model = base(req, {
       placements: [card('c1', req, DAY.mon, PERIOD.p1)],
     });
-    expect(
-      check('subject.forbiddenDays', { dayIds: [DAY.mon] }, subjectScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.tue, PERIOD.p1)],
+    });
+    expectRule(
+      'subject.forbiddenDays',
+      { dayIds: [DAY.mon] },
+      subjectScope,
+      model,
+      corrected,
+      { cohortName: '9.A', subjectName: 'Matematika', day: 'Hétfő' }
+    );
   });
 
   test('subject.timeWindow', () => {
@@ -285,14 +519,33 @@ describe('subject constraints', () => {
     const model = base(req, {
       placements: [card('c1', req, DAY.mon, PERIOD.p1)],
     });
-    expect(
-      check('subject.timeWindow', { first: 2, last: 4 }, subjectScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p2)],
+    });
+    expectRule(
+      'subject.timeWindow',
+      { first: 2, last: 4 },
+      subjectScope,
+      model,
+      corrected,
+      {
+        cohortName: '9.A',
+        subjectName: 'Matematika',
+        day: 'Hétfő',
+        period: 1,
+        first: 2,
+        last: 4,
+      }
+    );
   });
 
   test('subject.notAfterSubject', () => {
     const math = requirement({ id: 'r1' });
-    const physics = requirement({ id: 'r2', subjectId: SUBJECT.physics });
+    const physics = requirement({
+      id: 'r2',
+      subjectId: SUBJECT.physics,
+      teacherIds: [TEACHER.two],
+    });
     const model = mini({
       requirements: [math, physics],
       placements: [
@@ -300,19 +553,36 @@ describe('subject constraints', () => {
         card('c2', physics, DAY.mon, PERIOD.p1),
       ],
     });
-    expect(
-      check(
-        'subject.notAfterSubject',
-        { otherSubjectId: SUBJECT.physics },
-        subjectScope,
-        model
-      )
-    ).toBeDefined();
+    const corrected = mini({
+      requirements: [math, physics],
+      placements: [
+        card('c1', math, DAY.mon, PERIOD.p3),
+        card('c2', physics, DAY.mon, PERIOD.p1),
+      ],
+    });
+    expectRule(
+      'subject.notAfterSubject',
+      { otherSubjectId: SUBJECT.physics },
+      subjectScope,
+      model,
+      corrected,
+      {
+        cohortName: '9.A',
+        subjectName: 'Matematika',
+        otherSubjectName: 'Fizika',
+        day: 'Hétfő',
+        period: 2,
+      }
+    );
   });
 
   test('subject.notSameDayAs', () => {
     const math = requirement({ id: 'r1' });
-    const physics = requirement({ id: 'r2', subjectId: SUBJECT.physics });
+    const physics = requirement({
+      id: 'r2',
+      subjectId: SUBJECT.physics,
+      teacherIds: [TEACHER.two],
+    });
     const model = mini({
       requirements: [math, physics],
       placements: [
@@ -320,54 +590,104 @@ describe('subject constraints', () => {
         card('c2', physics, DAY.mon, PERIOD.p2),
       ],
     });
-    expect(
-      check(
-        'subject.notSameDayAs',
-        { otherSubjectId: SUBJECT.physics },
-        subjectScope,
-        model
-      )
-    ).toBeDefined();
+    const corrected = mini({
+      requirements: [math, physics],
+      placements: [
+        card('c1', math, DAY.mon, PERIOD.p1),
+        card('c2', physics, DAY.tue, PERIOD.p2),
+      ],
+    });
+    expectRule(
+      'subject.notSameDayAs',
+      { otherSubjectId: SUBJECT.physics },
+      subjectScope,
+      model,
+      corrected,
+      {
+        cohortName: '9.A',
+        subjectName: 'Matematika',
+        otherSubjectName: 'Fizika',
+        day: 'Hétfő',
+      }
+    );
   });
 
   test('subject.parallelWith', () => {
-    const math = requirement({ id: 'r1' });
-    const physics = requirement({ id: 'r2', subjectId: SUBJECT.physics });
+    const math = requirement({ id: 'r1', blockLengths: [1, 1] });
+    const physics = requirement({
+      id: 'r2',
+      subjectId: SUBJECT.physics,
+      teacherIds: [TEACHER.two],
+      blockLengths: [1],
+    });
     const model = mini({
       requirements: [math, physics],
       placements: [
         card('c1', math, DAY.mon, PERIOD.p1),
-        card('c2', physics, DAY.mon, PERIOD.p2),
+        card('c2', math, DAY.mon, PERIOD.p2),
+        card('c3', physics, DAY.mon, PERIOD.p1),
       ],
     });
-    expect(
-      check(
-        'subject.parallelWith',
-        { otherSubjectId: SUBJECT.physics },
-        subjectScope,
-        model
-      )
-    ).toBeDefined();
+    const corrected = mini({
+      requirements: [math, physics],
+      placements: [
+        card('c1', math, DAY.mon, PERIOD.p1),
+        card('c2', math, DAY.mon, PERIOD.p2),
+        card('c3', physics, DAY.mon, PERIOD.p1),
+        card('c4', physics, DAY.mon, PERIOD.p2),
+      ],
+    });
+    expectRule(
+      'subject.parallelWith',
+      { otherSubjectId: SUBJECT.physics },
+      subjectScope,
+      model,
+      corrected,
+      {
+        cohortName: '9.A',
+        day: 'Hétfő',
+        period: 2,
+        missing: 'other',
+      }
+    );
   });
 
   test('subject.samePeriodAcrossClasses', () => {
     const a = requirement({ id: 'r1', cohortIds: [COHORT.a] });
-    const b = requirement({ id: 'r2', cohortIds: [COHORT.b] });
+    const b = requirement({
+      id: 'r2',
+      cohortIds: [COHORT.b],
+      teacherIds: [TEACHER.two],
+      blockLengths: [1, 1],
+    });
     const model = mini({
       requirements: [a, b],
       placements: [
         card('c1', a, DAY.mon, PERIOD.p1),
-        card('c2', b, DAY.mon, PERIOD.p2),
+        card('c2', b, DAY.mon, PERIOD.p1),
+        card('c3', b, DAY.mon, PERIOD.p2),
       ],
     });
-    expect(
-      check(
-        'subject.samePeriodAcrossClasses',
-        { cohortIds: [COHORT.a, COHORT.b] },
-        subjectScope,
-        model
-      )
-    ).toBeDefined();
+    const corrected = mini({
+      requirements: [a, b],
+      placements: [
+        card('c1', a, DAY.mon, PERIOD.p1),
+        card('c2', b, DAY.mon, PERIOD.p1),
+      ],
+    });
+    expectRule(
+      'subject.samePeriodAcrossClasses',
+      { cohortIds: [COHORT.a, COHORT.b] },
+      subjectScope,
+      model,
+      corrected,
+      {
+        day: 'Hétfő',
+        period: 2,
+        cohortName: '9.A',
+        referenceCohortName: '9.B',
+      }
+    );
   });
 
   test('subject.blockNotOverBreak', () => {
@@ -383,9 +703,61 @@ describe('subject constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p2),
       ],
     });
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.mon, PERIOD.p2),
+      ],
+    });
+    expectRule(
+      'subject.blockNotOverBreak',
+      {},
+      subjectScope,
+      model,
+      corrected,
+      {
+        subjectName: 'Matematika',
+        day: 'Hétfő',
+        firstPeriod: 1,
+        breakAfterPeriod: 1,
+        breakMinutes: 30,
+      }
+    );
+  });
+
+  test('subject.blockNotOverBreak reads the configured long break', () => {
+    const periods = PERIODS.map((period) =>
+      period.id === PERIOD.p2 ? { ...period, startTime: '09:05' } : period
+    );
+    const req = requirement({ blockLengths: [1, 1] });
+    const model = mini({
+      periods,
+      requirements: [req],
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.mon, PERIOD.p2),
+      ],
+    });
+    const defaults = ofKind(
+      withRule(model, 'subject.blockNotOverBreak', {}, subjectScope, true),
+      'subject.blockNotOverBreak'
+    );
+    // 08:45 → 09:05 is 20 minutes: over the default 15, under a 25-minute setting.
+    expect(defaults).toHaveLength(1);
+    expect(defaults[0]?.params.breakMinutes).toBe(20);
+
+    const raised = mini({
+      periods,
+      requirements: [req],
+      placements: [...model.placements],
+      settings: { longBreakMinutes: 25 },
+    });
     expect(
-      check('subject.blockNotOverBreak', {}, subjectScope, model)
-    ).toBeDefined();
+      ofKind(
+        withRule(raised, 'subject.blockNotOverBreak', {}, subjectScope, true),
+        'subject.blockNotOverBreak'
+      )
+    ).toEqual([]);
   });
 
   test('subject.maxInArea', () => {
@@ -396,14 +768,17 @@ describe('subject constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p2),
       ],
     });
-    expect(
-      check(
-        'subject.maxInArea',
-        { dayIds: [DAY.mon], first: 1, last: 3, max: 1 },
-        subjectScope,
-        model
-      )
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    });
+    expectRule(
+      'subject.maxInArea',
+      { dayIds: [DAY.mon], first: 1, last: 3, max: 1 },
+      subjectScope,
+      model,
+      corrected,
+      { cohortName: '9.A', subjectName: 'Matematika', count: 2, max: 1 }
+    );
   });
 });
 
@@ -416,9 +791,19 @@ describe('room and building constraints', () => {
         card('c2', req, DAY.tue, PERIOD.p1, { classroomIds: [ROOM.one] }),
       ],
     });
-    expect(
-      check('room.maxDaysPerWeek', { max: 1 }, roomScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1, { classroomIds: [ROOM.one] }),
+      ],
+    });
+    expectRule(
+      'room.maxDaysPerWeek',
+      { max: 1 },
+      roomOneScope,
+      model,
+      corrected,
+      { classroomName: '101', days: 2, max: 1 }
+    );
   });
 
   test('room.minCapacity', () => {
@@ -428,14 +813,22 @@ describe('room and building constraints', () => {
         card('c1', req, DAY.mon, PERIOD.p1, { classroomIds: [ROOM.two] }),
       ],
     });
-    expect(
-      check(
-        'room.minCapacity',
-        { capacity: 20 },
-        { scopeType: 'room', scopeIds: [ROOM.two] },
-        model
-      )
-    ).toBeDefined();
+    const noGroups = requirement({ groupIds: [] });
+    const corrected = base(noGroups, {
+      placements: [
+        card('c1', noGroups, DAY.mon, PERIOD.p1, {
+          classroomIds: [ROOM.two],
+        }),
+      ],
+    });
+    expectRule(
+      'room.minCapacity',
+      { capacity: 20 },
+      roomTwoScope,
+      model,
+      corrected,
+      { classroomName: '201', capacity: 20, students: 30 }
+    );
   });
 
   test('building.maxPerDay', () => {
@@ -446,9 +839,18 @@ describe('room and building constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p2, { classroomIds: [ROOM.two] }),
       ],
     });
-    expect(
-      check('building.maxPerDay', { max: 1 }, classScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1, { classroomIds: [ROOM.one] }),
+        card('c2', req, DAY.mon, PERIOD.p2, { classroomIds: [ROOM.one] }),
+      ],
+    });
+    expectRule('building.maxPerDay', { max: 1 }, classScope, model, corrected, {
+      name: '9.A',
+      day: 'Hétfő',
+      buildings: 2,
+      max: 1,
+    });
   });
 
   test('building.maxTransfersPerDay', () => {
@@ -459,9 +861,20 @@ describe('room and building constraints', () => {
         card('c2', req, DAY.mon, PERIOD.p2, { classroomIds: [ROOM.two] }),
       ],
     });
-    expect(
-      check('building.maxTransfersPerDay', { max: 0 }, classScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1, { classroomIds: [ROOM.one] }),
+        card('c2', req, DAY.mon, PERIOD.p2, { classroomIds: [ROOM.one] }),
+      ],
+    });
+    expectRule(
+      'building.maxTransfersPerDay',
+      { max: 0 },
+      classScope,
+      model,
+      corrected,
+      { name: '9.A', day: 'Hétfő', transfers: 1, max: 0 }
+    );
   });
 });
 
@@ -471,9 +884,17 @@ describe('lesson constraints', () => {
     const model = base(req, {
       placements: [card('c1', req, DAY.mon, PERIOD.p1)],
     });
-    expect(
-      check('lesson.forbiddenDays', { dayIds: [DAY.mon] }, lessonScope, model)
-    ).toBeDefined();
+    const corrected = base(req, {
+      placements: [card('c1', req, DAY.tue, PERIOD.p1)],
+    });
+    expectRule(
+      'lesson.forbiddenDays',
+      { dayIds: [DAY.mon] },
+      lessonScope,
+      model,
+      corrected,
+      { subjectName: 'Matematika', day: 'Hétfő' }
+    );
   });
 
   test('lesson.sameRoomPerWeek', () => {
@@ -484,37 +905,15 @@ describe('lesson constraints', () => {
         card('c2', req, DAY.tue, PERIOD.p1, { classroomIds: [ROOM.two] }),
       ],
     });
-    expect(
-      check('lesson.sameRoomPerWeek', {}, lessonScope, model)
-    ).toBeDefined();
-  });
-});
-
-describe('strictness', () => {
-  test('strict turns the same rule hard', () => {
-    const req = requirement();
-    const model = base(req, {
+    const corrected = base(req, {
       placements: [
-        card('c1', req, DAY.mon, PERIOD.p1),
-        card('c2', req, DAY.mon, PERIOD.p2),
+        card('c1', req, DAY.mon, PERIOD.p1, { classroomIds: [ROOM.one] }),
+        card('c2', req, DAY.tue, PERIOD.p1, { classroomIds: [ROOM.one] }),
       ],
     });
-    const item = check(
-      'class.maxPerDay',
-      { max: 1 },
-      { ...classScope, strict: true },
-      model
-    );
-    expect(item?.severity).toBe('hard');
-  });
-
-  test('a corrected schedule has no violation', () => {
-    const req = requirement();
-    const model = base(req, {
-      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    expectRule('lesson.sameRoomPerWeek', {}, lessonScope, model, corrected, {
+      subjectName: 'Matematika',
+      rooms: '101, 201',
     });
-    expect(
-      check('class.maxPerDay', { max: 1 }, classScope, model)
-    ).toBeUndefined();
   });
 });

@@ -20,10 +20,10 @@ export const validate: Validator = (ctx, row) => {
     for (const week of WEEK_TOKENS) {
       const weekCards = cardsInWeek(ctx, cards, week);
       for (const day of ctx.model.days) {
-        const periods = periodNumbersOf(
-          ctx,
-          weekCards.filter((card) => card.dayDefinitionId === day.id)
+        const dayCards = weekCards.filter(
+          (card) => card.dayDefinitionId === day.id
         );
+        const periods = periodNumbersOf(ctx, dayCards);
         for (const run of runsOf(periods)) {
           if (run.length > max) {
             out.push(
@@ -36,7 +36,11 @@ export const validate: Validator = (ctx, row) => {
                   max,
                   firstPeriod: run[0] ?? 0,
                 },
-                []
+                dayCards
+                  .filter((card) =>
+                    run.includes(ctx.periodNumberOf(card.periodId))
+                  )
+                  .map((card) => card.id)
               )
             );
           }

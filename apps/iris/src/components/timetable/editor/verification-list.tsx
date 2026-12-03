@@ -35,6 +35,16 @@ const SEVERITY_ORDER: Record<Violation['severity'], number> = {
   soft: 2,
 };
 
+/** The violations a card's Info dialog lists: only the ones naming it. */
+export function violationsForPlacement(
+  violations: readonly Violation[],
+  placementId: string
+): Violation[] {
+  return violations.filter((violation) =>
+    violation.placementIds.includes(placementId)
+  );
+}
+
 /** One row per severity + code; the first 50 examples carry the message. */
 export function groupViolations(
   violations: readonly Violation[]

@@ -239,6 +239,7 @@ export function mini(overrides: Partial<ModelInput> = {}): TimetableModel {
     placements: overrides.placements ?? [],
     timeOff: overrides.timeOff ?? ([] as TimeOff[]),
     constraints: overrides.constraints ?? [],
+    settings: overrides.settings,
   });
 }
 

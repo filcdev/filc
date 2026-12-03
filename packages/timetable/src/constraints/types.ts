@@ -19,6 +19,8 @@ export type Run = {
 
 export type ConstraintContext = {
   model: TimetableModel;
+  /** The configured long-break threshold in minutes. */
+  longBreakMinutes: number;
   cards: readonly Placement[];
   cardsByRequirement: Map<Id, Placement[]>;
   cardsByCohort: Map<Id, Placement[]>;

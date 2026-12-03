@@ -154,6 +154,7 @@ export function buildContext(model: TimetableModel): ConstraintContext {
 
   const context = {
     model,
+    longBreakMinutes: model.longBreakMinutes,
     cards: model.placements,
     cardsByRequirement,
     cardsByCohort,

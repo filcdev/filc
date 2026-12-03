@@ -9,9 +9,6 @@ import {
 } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
-// shortcut: the setting lives outside the pure model, so the schema default is used; read settings.longBreakMinutes when evaluate gains settings.
-const LONG_BREAK_MINUTES = 15;
-
 function minutesOf(time: string): number {
   const [hours, minutes] = time.split(':').map(Number);
   return (hours ?? 0) * 60 + (minutes ?? 0);
@@ -30,10 +27,10 @@ export const validate: Validator = (ctx, row) => {
       for (const week of WEEK_TOKENS) {
         const weekCards = cardsInWeek(ctx, cohortCards, week);
         for (const day of ctx.model.days) {
-          const periods = periodNumbersOf(
-            ctx,
-            weekCards.filter((card) => card.dayDefinitionId === day.id)
+          const dayCards = weekCards.filter(
+            (card) => card.dayDefinitionId === day.id
           );
+          const periods = periodNumbersOf(ctx, dayCards);
           for (const run of runsOf(periods)) {
             for (let i = 1; i < run.length; i += 1) {
               const previousNumber = run[i - 1];
@@ -48,7 +45,7 @@ export const validate: Validator = (ctx, row) => {
               }
               const breakMinutes =
                 minutesOf(next.startTime) - minutesOf(current.endTime);
-              if (breakMinutes >= LONG_BREAK_MINUTES) {
+              if (breakMinutes >= ctx.longBreakMinutes) {
                 out.push(
                   draft(
                     row.kind,
@@ -59,7 +56,11 @@ export const validate: Validator = (ctx, row) => {
                       breakAfterPeriod: current.period,
                       breakMinutes,
                     },
-                    []
+                    dayCards
+                      .filter((card) =>
+                        run.includes(ctx.periodNumberOf(card.periodId))
+                      )
+                      .map((card) => card.id)
                   )
                 );
                 break;

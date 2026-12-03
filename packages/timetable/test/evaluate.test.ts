@@ -11,6 +11,7 @@ import {
   PERIOD,
   requirement,
   ROOM,
+  SUBJECT,
   TEACHER,
 } from './helpers';
 
@@ -160,6 +161,200 @@ describe('inherent rules', () => {
     );
     expect(found.find((v) => v.code === 'timeOff.maybe')?.severity).toBe(
       'soft'
+    );
+  });
+
+  test('time-off dedupes by scope and carries exact params', () => {
+    const req = requirement();
+    const model = mini({
+      requirements: [req],
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+      timeOff: [
+        {
+          scope: 'teacher',
+          scopeId: TEACHER.one,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-all',
+          state: 'forbidden',
+        },
+        {
+          scope: 'class',
+          scopeId: COHORT.a,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-all',
+          state: 'forbidden',
+        },
+      ],
+    });
+    const items = evaluate(model).filter((item) =>
+      item.code.startsWith('timeOff.')
+    );
+    expect(items).toHaveLength(2);
+    expect(items.map((item) => item.params)).toEqual(
+      expect.arrayContaining([
+        {
+          scope: 'teacher',
+          scopeId: TEACHER.one,
+          scopeName: 'Tanár Anna',
+          day: 'Hétfő',
+          period: 1,
+        },
+        {
+          scope: 'class',
+          scopeId: COHORT.a,
+          scopeName: '9.A',
+          day: 'Hétfő',
+          period: 1,
+        },
+      ])
+    );
+    expect(items.every((item) => item.placementIds.length === 1)).toBe(true);
+  });
+
+  test('time-off week masks overlap the card, not the selected tab', () => {
+    const weekB = requirement({ id: 'req-b', weekDefinitionId: 'week-b' });
+    const all = requirement({ id: 'req-all', weekDefinitionId: 'week-all' });
+    const cell = {
+      scope: 'teacher' as const,
+      scopeId: TEACHER.one,
+      dayDefinitionId: DAY.mon,
+      periodId: PERIOD.p1,
+    };
+    const forRequirement = (
+      req: ReturnType<typeof requirement>,
+      weekDefinitionId: string
+    ) =>
+      mini({
+        requirements: [req],
+        placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+        timeOff: [{ ...cell, weekDefinitionId, state: 'forbidden' }],
+      });
+
+    expect(
+      evaluate(forRequirement(weekB, 'week-a')).filter((item) =>
+        item.code.startsWith('timeOff.')
+      )
+    ).toEqual([]);
+    expect(
+      evaluate(forRequirement(all, 'week-a')).some(
+        (item) => item.code === 'timeOff.forbidden'
+      )
+    ).toBe(true);
+  });
+
+  test('forbidden wins over maybe on the same slot', () => {
+    const req = requirement();
+    const model = mini({
+      requirements: [req],
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+      timeOff: [
+        {
+          scope: 'teacher',
+          scopeId: TEACHER.one,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-a',
+          state: 'forbidden',
+        },
+        {
+          scope: 'teacher',
+          scopeId: TEACHER.one,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-b',
+          state: 'maybe',
+        },
+      ],
+    });
+    const items = evaluate(model).filter((item) =>
+      item.code.startsWith('timeOff.')
+    );
+    expect(items.map((item) => item.code)).toEqual(['timeOff.forbidden']);
+  });
+
+  test('a card without a teacher or room skips those scopes', () => {
+    const req = requirement({ teacherIds: [] });
+    const model = mini({
+      requirements: [req],
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1, {
+          classroomIds: [],
+          teacherIds: [],
+        }),
+      ],
+      timeOff: [
+        {
+          scope: 'teacher',
+          scopeId: TEACHER.one,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-all',
+          state: 'forbidden',
+        },
+        {
+          scope: 'room',
+          scopeId: ROOM.one,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-all',
+          state: 'forbidden',
+        },
+      ],
+    });
+    expect(
+      evaluate(model).filter((item) => item.code.startsWith('timeOff.'))
+    ).toEqual([]);
+  });
+
+  test('a two-room card checks each room and the subject scope', () => {
+    const req = requirement();
+    const model = mini({
+      requirements: [req],
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1, {
+          classroomIds: [ROOM.one, ROOM.two],
+        }),
+      ],
+      timeOff: [
+        {
+          scope: 'room',
+          scopeId: ROOM.one,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-all',
+          state: 'forbidden',
+        },
+        {
+          scope: 'room',
+          scopeId: ROOM.two,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-all',
+          state: 'maybe',
+        },
+        {
+          scope: 'subject',
+          scopeId: SUBJECT.math,
+          dayDefinitionId: DAY.mon,
+          periodId: PERIOD.p1,
+          weekDefinitionId: 'week-all',
+          state: 'forbidden',
+        },
+      ],
+    });
+    const items = evaluate(model).filter((item) =>
+      item.code.startsWith('timeOff.')
+    );
+    expect(
+      items.map((item) => [item.code, item.params.scope, item.params.scopeId])
+    ).toEqual(
+      expect.arrayContaining([
+        ['timeOff.forbidden', 'room', ROOM.one],
+        ['timeOff.maybe', 'room', ROOM.two],
+        ['timeOff.forbidden', 'subject', SUBJECT.math],
+      ])
     );
   });
 

@@ -980,7 +980,11 @@ function TimetableEditor({
                 }
           }
           onHover={setHovered}
-          highlightPlacementIds={activeViolation?.placementIds ?? null}
+          highlightPlacementIds={
+            activeViolation && activeViolation.placementIds.length > 0
+              ? activeViolation.placementIds
+              : null
+          }
           selectedPlacementIds={selection}
           view={view}
         />

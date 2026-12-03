@@ -4,6 +4,7 @@ import { and, eq, inArray, or } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
+import { recordActivity } from '@/modules/activity-log/utils/record';
 import {
   classroom,
   cohort,
@@ -96,6 +97,43 @@ async function assertReferences(cells: readonly Cell[]): Promise<void> {
   }
 }
 
+const weekToken = (token: string): string => {
+  const normalized = token.trim().toUpperCase();
+  if (normalized === '1') {
+    return 'A';
+  }
+  if (normalized === '2') {
+    return 'B';
+  }
+  return normalized;
+};
+
+/**
+ * The week definitions whose masks overlap the given one. Clearing a week also
+ * clears the every-week row, which is what the editor's "allowed" cell means.
+ */
+async function overlappingWeekIds(
+  weekDefinitionId: string | null | undefined
+): Promise<string[] | null> {
+  if (!weekDefinitionId) {
+    return null;
+  }
+  const rows = await db
+    .select({ id: weekDefinition.id, weeks: weekDefinition.weeks })
+    .from(weekDefinition);
+  const selected = new Set(
+    (rows.find((row) => row.id === weekDefinitionId)?.weeks ?? []).map(
+      weekToken
+    )
+  );
+  const ids = rows
+    .filter((row) =>
+      (row.weeks ?? []).some((token) => selected.has(weekToken(token)))
+    )
+    .map((row) => row.id);
+  return ids.length > 0 ? ids : [weekDefinitionId];
+}
+
 function uniqueCells(cells: readonly Cell[]): Cell[] {
   return [
     ...new Map(
@@ -114,8 +152,9 @@ export const getTimeOff = base.timetable.timeOff.get
       eq(timeOff.scope, input.scope),
       eq(timeOff.scopeId, input.scopeId),
     ];
-    if (input.weekDefinitionId) {
-      conditions.push(eq(timeOff.weekDefinitionId, input.weekDefinitionId));
+    const weekIds = await overlappingWeekIds(input.weekDefinitionId);
+    if (weekIds) {
+      conditions.push(inArray(timeOff.weekDefinitionId, weekIds));
     }
 
     const rows = await db
@@ -146,6 +185,18 @@ export const setTimeOff = base.timetable.timeOff.set
     await assertReferences(cells);
     const state = input.state;
 
+    const overlapByWeek = new Map<string, string[]>();
+    for (const cell of cells) {
+      if (overlapByWeek.has(cell.weekDefinitionId)) {
+        continue;
+      }
+      const ids = await overlappingWeekIds(cell.weekDefinitionId);
+      overlapByWeek.set(
+        cell.weekDefinitionId,
+        ids && ids.length > 0 ? ids : [cell.weekDefinitionId]
+      );
+    }
+
     await db.transaction(async (tx) => {
       if (state === null) {
         await tx
@@ -159,7 +210,12 @@ export const setTimeOff = base.timetable.timeOff.set
                   and(
                     eq(timeOff.dayDefinitionId, cell.dayDefinitionId),
                     eq(timeOff.periodId, cell.periodId),
-                    eq(timeOff.weekDefinitionId, cell.weekDefinitionId)
+                    inArray(
+                      timeOff.weekDefinitionId,
+                      overlapByWeek.get(cell.weekDefinitionId) ?? [
+                        cell.weekDefinitionId,
+                      ]
+                    )
                   )
                 )
               )
@@ -190,6 +246,17 @@ export const setTimeOff = base.timetable.timeOff.set
         });
     });
 
+    await recordActivity(context, {
+      action: 'timeOff.set',
+      entityType: 'time_off',
+      metadata: {
+        cells: cells.length,
+        scope: input.scope,
+        scopeId: input.scopeId,
+        state: input.state,
+      },
+    });
+
     logger.info('time-off cells saved', {
       cells: cells.length,
       requestId: context.requestId,
@@ -208,14 +275,26 @@ export const clearTimeOff = base.timetable.timeOff.clear
       eq(timeOff.scope, input.scope),
       eq(timeOff.scopeId, input.scopeId),
     ];
-    if (input.weekDefinitionId) {
-      conditions.push(eq(timeOff.weekDefinitionId, input.weekDefinitionId));
+    const weekIds = await overlappingWeekIds(input.weekDefinitionId);
+    if (weekIds) {
+      conditions.push(inArray(timeOff.weekDefinitionId, weekIds));
     }
 
     const removed = await db
       .delete(timeOff)
       .where(and(...conditions))
       .returning({ id: timeOff.id });
+
+    await recordActivity(context, {
+      action: 'timeOff.clear',
+      entityType: 'time_off',
+      metadata: {
+        removed: removed.length,
+        scope: input.scope,
+        scopeId: input.scopeId,
+        weekDefinitionId: input.weekDefinitionId ?? null,
+      },
+    });
 
     logger.info('time-off scope cleared', {
       removed: removed.length,

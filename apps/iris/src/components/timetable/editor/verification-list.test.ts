@@ -6,6 +6,7 @@ import {
   groupViolations,
   settingsHref,
   violationMessage,
+  violationsForPlacement,
 } from './verification-list';
 
 function violation(overrides: Partial<Violation>): Violation {
@@ -40,6 +41,45 @@ describe('timetable verification list', () => {
       ['soft', 'timeOff.maybe', 1],
     ]);
     expect(groups[0]?.placementIds).toEqual(['a', 'b', 'c']);
+  });
+
+  test("a card's info lists only the violations that name it", () => {
+    const mine = violation({ code: 'clash.teacher', placementIds: ['a', 'b'] });
+    const other = violation({ code: 'clash.room', placementIds: ['b'] });
+    const none = violation({ code: 'unplaced', placementIds: [] });
+
+    expect(violationsForPlacement([mine, other, none], 'a')).toEqual([mine]);
+    expect(violationsForPlacement([mine, other, none], 'b')).toEqual([
+      mine,
+      other,
+    ]);
+    expect(violationsForPlacement([mine, other, none], 'z')).toEqual([]);
+  });
+
+  test("a selected group's ids are exactly the union of its rows", () => {
+    const groups = groupViolations([
+      violation({ code: 'teacher.maxConsecutive', placementIds: ['a', 'b'] }),
+      violation({ code: 'teacher.maxConsecutive', placementIds: ['c'] }),
+      violation({
+        code: 'timeOff.maybe',
+        placementIds: ['b'],
+        severity: 'soft',
+      }),
+    ]);
+    expect(groups[0]?.placementIds).toEqual(['a', 'b', 'c']);
+  });
+
+  test('bottom-panel verification rows keep hard before soft', () => {
+    const groups = groupViolations([
+      violation({ code: 'timeOff.maybe', severity: 'soft' }),
+      violation({ code: 'class.maxPerDay', severity: 'hard' }),
+      violation({ code: 'diag.noTeacher', severity: 'info' }),
+    ]);
+    expect(groups.map((group) => group.severity)).toEqual([
+      'hard',
+      'info',
+      'soft',
+    ]);
   });
 
   test('caps examples at 50 while the count keeps growing', () => {

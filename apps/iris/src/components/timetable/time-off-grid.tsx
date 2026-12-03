@@ -37,18 +37,24 @@ type CellState = 'allowed' | TimeOffState;
 const cellKey = (dayDefinitionId: string, periodId: string) =>
   `${dayDefinitionId}:${periodId}`;
 
-const nextState = (state: CellState): CellState => {
+export const nextState = (state: CellState): CellState => {
   if (state === 'allowed') {
     return 'maybe';
   }
   return state === 'maybe' ? 'forbidden' : 'allowed';
 };
 
-const bulkState = (states: CellState[]): CellState => {
+export const bulkState = (states: CellState[]): CellState => {
   if (states.includes('allowed')) {
     return 'maybe';
   }
   return states.includes('maybe') ? 'forbidden' : 'allowed';
+};
+
+const stateRank: Record<CellState, number> = {
+  allowed: 0,
+  maybe: 1,
+  forbidden: 2,
 };
 
 const stateClasses: Record<CellState, string> = {
@@ -87,12 +93,17 @@ export function TimeOffGrid({
   const cellsQuery = useTimeOff(scope, scopeId, weekDefinitionId);
   const setMutation = useSetTimeOff();
 
-  const stateBySlot = new Map(
-    (cellsQuery.data ?? []).map((cell) => [
-      cellKey(cell.dayDefinitionId, cell.periodId),
-      cell.state as TimeOffState,
-    ])
-  );
+  // The query also returns overlapping weeks (e.g. an every-week row in the A
+  // tab), so a slot shows the strictest state that applies to the selected week.
+  const stateBySlot = new Map<string, CellState>();
+  for (const cell of cellsQuery.data ?? []) {
+    const key = cellKey(cell.dayDefinitionId, cell.periodId);
+    const state = cell.state as TimeOffState;
+    const previous = stateBySlot.get(key) ?? 'allowed';
+    if (stateRank[state] > stateRank[previous]) {
+      stateBySlot.set(key, state);
+    }
+  }
 
   const stateOf = (dayDefinitionId: string, periodId: string): CellState =>
     stateBySlot.get(cellKey(dayDefinitionId, periodId)) ?? 'allowed';

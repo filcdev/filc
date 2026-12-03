@@ -66154,7 +66154,20 @@
             "name": "enabled",
             "in": "query",
             "schema": {
-              "type": "boolean"
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "enum": [
+                    "0",
+                    "1",
+                    "true",
+                    "false"
+                  ],
+                  "type": "string"
+                }
+              ]
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -67006,12 +67019,10 @@
                     "additionalProperties": {}
                   },
                   "strict": {
-                    "type": "boolean",
-                    "default": true
+                    "type": "boolean"
                   },
                   "enabled": {
-                    "type": "boolean",
-                    "default": true
+                    "type": "boolean"
                   },
                   "weekDefinitionId": {
                     "anyOf": [
@@ -67021,8 +67032,7 @@
                       {
                         "type": "null"
                       }
-                    ],
-                    "default": null
+                    ]
                   },
                   "note": {
                     "anyOf": [
@@ -67032,8 +67042,7 @@
                       {
                         "type": "null"
                       }
-                    ],
-                    "default": null
+                    ]
                   }
                 }
               }

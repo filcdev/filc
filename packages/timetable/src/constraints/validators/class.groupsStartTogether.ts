@@ -24,15 +24,22 @@ export const validate: Validator = (ctx, row) => {
             (group) => group.divisionId === division.id
           );
           const firsts = new Set<number>();
+          const firstCards: string[] = [];
           for (const group of groups) {
             const cards = cardsInWeek(
               ctx,
               cardsOfGroup(ctx, cohortId, group.id),
               week
             ).filter((card) => card.dayDefinitionId === day.id);
-            const first = periodNumbersOf(ctx, cards)[0];
+            const periods = periodNumbersOf(ctx, cards);
+            const first = periods[0];
             if (first !== undefined) {
               firsts.add(first);
+              firstCards.push(
+                ...cards
+                  .filter((card) => ctx.periodNumberOf(card.periodId) === first)
+                  .map((card) => card.id)
+              );
             }
           }
           if (firsts.size > 1) {
@@ -44,7 +51,7 @@ export const validate: Validator = (ctx, row) => {
                   divisionName: division.name,
                   day: day.name,
                 },
-                []
+                firstCards
               )
             );
           }

@@ -88,6 +88,12 @@ const cohortIdsOf = (model: TimetableModel, placement: Placement) => {
       ids.add(cohortId);
     }
   }
+  if (ids.size === 0 && placement.requirementId) {
+    for (const cohortId of model.requirements.get(placement.requirementId)
+      ?.cohortIds ?? []) {
+      ids.add(cohortId);
+    }
+  }
   return ids;
 };
 

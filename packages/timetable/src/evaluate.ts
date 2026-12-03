@@ -350,6 +350,7 @@ function inherentViolations(ctx: ConstraintContext): Violation[] {
 
   for (const req of ctx.model.requirements.values()) {
     const runs = ctx.runsByRequirement.get(req.id) ?? [];
+    const reqCards = ctx.cardsByRequirement.get(req.id) ?? [];
     for (const run of runs) {
       if (!canPartition(run.periods.length, req.blockLengths)) {
         out.push(
@@ -363,7 +364,13 @@ function inherentViolations(ctx: ConstraintContext): Violation[] {
               runLength: run.periods.length,
               firstPeriod: run.periods[0] ?? 0,
             },
-            [],
+            reqCards
+              .filter(
+                (card) =>
+                  card.dayDefinitionId === run.dayDefinitionId &&
+                  run.periods.includes(ctx.periodNumberOf(card.periodId))
+              )
+              .map((card) => card.id),
             req.id
           )
         );

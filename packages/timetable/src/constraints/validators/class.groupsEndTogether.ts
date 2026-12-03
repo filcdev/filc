@@ -24,6 +24,7 @@ export const validate: Validator = (ctx, row) => {
             (group) => group.divisionId === division.id
           );
           const lasts = new Set<number>();
+          const lastCards: string[] = [];
           for (const group of groups) {
             const cards = cardsInWeek(
               ctx,
@@ -33,6 +34,11 @@ export const validate: Validator = (ctx, row) => {
             const last = periodNumbersOf(ctx, cards).at(-1);
             if (last !== undefined) {
               lasts.add(last);
+              lastCards.push(
+                ...cards
+                  .filter((card) => ctx.periodNumberOf(card.periodId) === last)
+                  .map((card) => card.id)
+              );
             }
           }
           if (lasts.size > 1) {
@@ -44,7 +50,7 @@ export const validate: Validator = (ctx, row) => {
                   divisionName: division.name,
                   day: day.name,
                 },
-                []
+                lastCards
               )
             );
           }

@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { EditorCard } from './editor-store';
-import { violationMessage } from './verification-list';
+import { violationMessage, violationsForPlacement } from './verification-list';
 
 type CardMenuProps = {
   menu: { card: EditorCard; x: number; y: number } | null;
@@ -31,11 +31,7 @@ export function CardMenu({
   const { t } = useTranslation();
   const [info, setInfo] = useState<EditorCard | null>(null);
 
-  const own = info
-    ? violations.filter((violation) =>
-        violation.placementIds.includes(info.placementId)
-      )
-    : [];
+  const own = info ? violationsForPlacement(violations, info.placementId) : [];
 
   const rows = info
     ? [

@@ -32,6 +32,7 @@ export type ModelInput = {
   placements: readonly Placement[];
   timeOff: readonly TimeOff[];
   constraints: readonly Constraint[];
+  settings?: { longBreakMinutes?: number };
 };
 
 export type TimetableModel = {
@@ -50,6 +51,8 @@ export type TimetableModel = {
   placements: readonly Placement[];
   timeOff: readonly TimeOff[];
   constraints: readonly Constraint[];
+  /** The configured long-break threshold `subject.blockNotOverBreak` reads. */
+  longBreakMinutes: number;
   /** Derived once: the education block for every class. */
   educationBlock: Map<
     Id,
@@ -180,6 +183,7 @@ export function buildModel(input: ModelInput): TimetableModel {
     placements: input.placements,
     timeOff: input.timeOff,
     constraints: input.constraints,
+    longBreakMinutes: input.settings?.longBreakMinutes ?? 15,
     educationBlock,
     weekMask,
     weekIdByMask,
