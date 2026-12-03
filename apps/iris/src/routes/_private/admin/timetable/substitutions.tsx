@@ -194,7 +194,7 @@ function SubstitutionsPage() {
 
       <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-1 py-1">
         <Input
-          className="h-8 w-full rounded-none sm:max-w-xs"
+          className="h-8 w-full sm:max-w-xs"
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t('search')}
           value={search}
@@ -219,7 +219,7 @@ function SubstitutionsPage() {
           <SubstitutionExportButton dateRange={dateRange} />
           <Button
             aria-label={t('substitution.refresh')}
-            className="h-8 rounded-none"
+            className="h-8"
             disabled={substitutionsQuery.isFetching}
             onClick={() => substitutionsQuery.refetch()}
             size="sm"
@@ -239,7 +239,7 @@ function SubstitutionsPage() {
           {hasWritePermission && (
             <Button
               aria-label={t('substitution.create')}
-              className="h-8 rounded-none"
+              className="h-8"
               onClick={() => {
                 setSelectedItem(null);
                 setDialogOpen(true);
@@ -266,7 +266,7 @@ function SubstitutionsPage() {
       )}
 
       {isLoading ? (
-        <Skeleton className="h-64 w-full rounded-none" />
+        <Skeleton className="h-64 w-full" />
       ) : (
         <SubstitutionsTable
           hasError={hasError}

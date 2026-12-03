@@ -34,7 +34,7 @@ export function ColorBySelector({ value, onChange }: ColorBySelectorProps) {
     >
       <SelectTrigger
         aria-label={label}
-        className="border-border h-7 shrink-0 rounded-none text-xs"
+        className="border-border h-7 shrink-0 text-xs"
         size="sm"
         title={label}
       >

@@ -69,7 +69,7 @@ export function TimetableEditDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="rounded-none sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
             {t('timetable.editTitle')}: {item?.name}
@@ -90,7 +90,7 @@ export function TimetableEditDialog({
                 </FieldLabel>
                 <Input
                   autoComplete="off"
-                  className="h-8 rounded-none"
+                  className="h-8"
                   id={field.name}
                   onChange={(e) => field.handleChange(e.target.value)}
                   placeholder={t('timetable.importNamePlaceholder')}
@@ -135,7 +135,7 @@ export function TimetableEditDialog({
           </div>
           <DialogFooter className="border-border border-t pt-3">
             <Button
-              className="h-8 rounded-none"
+              className="h-8"
               disabled={updateMutation.isPending}
               type="submit"
             >

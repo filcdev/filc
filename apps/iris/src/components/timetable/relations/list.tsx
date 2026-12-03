@@ -91,11 +91,7 @@ export function RelationsTable({
           {t('timetable.relations.emptyDescription')}
         </p>
         {canWrite && onCreate ? (
-          <Button
-            className="mt-1 h-8 rounded-none"
-            onClick={onCreate}
-            size="sm"
-          >
+          <Button className="mt-1 h-8" onClick={onCreate} size="sm">
             <Plus className="h-4 w-4" />
             {t('timetable.relations.create')}
           </Button>

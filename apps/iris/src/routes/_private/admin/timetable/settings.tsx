@@ -216,7 +216,7 @@ function PeriodsForm({
                                 aria-label={t(
                                   'timetable.settings.periods.number'
                                 )}
-                                className="h-8 w-20 rounded-none tabular-nums"
+                                className="h-8 w-20 tabular-nums"
                                 min={1}
                                 onChange={(event) =>
                                   sub.handleChange(Number(event.target.value))
@@ -235,7 +235,7 @@ function PeriodsForm({
                                   'timetable.settings.periods.start'
                                 )}
                                 autoComplete="off"
-                                className="h-8 w-28 rounded-none tabular-nums"
+                                className="h-8 w-28 tabular-nums"
                                 inputMode="numeric"
                                 maxLength={5}
                                 onBlur={(event) =>
@@ -260,7 +260,7 @@ function PeriodsForm({
                               <Input
                                 aria-label={t('timetable.settings.periods.end')}
                                 autoComplete="off"
-                                className="h-8 w-28 rounded-none tabular-nums"
+                                className="h-8 w-28 tabular-nums"
                                 inputMode="numeric"
                                 maxLength={5}
                                 onBlur={(event) =>
@@ -298,7 +298,7 @@ function PeriodsForm({
           <form.Field mode="array" name="periods">
             {(field) => (
               <Button
-                className="h-8 rounded-none"
+                className="h-8"
                 onClick={() =>
                   field.pushValue({
                     endTime: '08:45',
@@ -316,11 +316,7 @@ function PeriodsForm({
               </Button>
             )}
           </form.Field>
-          <Button
-            className="h-8 rounded-none"
-            disabled={save.isPending}
-            type="submit"
-          >
+          <Button className="h-8" disabled={save.isPending} type="submit">
             <Save />
             {t('timetable.settings.save')}
           </Button>
@@ -418,7 +414,7 @@ function DaysForm({
                             {(sub) => (
                               <Input
                                 aria-label={t('timetable.settings.days.name')}
-                                className="h-8 rounded-none"
+                                className="h-8"
                                 onChange={(event) =>
                                   sub.handleChange(event.target.value)
                                 }
@@ -433,7 +429,7 @@ function DaysForm({
                             {(sub) => (
                               <Input
                                 aria-label={t('timetable.settings.days.short')}
-                                className="h-8 w-28 rounded-none"
+                                className="h-8 w-28"
                                 onChange={(event) =>
                                   sub.handleChange(event.target.value)
                                 }
@@ -461,7 +457,7 @@ function DaysForm({
           <form.Field mode="array" name="days">
             {(field) => (
               <Button
-                className="h-8 rounded-none"
+                className="h-8"
                 onClick={() =>
                   field.pushValue({
                     days: null,
@@ -479,11 +475,7 @@ function DaysForm({
               </Button>
             )}
           </form.Field>
-          <Button
-            className="h-8 rounded-none"
-            disabled={save.isPending}
-            type="submit"
-          >
+          <Button className="h-8" disabled={save.isPending} type="submit">
             <Save />
             {t('timetable.settings.save')}
           </Button>
@@ -601,7 +593,7 @@ function DefaultsForm({
           <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
           <Input
             id={field.name}
-            className="h-8 rounded-none"
+            className="h-8"
             min={optional ? 0 : 1}
             onChange={(event) =>
               field.handleChange(numberValue(event.target.value, optional))
@@ -646,11 +638,7 @@ function DefaultsForm({
           )}
         </div>
         <div className="border-border bg-muted/30 mt-3 flex justify-end border-t px-2 py-2">
-          <Button
-            className="h-8 rounded-none"
-            disabled={save.isPending}
-            type="submit"
-          >
+          <Button className="h-8" disabled={save.isPending} type="submit">
             <Save />
             {t('timetable.settings.save')}
           </Button>

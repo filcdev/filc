@@ -198,7 +198,7 @@ export function ContractsPanel({
     <section className="border-border border-y">
       <div className="flex min-h-10 flex-wrap items-center gap-2 px-2 py-1">
         <Combobox
-          className="h-8 w-64 rounded-none"
+          className="h-8 w-64"
           emptyMessage={t('timetable.lessons.noTeachers', 'No teachers')}
           onValueChange={(value) => {
             setTeacherId(value);
@@ -219,7 +219,7 @@ export function ContractsPanel({
         </span>
         <div className="ml-auto flex items-center gap-1">
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             disabled={selected.size === 0}
             onClick={() => setCopy({ ids: [...selected], sourceCohortIds })}
             size="sm"
@@ -229,7 +229,7 @@ export function ContractsPanel({
             {t('timetable.lessons.copy', 'Copy')}
           </Button>
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             disabled={selected.size === 0 || deleteLesson.isPending}
             onClick={() => void removeSelected()}
             size="sm"
@@ -310,7 +310,7 @@ export function ContractsPanel({
                 </TableCell>
                 <TableCell className="px-1.5 py-1">
                   <IconButton
-                    className="rounded-none"
+                    className=""
                     label={t('timetable.lessons.editTitle', 'Edit lesson')}
                     onClick={() => onOpenLesson(requirement.id)}
                     size="icon-sm"

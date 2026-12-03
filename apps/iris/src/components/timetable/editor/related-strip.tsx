@@ -115,7 +115,7 @@ export function RelatedStrip({
           {t('timetable.timetable.related.title')}
         </span>
         <IconButton
-          className="h-6 w-6 rounded-none"
+          className="h-6 w-6"
           hint={`${t(
             pinned
               ? 'timetable.timetable.related.unpin'

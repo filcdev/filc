@@ -220,7 +220,7 @@ export function LessonDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-3xl">
+      <DialogContent className="flex max-h-[92vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
         <DialogHeader className="border-border shrink-0 border-b px-4 py-3">
           <DialogTitle className="text-sm font-semibold">
             {requirement
@@ -248,7 +248,7 @@ export function LessonDialog({
                       {t('timetable.lessons.subject', 'Subject')}
                     </Label>
                     <Combobox
-                      className="h-8 rounded-none"
+                      className="h-8"
                       emptyMessage={t(
                         'timetable.lessons.noSubjects',
                         'No subjects'
@@ -287,7 +287,7 @@ export function LessonDialog({
                       }
                       value={field.state.value}
                     >
-                      <SelectTrigger className="h-8 w-full rounded-none">
+                      <SelectTrigger className="h-8 w-full">
                         <SelectValue />
                       </SelectTrigger>
                     </Select>
@@ -302,7 +302,7 @@ export function LessonDialog({
                       {t('timetable.lessons.count', 'Count per week')}
                     </Label>
                     <Input
-                      className="h-8 rounded-none"
+                      className="h-8"
                       onChange={(event) => {
                         field.handleChange(event.target.value);
                         setError(null);
@@ -333,7 +333,7 @@ export function LessonDialog({
                       {t('timetable.lessons.priority', 'Priority')}
                     </Label>
                     <Input
-                      className="h-8 rounded-none"
+                      className="h-8"
                       max={9}
                       min={0}
                       onChange={(event) =>
@@ -414,7 +414,7 @@ export function LessonDialog({
                       }}
                       value={divisionId}
                     >
-                      <SelectTrigger className="h-8 w-full rounded-none">
+                      <SelectTrigger className="h-8 w-full">
                         <SelectValue />
                       </SelectTrigger>
                     </Select>
@@ -463,7 +463,7 @@ export function LessonDialog({
                 {t('timetable.lessons.sections.teachers')}
               </SectionTitle>
               <Button
-                className="h-7 rounded-none"
+                className="h-7"
                 disabled={selectedTeachers.length >= teachers.length}
                 onClick={() => {
                   const next = teachers.find(
@@ -493,7 +493,7 @@ export function LessonDialog({
               {selectedTeachers.map((teacherId, index) => (
                 <div className="flex items-center gap-2" key={teacherId}>
                   <Combobox
-                    className="h-8 flex-1 rounded-none"
+                    className="h-8 flex-1"
                     emptyMessage={t(
                       'timetable.lessons.noTeachers',
                       'No teachers'
@@ -520,7 +520,7 @@ export function LessonDialog({
                     value={teacherId}
                   />
                   <IconButton
-                    className="rounded-none"
+                    className=""
                     label={t(
                       'timetable.lessons.removeTeacher',
                       'Remove teacher'
@@ -568,7 +568,7 @@ export function LessonDialog({
                       }
                       value={field.state.value}
                     >
-                      <SelectTrigger className="h-8 w-full rounded-none">
+                      <SelectTrigger className="h-8 w-full">
                         <SelectValue />
                       </SelectTrigger>
                     </Select>
@@ -583,7 +583,7 @@ export function LessonDialog({
                       {t('timetable.lessons.minCapacity', 'Minimum capacity')}
                     </Label>
                     <Input
-                      className="h-8 rounded-none"
+                      className="h-8"
                       min={0}
                       onChange={(event) =>
                         field.handleChange(event.target.value)
@@ -647,7 +647,7 @@ export function LessonDialog({
                       }
                       value={field.state.value}
                     >
-                      <SelectTrigger className="h-8 w-full rounded-none">
+                      <SelectTrigger className="h-8 w-full">
                         <SelectValue />
                       </SelectTrigger>
                     </Select>
@@ -668,7 +668,7 @@ export function LessonDialog({
                       }
                       value={field.state.value}
                     >
-                      <SelectTrigger className="h-8 w-full rounded-none">
+                      <SelectTrigger className="h-8 w-full">
                         <SelectValue />
                       </SelectTrigger>
                     </Select>
@@ -689,7 +689,7 @@ export function LessonDialog({
             <form.Field name="notes">
               {(field) => (
                 <Textarea
-                  className="min-h-16 rounded-none"
+                  className="min-h-16"
                   onChange={(event) => field.handleChange(event.target.value)}
                   value={field.state.value}
                 />
@@ -707,7 +707,7 @@ export function LessonDialog({
           </span>
           <div className="flex items-center justify-end gap-2">
             <Button
-              className="h-8 rounded-none"
+              className="h-8"
               onClick={() => onOpenChange(false)}
               size="sm"
               type="button"
@@ -716,7 +716,7 @@ export function LessonDialog({
               {t('cancel', 'Cancel')}
             </Button>
             <Button
-              className="h-8 rounded-none"
+              className="h-8"
               disabled={pending}
               form={formId}
               size="sm"

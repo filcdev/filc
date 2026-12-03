@@ -190,7 +190,7 @@ export const GridCard = memo(function GridCard({
         {week === 'all' || ghost ? null : (
           <span
             className={cn(
-              'shrink-0 rounded-none px-0.5 text-[9px] leading-4 font-bold',
+              'shrink-0 px-0.5 text-[9px] leading-4 font-bold',
               weekClass(week)
             )}
           >

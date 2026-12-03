@@ -360,7 +360,7 @@ function TimetableManagePage() {
           </p>
         </div>
         <Button
-          className="h-8 rounded-none"
+          className="h-8"
           disabled={timetablesQuery.isFetching}
           onClick={() => timetablesQuery.refetch()}
           size="sm"
@@ -402,7 +402,7 @@ function TimetableManagePage() {
               {stat.label}
             </span>
             {timetablesQuery.isLoading ? (
-              <Skeleton className="h-5 w-8 rounded-none" />
+              <Skeleton className="h-5 w-8" />
             ) : (
               <span className="text-lg font-semibold tabular-nums">
                 {stat.value}
@@ -416,7 +416,7 @@ function TimetableManagePage() {
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
             // oxlint-disable-next-line react/no-array-index-key -- skeleton list
-            <Skeleton className="h-10 w-full rounded-none" key={i} />
+            <Skeleton className="h-10 w-full" key={i} />
           ))}
         </div>
       )}
@@ -489,7 +489,7 @@ function TimetableManagePage() {
                                 to: '/admin/timetable/editor/$timetableId',
                               })
                             }
-                            className="h-8 rounded-none"
+                            className="h-8"
                             size="sm"
                             variant="outline"
                           >
@@ -505,7 +505,7 @@ function TimetableManagePage() {
                               setItemToPublish(item);
                               publishMutation.mutate({ id: item.id });
                             }}
-                            className="h-8 rounded-none"
+                            className="h-8"
                             size="sm"
                             variant="outline"
                           >
@@ -520,7 +520,7 @@ function TimetableManagePage() {
                             onClick={() =>
                               createDraftMutation.mutate({ id: item.id })
                             }
-                            className="h-8 rounded-none"
+                            className="h-8"
                             size="sm"
                             variant="outline"
                           >
@@ -534,7 +534,7 @@ function TimetableManagePage() {
                             setItemToDuplicate(item);
                             setDuplicateDialogOpen(true);
                           }}
-                          className="h-8 rounded-none"
+                          className="h-8"
                           size="sm"
                           variant="outline"
                         >
@@ -547,14 +547,14 @@ function TimetableManagePage() {
                             setSelectedItem(item);
                             setEditDialogOpen(true);
                           }}
-                          className="h-8 rounded-none"
+                          className="h-8"
                           size="sm"
                           variant="outline"
                         >
                           <Pen className="h-4 w-4" />
                         </IconButton>
                         <IconButton
-                          className="ml-1 h-8 rounded-none"
+                          className="ml-1 h-8"
                           hint={t('timetable.deleteConfirm')}
                           label={`${t('timetable.deleteConfirm')}: ${item.name}`}
                           onClick={() => {

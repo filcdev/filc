@@ -25,7 +25,7 @@ export function ViewSwitcher({ value, onChange }: ViewSwitcherProps) {
           <button
             aria-pressed={value === view}
             className={cn(
-              'border-border h-full rounded-none border-l px-2 text-xs whitespace-nowrap first:border-l-0',
+              'border-border h-full border-l px-2 text-xs whitespace-nowrap first:border-l-0',
               value === view
                 ? 'bg-secondary text-secondary-foreground'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'

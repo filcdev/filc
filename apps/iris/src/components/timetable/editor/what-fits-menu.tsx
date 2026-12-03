@@ -185,7 +185,7 @@ export function WhatFitsMenu({
             </div>
             {items.map((requirement) => (
               <button
-                className="hover:bg-muted flex h-7 w-full items-center justify-between gap-2 rounded-none px-2 text-left text-xs"
+                className="hover:bg-muted flex h-7 w-full items-center justify-between gap-2 px-2 text-left text-xs"
                 key={requirement.id}
                 onClick={() => {
                   if (target.mode === 'slot') {
@@ -212,7 +212,7 @@ export function WhatFitsMenu({
   } else {
     body = slots.map((slot) => (
       <button
-        className="hover:bg-muted flex h-7 w-full items-center rounded-none px-2 text-left text-xs"
+        className="hover:bg-muted flex h-7 w-full items-center px-2 text-left text-xs"
         key={`${slot.dayDefinitionId}:${slot.periodId}:${slot.weekDefinitionId}`}
         onClick={() => {
           if (target.mode === 'requirement') {
@@ -264,7 +264,7 @@ export function WhatFitsMenu({
           <Input
             aria-label={t('timetable.timetable.whatFits.search')}
             autoFocus
-            className="h-7 rounded-none text-xs"
+            className="h-7 text-xs"
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t('timetable.timetable.whatFits.search')}
             value={search}

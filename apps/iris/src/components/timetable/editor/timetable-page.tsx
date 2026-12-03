@@ -130,7 +130,7 @@ export function TimetablePage({ timetableId }: TimetablePageProps) {
       <div className="flex h-full min-h-0 flex-col gap-px overflow-hidden">
         {Array.from({ length: 8 }).map((_, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- skeleton list
-          <Skeleton className="h-12 w-full rounded-none" key={index} />
+          <Skeleton className="h-12 w-full" key={index} />
         ))}
       </div>
     );
@@ -1070,7 +1070,7 @@ function TimetableEditor({
           >
             <SelectTrigger
               aria-label={t('timetable.timetable.view.entity')}
-              className="border-border h-7 rounded-none text-xs"
+              className="border-border h-7 text-xs"
               size="sm"
               title={t('timetable.timetable.view.entity')}
             >
@@ -1089,7 +1089,7 @@ function TimetableEditor({
 
         <div className="ml-auto flex items-center gap-1">
           <IconButton
-            className="h-7 w-7 rounded-none"
+            className="h-7 w-7"
             disabled={!canUndo}
             hint={`${t('timetable.timetable.toolbar.undo')} · Ctrl+Z`}
             label={t('timetable.timetable.toolbar.undo')}
@@ -1100,7 +1100,7 @@ function TimetableEditor({
             <Undo2 />
           </IconButton>
           <IconButton
-            className="h-7 w-7 rounded-none"
+            className="h-7 w-7"
             disabled={!canRedo}
             hint={`${t('timetable.timetable.toolbar.redo')} · Ctrl+Shift+Z`}
             label={t('timetable.timetable.toolbar.redo')}
@@ -1115,7 +1115,7 @@ function TimetableEditor({
               render={
                 <Button
                   aria-label={saveLabel}
-                  className="h-7 rounded-none px-2 text-xs"
+                  className="h-7 px-2 text-xs"
                   disabled={
                     pendingChanges.length === 0 ||
                     lock.status !== 'held' ||
@@ -1134,7 +1134,7 @@ function TimetableEditor({
           </Tooltip>
           <IconButton
             aria-pressed={compareOn}
-            className="h-7 w-7 rounded-none"
+            className="h-7 w-7"
             label={t('timetable.timetable.toolbar.compare')}
             onClick={() => {
               setCompareOn((value) => {
@@ -1149,7 +1149,7 @@ function TimetableEditor({
             <GitCompare />
           </IconButton>
           <IconButton
-            className="h-7 w-7 rounded-none"
+            className="h-7 w-7"
             label={t('timetable.statistics.title')}
             onClick={() => setStatisticsOpen(true)}
             size="icon-sm"
@@ -1158,7 +1158,7 @@ function TimetableEditor({
             <ChartNoAxesColumn />
           </IconButton>
           <IconButton
-            className="h-7 w-7 rounded-none"
+            className="h-7 w-7"
             label={t('timetable.timetable.toolbar.print')}
             onClick={() => setPrintOpen(true)}
             size="icon-sm"
@@ -1185,7 +1185,7 @@ function TimetableEditor({
             <span className="text-muted-foreground">{lock.message}</span>
           ) : null}
           <Button
-            className="h-7 rounded-none px-2 text-xs"
+            className="h-7 px-2 text-xs"
             onClick={() => void lock.retry()}
             size="sm"
             variant="outline"
@@ -1321,7 +1321,7 @@ function TimetableEditor({
 
       {dnd.drag ? (
         <div
-          className="bg-card pointer-events-none fixed z-50 max-w-40 truncate rounded-none border-l-2 px-2 py-1 text-[11px]"
+          className="bg-card pointer-events-none fixed z-50 max-w-40 truncate border-l-2 px-2 py-1 text-[11px]"
           style={{
             backgroundColor: `color-mix(in srgb, ${dnd.drag.color} 18%, var(--card))`,
             borderLeftColor: dnd.drag.color,

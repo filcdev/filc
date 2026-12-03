@@ -143,7 +143,7 @@ function TimeOffPage() {
           <ToolbarLabel>{t('timetable.timeOff.scopeLabel')}</ToolbarLabel>
           <ToggleGroup
             aria-label={t('timetable.timeOff.scopeLabel')}
-            className="rounded-none"
+            className=""
             onValueChange={(next) => {
               const selected = next[0];
               if (selected) {
@@ -156,7 +156,7 @@ function TimeOffPage() {
             {SCOPES.map((item) => (
               <ToggleGroupItem
                 aria-label={t(`timetable.timeOff.scope.${item}`)}
-                className="h-8 rounded-none px-2 text-xs"
+                className="h-8 px-2 text-xs"
                 key={item}
                 title={t(`timetable.timeOff.scope.${item}`)}
                 value={item}
@@ -179,7 +179,7 @@ function TimeOffPage() {
           >
             <SelectTrigger
               aria-label={t('timetable.timeOff.entityLabel')}
-              className="h-8 w-52 rounded-none"
+              className="h-8 w-52"
               size="sm"
             >
               <SelectValue />
@@ -191,7 +191,7 @@ function TimeOffPage() {
           <ToolbarLabel>{t('timetable.timeOff.weekLabel')}</ToolbarLabel>
           <ToggleGroup
             aria-label={t('timetable.timeOff.weekLabel')}
-            className="rounded-none"
+            className=""
             onValueChange={(next) => {
               const selected = next[0];
               if (selected) {
@@ -203,7 +203,7 @@ function TimeOffPage() {
             {weeks.map((week) => (
               <ToggleGroupItem
                 aria-label={week.name}
-                className="h-8 rounded-none px-2 text-xs"
+                className="h-8 px-2 text-xs"
                 key={week.id}
                 title={week.name}
                 value={week.id}

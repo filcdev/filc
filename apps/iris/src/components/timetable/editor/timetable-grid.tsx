@@ -62,9 +62,9 @@ const feedbackClass = {
 } as const;
 
 const weekABadge =
-  'rounded-none bg-blue-500/20 px-1 text-[9px] leading-4 font-bold text-blue-700 dark:text-blue-300';
+  'bg-blue-500/20 px-1 text-[9px] leading-4 font-bold text-blue-700 dark:text-blue-300';
 const weekBBadge =
-  'rounded-none bg-violet-500/20 px-1 text-[9px] leading-4 font-bold text-violet-700 dark:text-violet-300';
+  'bg-violet-500/20 px-1 text-[9px] leading-4 font-bold text-violet-700 dark:text-violet-300';
 
 /** The header's A/B marker: one badge per week the current view shows. */
 function WeekPair({ week }: { week: EditorWeek }) {

@@ -143,11 +143,11 @@ function LessonsPage() {
           <Skeleton className="h-8 w-40" />
           <Skeleton className="h-8 w-56" />
         </div>
-        <Skeleton className="h-11 w-full rounded-none" />
+        <Skeleton className="h-11 w-full" />
         <div className="space-y-px border-y p-1">
           {Array.from({ length: 10 }, (_, index) => `skeleton-${index}`).map(
             (key) => (
-              <Skeleton className="h-9 w-full rounded-none" key={key} />
+              <Skeleton className="h-9 w-full" key={key} />
             )
           )}
         </div>
@@ -169,7 +169,7 @@ function LessonsPage() {
             )}
           </p>
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             onClick={() => gridQuery.refetch()}
             size="sm"
             variant="outline"
@@ -232,7 +232,7 @@ function LessonsPage() {
         </div>
         <div className="flex items-center gap-1.5">
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             onClick={() => setContractsOpen((open) => !open)}
             size="sm"
             variant="outline"
@@ -241,7 +241,7 @@ function LessonsPage() {
           </Button>
           {canManageDivisions ? (
             <Button
-              className="h-8 rounded-none"
+              className="h-8"
               onClick={() => setDivisionsOpen(true)}
               size="sm"
               variant="outline"
@@ -250,7 +250,7 @@ function LessonsPage() {
             </Button>
           ) : null}
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             onClick={() => setLesson({ cellKey: '', requirementId: null })}
             size="sm"
           >
@@ -279,7 +279,7 @@ function LessonsPage() {
         >
           <SelectTrigger
             aria-label={t('timetable.lessons.schoolYear')}
-            className="h-8 w-28 rounded-none"
+            className="h-8 w-28"
             size="sm"
           >
             <SelectValue />
@@ -287,7 +287,7 @@ function LessonsPage() {
         </Select>
         <Input
           aria-label={t('timetable.lessons.filterSubject', 'Subject')}
-          className="h-8 w-40 rounded-none"
+          className="h-8 w-40"
           onChange={(event) =>
             void navigate({
               search: (previous) => ({
@@ -301,7 +301,7 @@ function LessonsPage() {
         />
         <Input
           aria-label={t('timetable.lessons.filterClass', 'Class')}
-          className="h-8 w-40 rounded-none"
+          className="h-8 w-40"
           onChange={(event) =>
             void navigate({
               search: (previous) => ({
@@ -323,7 +323,7 @@ function LessonsPage() {
         >
           <SelectTrigger
             aria-label={t('timetable.lessons.week', 'Week')}
-            className="h-8 w-36 rounded-none"
+            className="h-8 w-36"
             size="sm"
           >
             <SelectValue />
@@ -331,7 +331,7 @@ function LessonsPage() {
         </Select>
         {subjectFilter || classFilter ? (
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             onClick={() =>
               void navigate({
                 search: (previous) => ({
@@ -364,7 +364,7 @@ function LessonsPage() {
           </p>
           {canManageDivisions ? (
             <Button
-              className="mt-2 h-8 rounded-none"
+              className="mt-2 h-8"
               onClick={() => setImportOpen(true)}
               size="sm"
               variant="outline"
@@ -396,7 +396,7 @@ function LessonsPage() {
               {t('timetable.lessons.noMatchesDescription')}
             </p>
             <Button
-              className="mt-2 h-8 rounded-none"
+              className="mt-2 h-8"
               onClick={() =>
                 void navigate({
                   search: (previous) => ({

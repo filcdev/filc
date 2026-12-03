@@ -132,7 +132,7 @@ function RelationsPage() {
         >
           <SelectTrigger
             aria-label={t('timetable.relations.kind')}
-            className="h-8 w-44 rounded-none"
+            className="h-8 w-44"
             size="sm"
           >
             <SelectValue />
@@ -168,7 +168,7 @@ function RelationsPage() {
         >
           <SelectTrigger
             aria-label={t('timetable.relations.scope')}
-            className="h-8 w-40 rounded-none"
+            className="h-8 w-40"
             size="sm"
           >
             <SelectValue />
@@ -188,7 +188,7 @@ function RelationsPage() {
         >
           <SelectTrigger
             aria-label={t('timetable.relations.enabled')}
-            className="h-8 w-36 rounded-none"
+            className="h-8 w-36"
             size="sm"
           >
             <SelectValue />
@@ -200,7 +200,7 @@ function RelationsPage() {
             render={
               <Button
                 aria-label={t('timetable.relations.refresh')}
-                className="h-8 rounded-none"
+                className="h-8"
                 onClick={() => constraintsQuery.refetch()}
                 size="sm"
                 variant="outline"
@@ -220,7 +220,7 @@ function RelationsPage() {
               render={
                 <Button
                   aria-label={t('timetable.relations.create')}
-                  className="h-8 rounded-none"
+                  className="h-8"
                   onClick={() => {
                     setEditing(null);
                     setDialogOpen(true);
@@ -250,7 +250,7 @@ function RelationsPage() {
       )}
 
       {constraintsQuery.isLoading ? (
-        <Skeleton className="h-64 w-full rounded-none" />
+        <Skeleton className="h-64 w-full" />
       ) : (
         <RelationsTable
           canWrite={canWrite}

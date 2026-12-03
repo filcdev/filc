@@ -482,7 +482,7 @@ function ManualModeToggle({ manual, onToggle }: ManualModeToggleProps) {
         </p>
       </div>
       <Button
-        className="h-8 rounded-none"
+        className="h-8"
         onClick={onToggle}
         size="sm"
         variant={manual ? 'default' : 'outline'}
@@ -761,7 +761,7 @@ export function SubstitutionDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 rounded-none p-0">
+      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 p-0">
         <div className="flex-1 overflow-y-auto p-5">
           <DialogHeader>
             <DialogTitle>
@@ -828,7 +828,7 @@ export function SubstitutionDialog({
               <form.Field name="comment">
                 {(field) => (
                   <Textarea
-                    className="rounded-none"
+                    className=""
                     id={commentId}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value || null)}
@@ -843,7 +843,7 @@ export function SubstitutionDialog({
 
         <DialogFooter className="border-border border-t p-3">
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             disabled={
               !isValid || form.state.isSubmitting || manualMutation.isPending
             }

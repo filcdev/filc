@@ -21,7 +21,7 @@ type CardMenuProps = {
 };
 
 const MENU_ROW =
-  'hover:bg-muted flex h-7 w-full items-center gap-2 rounded-none px-2 text-left text-xs';
+  'hover:bg-muted flex h-7 w-full items-center gap-2 px-2 text-left text-xs';
 
 /** A card's flat right-click menu and its info dialog. */
 export function CardMenu({

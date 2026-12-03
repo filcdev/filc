@@ -31,7 +31,7 @@ export function WeekSelector({ value, onChange }: WeekSelectorProps) {
             aria-label={label}
             aria-pressed={value === week.value}
             className={cn(
-              'border-border h-full w-8 rounded-none border-l px-0 text-xs tabular-nums first:border-l-0',
+              'border-border h-full w-8 border-l px-0 text-xs tabular-nums first:border-l-0',
               value === week.value
                 ? 'bg-secondary text-secondary-foreground'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'

@@ -327,7 +327,7 @@ function MovedLessonsPage() {
 
       <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-1 py-1">
         <Input
-          className="h-8 w-full rounded-none sm:max-w-xs"
+          className="h-8 w-full sm:max-w-xs"
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t('search')}
           value={search}
@@ -352,7 +352,7 @@ function MovedLessonsPage() {
           <MovedLessonExportButton dateRange={dateRange} />
           <Button
             aria-label={t('movedLesson.refresh')}
-            className="h-8 rounded-none"
+            className="h-8"
             disabled={movedLessonsQuery.isFetching}
             onClick={() => movedLessonsQuery.refetch()}
             size="sm"
@@ -370,7 +370,7 @@ function MovedLessonsPage() {
           {hasWritePermission && (
             <Button
               aria-label={t('movedLesson.create')}
-              className="h-8 rounded-none"
+              className="h-8"
               onClick={() => {
                 setSelectedItem(null);
                 setMoveMode('room');
@@ -500,7 +500,7 @@ function MovedLessonsTable({
   );
 
   if (isLoading) {
-    return <Skeleton className="h-64 w-full rounded-none" />;
+    return <Skeleton className="h-64 w-full" />;
   }
 
   return (

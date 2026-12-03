@@ -67,12 +67,12 @@ function DivisionRow({
       <div className="bg-muted/30 flex items-center gap-2 px-3 py-2">
         <Input
           aria-label={t('timetable.lessons.divisionName', 'Division name')}
-          className="h-8 rounded-none"
+          className="h-8"
           onChange={(event) => setName(event.target.value)}
           value={name}
         />
         <IconButton
-          className="rounded-none"
+          className=""
           label={t('save', 'Save')}
           onClick={() =>
             onSave(
@@ -88,7 +88,7 @@ function DivisionRow({
           <Check className="size-4" />
         </IconButton>
         <IconButton
-          className="rounded-none"
+          className=""
           label={t('timetable.lessons.deleteDivision', 'Delete division')}
           onClick={onDelete}
           size="icon-sm"
@@ -105,7 +105,7 @@ function DivisionRow({
             </span>
             <Input
               aria-label={t('timetable.lessons.groupName', 'Group name')}
-              className="h-7 rounded-none text-xs"
+              className="h-7 text-xs"
               onChange={(event) =>
                 setGroups((current) =>
                   current.map((item, itemIndex) =>
@@ -118,7 +118,7 @@ function DivisionRow({
               value={group.name}
             />
             <IconButton
-              className="rounded-none"
+              className=""
               disabled={index === 0}
               label={t('timetable.lessons.moveUp', 'Move up')}
               onClick={() => move(index, -1)}
@@ -128,7 +128,7 @@ function DivisionRow({
               <ArrowUp className="size-3" />
             </IconButton>
             <IconButton
-              className="rounded-none"
+              className=""
               disabled={index === groups.length - 1}
               label={t('timetable.lessons.moveDown', 'Move down')}
               onClick={() => move(index, 1)}
@@ -138,7 +138,7 @@ function DivisionRow({
               <ArrowDown className="size-3" />
             </IconButton>
             <IconButton
-              className="rounded-none"
+              className=""
               label={t('timetable.lessons.removeGroup', 'Remove group')}
               onClick={() =>
                 setGroups((current) =>
@@ -153,7 +153,7 @@ function DivisionRow({
           </div>
         ))}
         <Button
-          className="h-7 rounded-none"
+          className="h-7"
           onClick={() => setGroups((current) => [...current, { name: '' }])}
           size="xs"
           type="button"
@@ -205,7 +205,7 @@ export function DivisionManager({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-2xl">
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <DialogHeader className="border-border border-b px-4 py-3">
           <DialogTitle className="text-sm font-semibold">
             {t('timetable.lessons.divisionsTitle', 'Divisions')}
@@ -224,7 +224,7 @@ export function DivisionManager({
             onValueChange={(value) => value && setCohortId(value)}
             value={cohortId}
           >
-            <SelectTrigger className="h-8 w-48 rounded-none">
+            <SelectTrigger className="h-8 w-48">
               <SelectValue />
             </SelectTrigger>
           </Select>
@@ -280,7 +280,7 @@ export function DivisionManager({
                 {t('timetable.lessons.newDivision', 'New division')}
               </Label>
               <Input
-                className="h-8 w-40 rounded-none"
+                className="h-8 w-40"
                 onChange={(event) => setNewName(event.target.value)}
                 placeholder={t(
                   'timetable.lessons.divisionName',
@@ -294,7 +294,7 @@ export function DivisionManager({
                 {t('timetable.lessons.groupNames', 'Group names')}
               </Label>
               <Input
-                className="h-8 rounded-none"
+                className="h-8"
                 onChange={(event) => setNewGroups(event.target.value)}
                 placeholder={t(
                   'timetable.lessons.groupNamesHint',
@@ -304,7 +304,7 @@ export function DivisionManager({
               />
             </div>
             <Button
-              className="h-8 rounded-none"
+              className="h-8"
               disabled={!cohortId || !newName.trim() || pending}
               onClick={() => {
                 createDivision.mutate(

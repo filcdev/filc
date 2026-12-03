@@ -32,7 +32,7 @@ export function MultiSelect({
   return (
     <div className="border-border border">
       <Input
-        className="h-7 rounded-none border-0 border-b text-xs"
+        className="h-7 border-0 border-b text-xs"
         onChange={(event) => setSearch(event.target.value)}
         placeholder={t('search')}
         value={search}

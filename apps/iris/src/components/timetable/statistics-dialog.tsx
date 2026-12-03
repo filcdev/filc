@@ -137,7 +137,7 @@ export function StatisticsDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[85vh] max-w-6xl overflow-y-auto rounded-none">
+      <DialogContent className="max-h-[85vh] max-w-6xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('timetable.statistics.title')}</DialogTitle>
           <DialogDescription>

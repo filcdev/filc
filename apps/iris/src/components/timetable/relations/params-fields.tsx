@@ -42,7 +42,7 @@ export function MultiSelect({
   return (
     <div className="space-y-2">
       <Input
-        className="h-8 rounded-none"
+        className="h-8"
         onChange={(event) => setSearch(event.target.value)}
         placeholder={t('search')}
         value={search}
@@ -159,7 +159,7 @@ export function ParamFields({
                 {optional}
               </Label>
               <Input
-                className="h-8 rounded-none"
+                className="h-8"
                 onChange={(event) =>
                   onChange({
                     ...value,
@@ -184,7 +184,7 @@ export function ParamFields({
               {optional}
             </Label>
             <Input
-              className="h-8 rounded-none"
+              className="h-8"
               max={rule.max}
               min={rule.min}
               onChange={(event) => {

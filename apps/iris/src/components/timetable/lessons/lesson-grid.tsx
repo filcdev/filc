@@ -770,7 +770,7 @@ export function LessonTopPanel({
         {cell.parts.length <= 1 ? (
           <>
             <Combobox
-              className="h-8 w-56 rounded-none"
+              className="h-8 w-56"
               emptyMessage={t('timetable.lessons.noTeachers', 'No teachers')}
               onValueChange={(value) => {
                 for (const requirementId of requirements) {
@@ -788,7 +788,7 @@ export function LessonTopPanel({
               value={teacher?.id ?? ''}
             />
             <Button
-              className="h-8 rounded-none"
+              className="h-8"
               onClick={() => onOpenLesson(firstRequirement, key)}
               size="sm"
               variant="outline"
@@ -799,7 +799,7 @@ export function LessonTopPanel({
             firstRequirement &&
             firstPart.cohortIds.length === 1 ? (
               <Button
-                className="h-8 rounded-none"
+                className="h-8"
                 onClick={() => onOpenSplit(firstRequirement)}
                 size="sm"
                 variant="outline"
@@ -820,7 +820,7 @@ export function LessonTopPanel({
                       t('timetable.lessons.wholeClass', 'Whole class')}
                   </span>
                   <Combobox
-                    className="h-8 w-56 rounded-none"
+                    className="h-8 w-56"
                     emptyMessage={t(
                       'timetable.lessons.noTeachers',
                       'No teachers'
@@ -847,7 +847,7 @@ export function LessonTopPanel({
         )}
         <div className="ml-auto flex items-center gap-2">
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             onClick={onDelete}
             size="sm"
             variant="destructive"
@@ -880,13 +880,13 @@ export function LessonTopPanel({
       </span>
       <Input
         aria-label={t('timetable.lessons.count', 'Count per week')}
-        className="h-8 w-24 rounded-none"
+        className="h-8 w-24"
         onChange={(event) => setCountValue(event.target.value)}
         placeholder="221"
         value={countValue}
       />
       <Button
-        className="h-8 rounded-none"
+        className="h-8"
         disabled={
           parsedCount.blocks === null ||
           requirements.length === 0 ||
@@ -915,7 +915,7 @@ export function LessonTopPanel({
       ) : null}
       {canJoin ? (
         <Button
-          className="h-8 rounded-none"
+          className="h-8"
           onClick={() => join.mutate({ requirementIds: requirements })}
           size="sm"
           variant="outline"
@@ -925,7 +925,7 @@ export function LessonTopPanel({
       ) : null}
       {singleRequirementId ? (
         <Button
-          className="h-8 rounded-none"
+          className="h-8"
           onClick={() =>
             deleteLesson.mutate({
               id: singleRequirementId,
@@ -939,7 +939,7 @@ export function LessonTopPanel({
         </Button>
       ) : null}
       <Button
-        className="ml-auto h-8 rounded-none"
+        className="ml-auto h-8"
         onClick={onDelete}
         size="sm"
         variant="destructive"

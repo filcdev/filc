@@ -49,7 +49,7 @@ export function CopyDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-lg">
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
         <DialogHeader className="border-border border-b px-4 py-3">
           <DialogTitle className="text-sm font-semibold">
             {t('timetable.lessons.copyTitle', 'Copy to classes')}
@@ -95,7 +95,7 @@ export function CopyDialog({
         </div>
         <DialogFooter className="border-border sm:flex-row sm:justify-end">
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             onClick={() => onOpenChange(false)}
             size="sm"
             type="button"
@@ -104,7 +104,7 @@ export function CopyDialog({
             {t('cancel', 'Cancel')}
           </Button>
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             disabled={targets.length === 0 || copyLessons.isPending}
             onClick={() => {
               void copyLessons

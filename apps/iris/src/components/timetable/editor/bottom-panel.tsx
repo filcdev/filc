@@ -87,7 +87,7 @@ function labelOf(
 }
 
 const MENU_ROW =
-  'hover:bg-muted flex h-7 w-full items-center rounded-none px-2 text-left text-xs';
+  'hover:bg-muted flex h-7 w-full items-center px-2 text-left text-xs';
 
 /** The editor's flat bottom panel: unplaced cards, verification, generation. */
 export function BottomPanel({
@@ -254,7 +254,7 @@ export function BottomPanel({
             <button
               aria-selected={tab === value}
               className={cn(
-                'h-full rounded-none border-b-2 px-2 text-[11px] font-medium whitespace-nowrap',
+                'h-full border-b-2 px-2 text-[11px] font-medium whitespace-nowrap',
                 tab === value
                   ? 'border-primary bg-muted text-foreground'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground border-transparent'
@@ -273,7 +273,7 @@ export function BottomPanel({
         </span>
         {tab === 'unplaced' && filterActive ? (
           <IconButton
-            className="h-6 w-6 rounded-none"
+            className="h-6 w-6"
             label={t('timetable.timetable.panel.clearFilter')}
             onClick={() => setFilter(EMPTY_FILTER)}
             size="icon-xs"
@@ -284,7 +284,7 @@ export function BottomPanel({
         ) : null}
         {tab === 'unplaced' ? (
           <IconButton
-            className="h-6 w-6 rounded-none"
+            className="h-6 w-6"
             label={t('timetable.timetable.panel.filter')}
             onClick={(event) => setMenu({ x: event.clientX, y: event.clientY })}
             size="icon-xs"
@@ -294,7 +294,7 @@ export function BottomPanel({
           </IconButton>
         ) : null}
         <IconButton
-          className="h-6 w-6 rounded-none"
+          className="h-6 w-6"
           label={t(
             collapsed
               ? 'timetable.timetable.panel.expand'

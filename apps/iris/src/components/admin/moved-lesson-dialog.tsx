@@ -411,7 +411,7 @@ function MoveModeToggle({ mode, onChange }: MoveModeToggleProps) {
       </div>
       <div className="flex gap-2">
         <Button
-          className="h-8 rounded-none"
+          className="h-8"
           onClick={() => onChange('room')}
           size="sm"
           variant={mode === 'room' ? 'default' : 'outline'}
@@ -419,7 +419,7 @@ function MoveModeToggle({ mode, onChange }: MoveModeToggleProps) {
           {t('movedLesson.roomMove')}
         </Button>
         <Button
-          className="h-8 rounded-none"
+          className="h-8"
           onClick={() => onChange('day')}
           size="sm"
           variant={mode === 'day' ? 'default' : 'outline'}
@@ -452,7 +452,7 @@ function SourceToggle({ disabled, onChange, source }: SourceToggleProps) {
       <p className="text-sm font-medium">{t('movedLesson.source')}</p>
       <div className="flex gap-2">
         <Button
-          className="h-8 rounded-none"
+          className="h-8"
           disabled={disabled}
           onClick={() => onChange('timetable')}
           size="sm"
@@ -461,7 +461,7 @@ function SourceToggle({ disabled, onChange, source }: SourceToggleProps) {
           {t('movedLesson.sourceTimetable')}
         </Button>
         <Button
-          className="h-8 rounded-none"
+          className="h-8"
           disabled={disabled}
           onClick={() => onChange('manual')}
           size="sm"
@@ -1406,7 +1406,7 @@ export function MovedLessonDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 rounded-none p-0">
+      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 p-0">
         <div className="flex-1 overflow-y-auto p-5">
           <DialogHeader>
             <DialogTitle>
@@ -1478,7 +1478,7 @@ export function MovedLessonDialog({
               <form.Field name="comment">
                 {(field) => (
                   <Textarea
-                    className="rounded-none"
+                    className=""
                     id={commentId}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value || null)}
@@ -1493,7 +1493,7 @@ export function MovedLessonDialog({
 
         <DialogFooter className="border-border border-t p-3">
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             disabled={!isValid || form.state.isSubmitting}
             form={formId}
             type="submit"

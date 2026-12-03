@@ -75,7 +75,7 @@ export function DivisionChangeDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-md">
+      <DialogContent className="flex flex-col gap-0 overflow-hidden p-0 sm:max-w-md">
         <DialogHeader className="border-border border-b px-4 py-3">
           <DialogTitle className="text-sm font-semibold">
             {t('timetable.lessons.changeDivision', 'Change division')}
@@ -91,7 +91,7 @@ export function DivisionChangeDialog({
               onValueChange={(value) => value && setDivisionId(value)}
               value={activeId}
             >
-              <SelectTrigger className="h-8 w-full rounded-none">
+              <SelectTrigger className="h-8 w-full">
                 <SelectValue />
               </SelectTrigger>
             </Select>
@@ -106,7 +106,7 @@ export function DivisionChangeDialog({
         </div>
         <DialogFooter className="border-border sm:flex-row sm:justify-end">
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             onClick={() => onOpenChange(false)}
             size="sm"
             type="button"
@@ -115,7 +115,7 @@ export function DivisionChangeDialog({
             {t('cancel', 'Cancel')}
           </Button>
           <Button
-            className="h-8 rounded-none"
+            className="h-8"
             disabled={!activeId || pending}
             onClick={() => void apply()}
             size="sm"

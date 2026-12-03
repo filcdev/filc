@@ -111,7 +111,7 @@ function TeachersPage() {
 
       <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-1 py-1">
         <Input
-          className="h-8 w-full rounded-none sm:max-w-xs"
+          className="h-8 w-full sm:max-w-xs"
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t('teachers.searchPlaceholder')}
           value={search}
@@ -232,7 +232,7 @@ function TeachersPage() {
                     </TableCell>
                     <TableCell>
                       <Button
-                        className="h-8 rounded-none"
+                        className="h-8"
                         onClick={() => {
                           setSelectedTeacher(teacher);
                           setIsDialogOpen(true);

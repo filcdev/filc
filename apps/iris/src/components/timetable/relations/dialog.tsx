@@ -185,7 +185,7 @@ export function ConstraintDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-none sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             {item
@@ -223,10 +223,7 @@ export function ConstraintDialog({
                     }
                     value={field.state.value}
                   >
-                    <SelectTrigger
-                      className="h-8 w-full rounded-none"
-                      id="relation-kind"
-                    >
+                    <SelectTrigger className="h-8 w-full" id="relation-kind">
                       <SelectValue />
                     </SelectTrigger>
                   </Select>
@@ -256,7 +253,7 @@ export function ConstraintDialog({
                   value={scopeType}
                 >
                   <SelectTrigger
-                    className="h-8 w-full rounded-none"
+                    className="h-8 w-full"
                     id="relation-scope-type"
                   >
                     <SelectValue />
@@ -361,7 +358,7 @@ export function ConstraintDialog({
                   {t('timetable.relations.note')}
                 </FieldLabel>
                 <Textarea
-                  className="rounded-none"
+                  className=""
                   id="relation-note"
                   onChange={(event) => field.handleChange(event.target.value)}
                   placeholder={t('timetable.relations.notePlaceholder')}
@@ -379,18 +376,14 @@ export function ConstraintDialog({
 
           <DialogFooter className="border-border border-t pt-3">
             <Button
-              className="h-8 rounded-none"
+              className="h-8"
               onClick={() => onOpenChange(false)}
               type="button"
               variant="outline"
             >
               {t('common.cancel')}
             </Button>
-            <Button
-              className="h-8 rounded-none"
-              disabled={pending}
-              type="submit"
-            >
+            <Button className="h-8" disabled={pending} type="submit">
               {t('common.save')}
             </Button>
           </DialogFooter>
