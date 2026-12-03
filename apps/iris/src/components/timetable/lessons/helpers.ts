@@ -37,6 +37,13 @@ export type Cell = {
 export const cellKey = (subjectId: string, cohortId: string) =>
   `${subjectId}:${cohortId}`;
 
+/**
+ * Stable identity of one drawn part inside a cell. A requirement with several
+ * groups yields one part per group, so the requirement id alone repeats.
+ */
+export const partKey = (part: CellPart) =>
+  `${part.requirementIds.join(',')}:${part.groupIds.join(',')}:${part.weekDefinitionId}`;
+
 export type CellMap = Map<string, Cell>;
 
 /**

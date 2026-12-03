@@ -39,6 +39,7 @@ import { StatCard } from '@/components/admin/stat-card';
 import { TableHeaderRow } from '@/components/admin/table-header-row';
 import { TimetableDraftDialog } from '@/components/admin/timetable-draft-dialog';
 import { TimetableEditDialog } from '@/components/admin/timetable-edit-dialog';
+import { IconButton } from '@/components/timetable/icon-button';
 import { PermissionGuard } from '@/components/util/permission-guard';
 import {
   type TimetableRow,
@@ -86,13 +87,13 @@ function getTimetableStatus(item: TimetableRow): TimetableStatus {
   return 'current';
 }
 
-const statusBadgeVariant: Record<
-  TimetableStatus,
+const lifecycleBadgeVariant: Record<
+  TimetableRow['status'],
   'default' | 'secondary' | 'outline'
 > = {
-  current: 'default',
-  past: 'secondary',
-  upcoming: 'outline',
+  archived: 'secondary',
+  draft: 'outline',
+  published: 'default',
 };
 
 function DeletePreviewContent({
@@ -327,12 +328,16 @@ function TimetableManagePage() {
     onConflict: () => setPublishDialogOpen(true),
   });
 
-  const formatDate = (date: string | null) => {
+  const formatDate = (date: string | Date | null) => {
     if (!date) {
       return t('timetable.noDate');
     }
     return dayjs(date).format('YYYY-MM-DD');
   };
+
+  /** A draft has no published window yet; its creation date stands in. */
+  const validFrom = (item: TimetableRow) =>
+    formatDate(item.validFrom ?? item.createdAt);
 
   const data = timetablesQuery.data ?? [];
 
@@ -367,61 +372,92 @@ function TimetableManagePage() {
       <div className="grid gap-4 md:grid-cols-3">
         <StatCard
           icon={<Calendar className="text-primary" />}
+          isLoading={timetablesQuery.isLoading}
           label={t('timetable.totalTimetables')}
           value={stats.total}
         />
         <StatCard
           icon={<CalendarCheck className="text-primary" />}
+          isLoading={timetablesQuery.isLoading}
           label={t('timetable.currentTimetables')}
           value={stats.current}
         />
         <StatCard
           icon={<CalendarClock className="text-primary" />}
+          isLoading={timetablesQuery.isLoading}
           label={t('timetable.upcomingTimetables')}
           value={stats.upcoming}
         />
       </div>
 
-      {timetablesQuery.isLoading ? (
+      {timetablesQuery.isLoading && (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
             // oxlint-disable-next-line react/no-array-index-key -- skeleton list
             <Skeleton className="h-12 w-full" key={i} />
           ))}
         </div>
-      ) : (
-        <div className="w-full overflow-x-auto rounded-md border">
-          <Table className="w-full min-w-3xl">
-            <TableHeaderRow
-              columns={[
-                { key: 'name', label: t('timetable.nameLabel') },
-                {
-                  key: 'validFrom',
-                  label: t('timetable.validFromLabel'),
-                },
-                { key: 'validTo', label: t('timetable.validToLabel') },
-                { key: 'status', label: t('timetable.statusLabel') },
-                { key: 'actions', label: t('substitution.actions') },
-              ]}
-            />
-            <TableBody>
-              {data.map((item) => {
-                const status = getTimetableStatus(item);
-                return (
+      )}
+      {!timetablesQuery.isLoading && timetablesQuery.isError && (
+        <div className="bg-destructive/5 border-destructive/30 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+          <p className="text-destructive text-sm">
+            {t('timetable.manageLoadError')}
+          </p>
+          <Button onClick={() => timetablesQuery.refetch()} variant="outline">
+            <RefreshCw className="h-4 w-4" />
+            {t('timetable.refresh')}
+          </Button>
+        </div>
+      )}
+      {!timetablesQuery.isLoading &&
+        !timetablesQuery.isError &&
+        data.length === 0 && (
+          <div className="bg-muted/40 flex flex-col items-center gap-1 rounded-xl border border-dashed px-6 py-10 text-center">
+            <CalendarDays aria-hidden className="text-muted-foreground mb-1" />
+            <p className="font-medium">{t('timetable.emptyTitle')}</p>
+            <p className="text-muted-foreground max-w-md text-sm">
+              {t('timetable.emptyDescription')}
+            </p>
+          </div>
+        )}
+      {!timetablesQuery.isLoading &&
+        !timetablesQuery.isError &&
+        data.length > 0 && (
+          <div className="w-full overflow-x-auto rounded-md border">
+            <Table className="w-full min-w-3xl">
+              <TableHeaderRow
+                columns={[
+                  { key: 'name', label: t('timetable.nameLabel') },
+                  {
+                    key: 'validFrom',
+                    label: t('timetable.validFromLabel'),
+                  },
+                  { key: 'validTo', label: t('timetable.validToLabel') },
+                  { key: 'status', label: t('timetable.statusLabel') },
+                  { key: 'actions', label: t('substitution.actions') },
+                ]}
+              />
+              <TableBody>
+                {data.map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className="font-medium">{item.name}</TableCell>
-                    <TableCell>{formatDate(item.validFrom)}</TableCell>
-                    <TableCell>{formatDate(item.validTo)}</TableCell>
+                    <TableCell className="tabular-nums">
+                      {validFrom(item)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatDate(item.validTo)}
+                    </TableCell>
                     <TableCell>
-                      <Badge variant={statusBadgeVariant[status]}>
-                        {t(`timetable.status.${status}`)}
+                      <Badge variant={lifecycleBadgeVariant[item.status]}>
+                        {t(`timetable.lifecycle.${item.status}`)}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <div className="flex gap-2">
+                      <div className="flex items-center gap-1.5">
                         {item.status === 'draft' ? (
-                          <Button
-                            aria-label={`${t('timetable.openEditor')}: ${item.name}`}
+                          <IconButton
+                            hint={t('timetable.openEditor')}
+                            label={`${t('timetable.openEditor')}: ${item.name}`}
                             onClick={() =>
                               navigate({
                                 params: { timetableId: item.id },
@@ -432,12 +468,13 @@ function TimetableManagePage() {
                             variant="outline"
                           >
                             <CalendarDays className="h-4 w-4" />
-                          </Button>
+                          </IconButton>
                         ) : null}
                         {item.status === 'draft' && canPublish ? (
-                          <Button
-                            aria-label={`${t('timetable.publish')}: ${item.name}`}
+                          <IconButton
                             disabled={publishMutation.isPending}
+                            hint={t('timetable.publish')}
+                            label={`${t('timetable.publish')}: ${item.name}`}
                             onClick={() => {
                               setItemToPublish(item);
                               publishMutation.mutate({ id: item.id });
@@ -446,12 +483,13 @@ function TimetableManagePage() {
                             variant="outline"
                           >
                             <Upload className="h-4 w-4" />
-                          </Button>
+                          </IconButton>
                         ) : null}
                         {item.status === 'published' ? (
-                          <Button
-                            aria-label={`${t('timetable.newDraft')}: ${item.name}`}
+                          <IconButton
                             disabled={createDraftMutation.isPending}
+                            hint={t('timetable.newDraft')}
+                            label={`${t('timetable.newDraft')}: ${item.name}`}
                             onClick={() =>
                               createDraftMutation.mutate({ id: item.id })
                             }
@@ -459,10 +497,11 @@ function TimetableManagePage() {
                             variant="outline"
                           >
                             <FilePlus2 className="h-4 w-4" />
-                          </Button>
+                          </IconButton>
                         ) : null}
-                        <Button
-                          aria-label={`${t('timetable.duplicate')}: ${item.name}`}
+                        <IconButton
+                          hint={t('timetable.duplicate')}
+                          label={`${t('timetable.duplicate')}: ${item.name}`}
                           onClick={() => {
                             setItemToDuplicate(item);
                             setDuplicateDialogOpen(true);
@@ -471,9 +510,10 @@ function TimetableManagePage() {
                           variant="outline"
                         >
                           <CopyPlus className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          aria-label={`${t('timetable.editTitle')}: ${item.name}`}
+                        </IconButton>
+                        <IconButton
+                          hint={t('timetable.editTitle')}
+                          label={`${t('timetable.editTitle')}: ${item.name}`}
                           onClick={() => {
                             setSelectedItem(item);
                             setEditDialogOpen(true);
@@ -482,9 +522,11 @@ function TimetableManagePage() {
                           variant="outline"
                         >
                           <Pen className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          aria-label={`${t('timetable.deleteConfirm')}: ${item.name}`}
+                        </IconButton>
+                        <IconButton
+                          className="ml-1"
+                          hint={t('timetable.deleteConfirm')}
+                          label={`${t('timetable.deleteConfirm')}: ${item.name}`}
                           onClick={() => {
                             setItemToDelete(item);
                             setDeleteDialogOpen(true);
@@ -493,27 +535,26 @@ function TimetableManagePage() {
                           variant="destructive"
                         >
                           <Trash className="h-4 w-4" />
-                        </Button>
+                        </IconButton>
                       </div>
                     </TableCell>
                   </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
 
       <TimetableEditDialog
         item={selectedItem}
-        key={`${editDialogOpen ? 'open' : 'closed'}:${selectedItem?.id ?? 'new'}`}
+        key={`edit:${editDialogOpen ? 'open' : 'closed'}:${selectedItem?.id ?? 'new'}`}
         onOpenChange={setEditDialogOpen}
         open={editDialogOpen}
       />
 
       <TimetableDraftDialog
         item={itemToDuplicate}
-        key={`${duplicateDialogOpen ? 'open' : 'closed'}:${itemToDuplicate?.id ?? 'new'}`}
+        key={`duplicate:${duplicateDialogOpen ? 'open' : 'closed'}:${itemToDuplicate?.id ?? 'new'}`}
         onOpenChange={setDuplicateDialogOpen}
         open={duplicateDialogOpen}
       />

@@ -138,25 +138,40 @@ function LessonsPage() {
 
   if (gridQuery.isLoading && !grid) {
     return (
-      <div className="space-y-3">
-        {Array.from({ length: 8 }, (_, index) => `skeleton-${index}`).map(
-          (key) => (
-            <Skeleton className="h-10 w-full" key={key} />
-          )
-        )}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-8 w-56" />
+        </div>
+        <Skeleton className="h-14 w-full rounded-xl" />
+        <div className="space-y-1 rounded-xl border p-1">
+          {Array.from({ length: 10 }, (_, index) => `skeleton-${index}`).map(
+            (key) => (
+              <Skeleton className="h-9 w-full rounded-md" key={key} />
+            )
+          )}
+        </div>
       </div>
     );
   }
 
   if (!grid) {
     return (
-      <div className="space-y-3">
-        <p className="text-destructive text-sm">
-          {t('timetable.lessons.loadError', 'Could not load the lesson grid.')}
-        </p>
-        <Button onClick={() => gridQuery.refetch()} variant="outline">
-          {t('refresh', 'Refresh')}
-        </Button>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold tracking-tight">
+          {t('timetable.lessons.title', 'Lesson grid')}
+        </h1>
+        <div className="bg-destructive/5 border-destructive/30 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
+          <p className="text-destructive text-sm">
+            {t(
+              'timetable.lessons.loadError',
+              'Could not load the lesson grid.'
+            )}
+          </p>
+          <Button onClick={() => gridQuery.refetch()} variant="outline">
+            {t('timetable.refresh')}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -201,69 +216,16 @@ function LessonsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold tracking-tight">
-          {t('timetable.lessons.title', 'Lesson grid')}
-        </h1>
-        <Select
-          items={years.map((year) => ({
-            label: String(year),
-            value: String(year),
-          }))}
-          onValueChange={(value) => {
-            if (!value) {
-              return;
-            }
-            setSelection(new Set());
-            void navigate({
-              search: (previous) => ({ ...previous, year: Number(value) }),
-            });
-          }}
-          value={String(search.year ?? grid.schoolYear)}
-        >
-          <SelectTrigger className="w-28" size="sm">
-            <SelectValue />
-          </SelectTrigger>
-        </Select>
-        <Input
-          className="w-40"
-          onChange={(event) =>
-            void navigate({
-              search: (previous) => ({
-                ...previous,
-                subject: event.target.value || undefined,
-              }),
-            })
-          }
-          placeholder={t('timetable.lessons.filterSubject', 'Subject')}
-          value={search.subject ?? ''}
-        />
-        <Input
-          className="w-40"
-          onChange={(event) =>
-            void navigate({
-              search: (previous) => ({
-                ...previous,
-                class: event.target.value || undefined,
-              }),
-            })
-          }
-          placeholder={t('timetable.lessons.filterClass', 'Class')}
-          value={search.class ?? ''}
-        />
-        <Select
-          items={weeks.map((week) => ({
-            label: week.name,
-            value: week.id,
-          }))}
-          onValueChange={(value) => value && setWeekChoice(value)}
-          value={weekId}
-        >
-          <SelectTrigger className="w-32" size="sm">
-            <SelectValue />
-          </SelectTrigger>
-        </Select>
-        <div className="ml-auto flex items-center gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {t('timetable.lessons.title', 'Lesson grid')}
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            {t('timetable.lessons.subtitle')}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
           <Button
             onClick={() => setContractsOpen((open) => !open)}
             size="sm"
@@ -290,18 +252,110 @@ function LessonsPage() {
         </div>
       </div>
 
-      {grid.requirements.length === 0 ? (
-        <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
-          <div>
-            <p className="font-medium">
-              {t('timetable.baseImport.emptyYearTitle')}
-            </p>
-            <p className="text-muted-foreground text-sm">
-              {t('timetable.baseImport.emptyYearDescription')}
-            </p>
-          </div>
+      <div className="bg-card flex flex-wrap items-center gap-2 rounded-xl border p-2">
+        <Select
+          items={years.map((year) => ({
+            label: String(year),
+            value: String(year),
+          }))}
+          onValueChange={(value) => {
+            if (!value) {
+              return;
+            }
+            setSelection(new Set());
+            void navigate({
+              search: (previous) => ({ ...previous, year: Number(value) }),
+            });
+          }}
+          value={String(search.year ?? grid.schoolYear)}
+        >
+          <SelectTrigger
+            aria-label={t('timetable.lessons.schoolYear')}
+            className="h-8 w-28"
+            size="sm"
+          >
+            <SelectValue />
+          </SelectTrigger>
+        </Select>
+        <Input
+          aria-label={t('timetable.lessons.filterSubject', 'Subject')}
+          className="h-8 w-40"
+          onChange={(event) =>
+            void navigate({
+              search: (previous) => ({
+                ...previous,
+                subject: event.target.value || undefined,
+              }),
+            })
+          }
+          placeholder={t('timetable.lessons.filterSubject', 'Subject')}
+          value={search.subject ?? ''}
+        />
+        <Input
+          aria-label={t('timetable.lessons.filterClass', 'Class')}
+          className="h-8 w-40"
+          onChange={(event) =>
+            void navigate({
+              search: (previous) => ({
+                ...previous,
+                class: event.target.value || undefined,
+              }),
+            })
+          }
+          placeholder={t('timetable.lessons.filterClass', 'Class')}
+          value={search.class ?? ''}
+        />
+        <Select
+          items={weeks.map((week) => ({
+            label: week.name,
+            value: week.id,
+          }))}
+          onValueChange={(value) => value && setWeekChoice(value)}
+          value={weekId}
+        >
+          <SelectTrigger
+            aria-label={t('timetable.lessons.week', 'Week')}
+            className="h-8 w-36"
+            size="sm"
+          >
+            <SelectValue />
+          </SelectTrigger>
+        </Select>
+        {subjectFilter || classFilter ? (
+          <Button
+            onClick={() =>
+              void navigate({
+                search: (previous) => ({
+                  ...previous,
+                  class: undefined,
+                  subject: undefined,
+                }),
+              })
+            }
+            size="sm"
+            variant="ghost"
+          >
+            {t('timetable.lessons.clearFilters')}
+          </Button>
+        ) : null}
+        <span className="text-muted-foreground ml-auto text-xs tabular-nums">
+          {cohorts.length}/{grid.cohorts.length}{' '}
+          {t('timetable.lessons.classes', 'Classes')} · {subjects.length}{' '}
+          {t('timetable.lessons.subject', 'Subject')}
+        </span>
+      </div>
+
+      {grid.requirements.length === 0 && (
+        <div className="bg-muted/40 flex flex-col items-center gap-1 rounded-xl border border-dashed px-6 py-10 text-center">
+          <p className="font-medium">
+            {t('timetable.baseImport.emptyYearTitle')}
+          </p>
+          <p className="text-muted-foreground max-w-md text-sm">
+            {t('timetable.baseImport.emptyYearDescription')}
+          </p>
           {canManageDivisions ? (
             <Button
+              className="mt-2"
               onClick={() => setImportOpen(true)}
               size="sm"
               variant="outline"
@@ -310,9 +364,8 @@ function LessonsPage() {
             </Button>
           ) : null}
         </div>
-      ) : null}
-
-      {contractsOpen ? (
+      )}
+      {grid.requirements.length > 0 && contractsOpen && (
         <ContractsPanel
           grid={grid}
           initialTeacherId={search.teacher}
@@ -322,37 +375,69 @@ function LessonsPage() {
           teachers={teachers}
           weeks={weeks}
         />
-      ) : (
-        <>
-          <LessonTopPanel
-            cells={cells}
-            grid={visibleGrid}
-            onDelete={handleDelete}
-            onOpenLesson={(requirementId, cellKey) =>
-              setLesson({ cellKey, requirementId })
-            }
-            onOpenSplit={setSplitId}
-            selection={selection}
-            teachers={teachers}
-          />
-          <LessonGrid
-            anchor={anchor}
-            cells={cells}
-            grid={visibleGrid}
-            onAnchorChange={setAnchor}
-            onDelete={handleDelete}
-            onOpenLesson={(requirementId, cellKey) =>
-              setLesson({ cellKey, requirementId })
-            }
-            onOpenSplit={setSplitId}
-            onSelectionChange={setSelection}
-            selection={selection}
-            teachers={teachers}
-            weekId={weekId}
-            weeks={weeks}
-          />
-        </>
       )}
+      {grid.requirements.length > 0 &&
+        !contractsOpen &&
+        (cohorts.length === 0 || subjects.length === 0) && (
+          <div className="bg-muted/40 flex flex-col items-center gap-1 rounded-xl border border-dashed px-6 py-10 text-center">
+            <p className="font-medium">
+              {t('timetable.lessons.noMatchesTitle')}
+            </p>
+            <p className="text-muted-foreground max-w-md text-sm">
+              {t('timetable.lessons.noMatchesDescription')}
+            </p>
+            <Button
+              className="mt-2"
+              onClick={() =>
+                void navigate({
+                  search: (previous) => ({
+                    ...previous,
+                    class: undefined,
+                    subject: undefined,
+                  }),
+                })
+              }
+              size="sm"
+              variant="outline"
+            >
+              {t('timetable.lessons.clearFilters')}
+            </Button>
+          </div>
+        )}
+      {grid.requirements.length > 0 &&
+        !contractsOpen &&
+        cohorts.length > 0 &&
+        subjects.length > 0 && (
+          <>
+            <LessonTopPanel
+              cells={cells}
+              grid={visibleGrid}
+              onDelete={handleDelete}
+              onOpenLesson={(requirementId, cellKey) =>
+                setLesson({ cellKey, requirementId })
+              }
+              onOpenSplit={setSplitId}
+              selection={selection}
+              teachers={teachers}
+            />
+            <LessonGrid
+              anchor={anchor}
+              cells={cells}
+              grid={visibleGrid}
+              onAnchorChange={setAnchor}
+              onDelete={handleDelete}
+              onOpenLesson={(requirementId, cellKey) =>
+                setLesson({ cellKey, requirementId })
+              }
+              onOpenSplit={setSplitId}
+              onSelectionChange={setSelection}
+              selection={selection}
+              teachers={teachers}
+              weekId={weekId}
+              weeks={weeks}
+            />
+          </>
+        )}
 
       {lesson ? (
         <LessonDialog

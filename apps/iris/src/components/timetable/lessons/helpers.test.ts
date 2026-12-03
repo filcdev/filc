@@ -5,6 +5,7 @@ import {
   cellCount,
   cellKey,
   cohortTotal,
+  partKey,
   subjectTotal,
   teacherColor,
 } from './helpers';
@@ -77,6 +78,28 @@ describe('lesson grid helpers', () => {
     expect(cohortTotal(cells, 'c2')).toBe(2);
     expect(subjectTotal(cells, 's1')).toBe(7);
     expect(cellCount(cells.get(cellKey('s1', 'c1')))).toBe(7);
+  });
+
+  test('a requirement split into two groups keeps distinct part keys', () => {
+    const splitGrid = {
+      ...grid,
+      groups: [
+        ...grid.groups,
+        {
+          cohortId: 'c1',
+          divisionId: 'd1',
+          entireClass: false,
+          id: 'g2',
+          name: 'Group 2',
+          order: 2,
+          studentCount: 10,
+        },
+      ],
+      requirements: [requirement('r4', ['c1'], [1], ['g1', 'g2'])],
+    } as unknown as GridData;
+    const parts = buildCells(splitGrid).get(cellKey('s1', 'c1'))?.parts ?? [];
+    expect(parts).toHaveLength(2);
+    expect(new Set(parts.map(partKey)).size).toBe(2);
   });
 
   test('teacher strip colour is deterministic per short name', () => {

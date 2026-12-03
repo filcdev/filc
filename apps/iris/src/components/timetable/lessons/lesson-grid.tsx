@@ -25,6 +25,7 @@ import {
   cohortTotal,
   defaultWeekId,
   partCountLabel,
+  partKey,
   partTeacher,
   selectedRequirementIds,
   subjectTotal,
@@ -34,6 +35,11 @@ import {
 import type { GridData, Teacher, Week } from './helpers';
 
 type Editing = { key: string; value: string };
+
+/** Fixed pixel widths: `table-fixed` keeps the columns honest and scrollable. */
+const SUBJECT_WIDTH = 224;
+const COHORT_WIDTH = 88;
+const TOTAL_WIDTH = 48;
 
 type LessonGridProps = {
   anchor: string | null;
@@ -300,8 +306,8 @@ export function LessonGrid({
     const selected = selection.has(key);
     return (
       <td
-        className={`relative border-r border-b p-0 align-top ${
-          selected ? 'ring-primary ring-2 ring-inset' : ''
+        className={`group relative border-r border-b p-0 align-top ${
+          selected ? 'bg-primary/10 ring-primary ring-2 ring-inset' : ''
         }`}
         key={key}
         onClick={(event) => selectCell(key, event)}
@@ -316,7 +322,7 @@ export function LessonGrid({
         onDoubleClick={() =>
           onOpenLesson(cell?.parts[0]?.requirementIds[0] ?? null, key)
         }
-        style={{ width: '5.5rem' }}
+        style={{ width: COHORT_WIDTH }}
       >
         {editing?.key === key ? (
           <div className="bg-background absolute inset-0 z-30 flex flex-col p-0.5">
@@ -349,20 +355,18 @@ export function LessonGrid({
             </span>
           </div>
         ) : null}
-        <div className="min-h-8 space-y-0.5 px-1 py-1">
+        <div className="flex min-h-7 flex-wrap items-start gap-x-1.5 px-1 py-0.5">
           {(cell?.parts ?? []).map((part) => {
             const { group, teacher } = partLabel(part, grid, teacherById);
-            const divided = part.groupIds.length > 0;
             const strip = teacher ? teacherColor(teacher.short) : null;
             return (
               <div
-                className={`flex items-center gap-1 text-xs ${
+                className={`flex items-center gap-1 text-xs leading-tight ${
                   teacher ? '' : 'bg-pink-100 text-pink-900 dark:bg-pink-950'
                 }`}
-                key={part.requirementIds.join(',')}
+                key={partKey(part)}
                 style={{
                   borderLeft: strip ? `3px solid ${strip}` : undefined,
-                  height: divided ? '1.75rem' : '2rem',
                   paddingLeft: strip ? '3px' : undefined,
                 }}
               >
@@ -372,9 +376,13 @@ export function LessonGrid({
                   </span>
                 ) : null}
                 {group ? (
-                  <span className="max-w-10 truncate">{group.name}</span>
+                  <span className="text-muted-foreground max-w-10 truncate">
+                    {group.name}
+                  </span>
                 ) : null}
-                <span className="font-medium">{partCountLabel(part)}</span>
+                <span className="font-semibold tabular-nums">
+                  {partCountLabel(part)}
+                </span>
                 {part.weekDefinitionId !== defaultWeekId(weeks) ? (
                   <span className="text-muted-foreground text-[10px]">
                     {weeks.find((week) => week.id === part.weekDefinitionId)
@@ -382,7 +390,7 @@ export function LessonGrid({
                   </span>
                 ) : null}
                 {teacher ? (
-                  <span className="text-muted-foreground ml-auto truncate">
+                  <span className="text-muted-foreground truncate text-[10px]">
                     {teacher.short}
                   </span>
                 ) : null}
@@ -390,7 +398,7 @@ export function LessonGrid({
             );
           })}
           {!cell ? (
-            <span className="text-muted-foreground/40 hidden text-xs group-hover:block">
+            <span className="text-muted-foreground/50 hidden text-xs group-hover:block">
               +
             </span>
           ) : null}
@@ -416,27 +424,33 @@ export function LessonGrid({
       tabIndex={0}
     >
       <div className="max-h-[70vh] overflow-auto rounded-xl border">
-        <table className="border-collapse">
+        <table
+          className="table-fixed border-collapse"
+          style={{
+            width: SUBJECT_WIDTH + cohorts.length * COHORT_WIDTH + TOTAL_WIDTH,
+          }}
+        >
           <thead>
             <tr>
               <th
                 className="bg-background sticky top-0 left-0 z-30 border-r border-b px-2 text-left text-xs font-medium"
-                style={{ height: '2.5rem', minWidth: '12rem' }}
+                style={{ height: '2.25rem', width: SUBJECT_WIDTH }}
               >
                 {t('timetable.lessons.subject', 'Subject')}
               </th>
               {cohorts.map((cohort) => (
                 <th
-                  className="bg-background sticky top-0 z-20 border-r border-b px-1 text-xs font-medium"
+                  className="bg-background sticky top-0 z-20 truncate border-r border-b px-1 text-center text-[11px] font-medium"
                   key={cohort.id}
-                  style={{ height: '2.5rem', width: '5.5rem' }}
+                  style={{ height: '2.25rem', width: COHORT_WIDTH }}
+                  title={cohort.name}
                 >
                   {cohort.short || cohort.name}
                 </th>
               ))}
               <th
-                className="bg-background sticky top-0 z-20 border-b px-1 text-xs"
-                style={{ height: '2.5rem', width: '3rem' }}
+                className="bg-background sticky top-0 z-20 border-b px-1 text-center text-[11px]"
+                style={{ height: '2.25rem', width: TOTAL_WIDTH }}
               >
                 Σ
               </th>
@@ -446,8 +460,8 @@ export function LessonGrid({
             {subjects.map((subject) => (
               <tr key={subject.id}>
                 <th
-                  className="bg-background sticky left-0 z-10 border-r border-b px-2 text-left text-xs font-normal"
-                  style={{ minWidth: '12rem' }}
+                  className="bg-background sticky left-0 z-10 border-r border-b px-2 py-0.5 text-left text-xs font-normal"
+                  style={{ width: SUBJECT_WIDTH }}
                 >
                   <div className="truncate font-medium">{subject.name}</div>
                   <div className="text-muted-foreground truncate text-[10px]">
@@ -455,18 +469,21 @@ export function LessonGrid({
                   </div>
                 </th>
                 {cohorts.map((cohort) => renderCell(subject.id, cohort.id))}
-                <td className="bg-muted/40 border-b px-1 text-center text-xs font-medium">
+                <td className="bg-muted/40 text-muted-foreground border-b px-1 text-center text-[11px] font-semibold tabular-nums">
                   {subjectTotal(cells, subject.id)}
                 </td>
               </tr>
             ))}
             <tr>
-              <th className="bg-muted/40 sticky left-0 z-10 border-r px-2 text-left text-xs">
+              <th
+                className="bg-muted sticky bottom-0 left-0 z-30 border-t border-r px-2 py-1 text-left text-xs"
+                style={{ width: SUBJECT_WIDTH }}
+              >
                 Σ
               </th>
               {cohorts.map((cohort) => (
                 <td
-                  className="bg-muted/40 border-r px-1 text-center text-xs font-medium"
+                  className="bg-muted sticky bottom-0 z-20 border-t border-r px-1 py-1 text-center text-[11px] font-semibold tabular-nums"
                   key={cohort.id}
                 >
                   {cohortTotal(cells, cohort.id)}
@@ -474,7 +491,7 @@ export function LessonGrid({
               ))}
               <td
                 aria-label={t('timetable.lessons.total', 'Total')}
-                className="bg-muted/40"
+                className="bg-muted sticky right-0 bottom-0 z-20 border-t"
               />
             </tr>
           </tbody>
@@ -672,10 +689,7 @@ export function LessonTopPanel({
             {cell.parts.map((part) => {
               const partTeacherRow = partTeacher(part, teacherById);
               return (
-                <div
-                  className="flex items-center gap-2"
-                  key={part.requirementIds.join(',')}
-                >
+                <div className="flex items-center gap-2" key={partKey(part)}>
                   <span className="w-24 truncate text-xs">
                     {grid.groups.find((group) => group.id === part.groupIds[0])
                       ?.name ??
