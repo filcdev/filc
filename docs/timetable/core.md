@@ -35,7 +35,8 @@ Rules, matching every example in the aSc manual:
 | digit 2–8 followed by `*`                | one block (`2*` → `[2]`)                                                           |
 | two or more digits, all 1–8              | a sequence of block lengths (`22` → `[2,2]`, `221` → `[2,2,1]`, `322` → `[3,2,2]`) |
 
-`formatCount` is the inverse: all singles → `3` (or `=21` when > 20), one block → `2*`,
+`formatCount` is the inverse: all singles → `3` when there are at most 8, otherwise
+`=<n>` (`=12`, `=21`), one block → `2*`,
 a mixed sequence → `221`. Round-trip is tested for every documented case.
 
 ## Types

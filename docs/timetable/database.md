@@ -510,7 +510,6 @@ The bootstrap can run twice. Every step is an upsert by a natural key:
 | divisions       | `(cohort_id, name)`                                                                              |
 | groups          | `(division_id, name)`                                                                            |
 | requirements    | `(school_year, subject_id, week, sorted cohorts, sorted groups, sorted teachers, block_lengths)` |
-| teacher_subject | `(teacher_id, subject_id, cohort_id) nulls not distinct`                                         |
 
 ## 7. Deletions
 

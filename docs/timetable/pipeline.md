@@ -47,7 +47,7 @@ type BootstrapReport = {
     suspicious: { requirementId: string; load: number }[];
     longRuns: { requirementId: string; run: number }[];
   };
-  qualifications: { inserted: number; unmatched: string[] };
+  qualifications: { matched: number; unmatched: string[] };
   archived: number;
   assertions: { name: string; ok: boolean; detail?: string }[];
 };
@@ -64,7 +64,9 @@ type BootstrapReport = {
    `entire_class` groups converted to “no group”, defaults for the rest.
 6. **Requirements** — duplicate drop, group by key, runs → `blockLengths`, room rules,
    insert, link cards.
-7. **Qualifications** — from `TeacherSubjectClasses` when the XML is given.
+7. **Qualifications** — match `TeacherSubjectClasses` against cohorts/subjects/teachers
+   and report matched/unmatched. v0 stores nothing: no consumer exists yet, and the
+   qualification check is soft. `teacher_subject` lands with that check.
 8. **Archive** — everything except the published timetable.
 9. **Assert and report** — the assertions in §1.9 of `agents.md`; any failure exits 1.
 
