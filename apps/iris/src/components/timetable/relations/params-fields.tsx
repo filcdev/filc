@@ -42,11 +42,12 @@ export function MultiSelect({
   return (
     <div className="space-y-2">
       <Input
+        className="h-8 rounded-none"
         onChange={(event) => setSearch(event.target.value)}
         placeholder={t('search')}
         value={search}
       />
-      <div className="max-h-40 overflow-y-auto rounded-md border p-2">
+      <div className="max-h-40 overflow-y-auto border p-1">
         {filtered.length === 0 ? (
           <p className="text-muted-foreground text-sm">{emptyMessage}</p>
         ) : (
@@ -97,7 +98,7 @@ export function ParamFields({
   }));
 
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3 sm:grid-cols-2">
       {Object.entries(rules).map(([name, rule]) => {
         const label = t(`timetable.relations.params.${name}`);
         const optional = rule.optional
@@ -158,6 +159,7 @@ export function ParamFields({
                 {optional}
               </Label>
               <Input
+                className="h-8 rounded-none"
                 onChange={(event) =>
                   onChange({
                     ...value,
@@ -182,6 +184,7 @@ export function ParamFields({
               {optional}
             </Label>
             <Input
+              className="h-8 rounded-none"
               max={rule.max}
               min={rule.min}
               onChange={(event) => {

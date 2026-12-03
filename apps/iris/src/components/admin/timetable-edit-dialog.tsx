@@ -69,14 +69,14 @@ export function TimetableEditDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent>
+      <DialogContent className="rounded-none sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>
             {t('timetable.editTitle')}: {item?.name}
           </DialogTitle>
         </DialogHeader>
         <form
-          className="space-y-4"
+          className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
             form.handleSubmit();
@@ -90,6 +90,7 @@ export function TimetableEditDialog({
                 </FieldLabel>
                 <Input
                   autoComplete="off"
+                  className="h-8 rounded-none"
                   id={field.name}
                   onChange={(e) => field.handleChange(e.target.value)}
                   placeholder={t('timetable.importNamePlaceholder')}
@@ -99,41 +100,49 @@ export function TimetableEditDialog({
               </Field>
             )}
           </form.Field>
-          <form.Field name="validFrom">
-            {(field) => (
-              <Field>
-                <FieldLabel>{t('timetable.validFromLabel')}</FieldLabel>
-                <DatePicker
-                  date={field.state.value}
-                  locale={getIntlLocale(i18n.language)}
-                  onDateChange={field.handleChange}
-                  placeholder={t('timetable.validFromPlaceholder')}
-                />
-                <FieldError errors={field.state.meta.errors} />
-              </Field>
-            )}
-          </form.Field>
-          <form.Field name="validTo">
-            {(field) => (
-              <Field>
-                <FieldLabel>{t('timetable.validToLabel')}</FieldLabel>
-                <DatePicker
-                  date={field.state.value}
-                  locale={getIntlLocale(i18n.language)}
-                  onDateChange={field.handleChange}
-                  placeholder={t('timetable.validToPlaceholder')}
-                />
-                <p className="text-muted-foreground text-xs">
-                  {t('timetable.validToDescription')}
-                </p>
-                <FieldError errors={field.state.meta.errors} />
-              </Field>
-            )}
-          </form.Field>
-          <DialogFooter>
-            <Button disabled={updateMutation.isPending} type="submit">
-              <Save className="mr-2 h-4 w-4" />
-              {t('substitution.save')}
+          <div className="grid gap-3 sm:grid-cols-2">
+            <form.Field name="validFrom">
+              {(field) => (
+                <Field>
+                  <FieldLabel>{t('timetable.validFromLabel')}</FieldLabel>
+                  <DatePicker
+                    date={field.state.value}
+                    locale={getIntlLocale(i18n.language)}
+                    onDateChange={field.handleChange}
+                    placeholder={t('timetable.validFromPlaceholder')}
+                  />
+                  <FieldError errors={field.state.meta.errors} />
+                </Field>
+              )}
+            </form.Field>
+            <form.Field name="validTo">
+              {(field) => (
+                <Field>
+                  <FieldLabel>{t('timetable.validToLabel')}</FieldLabel>
+                  <DatePicker
+                    date={field.state.value}
+                    locale={getIntlLocale(i18n.language)}
+                    onDateChange={field.handleChange}
+                    placeholder={t('timetable.validToPlaceholder')}
+                  />
+                  <p className="text-muted-foreground text-xs">
+                    {t('timetable.validToDescription')}
+                  </p>
+                  <FieldError errors={field.state.meta.errors} />
+                </Field>
+              )}
+            </form.Field>
+          </div>
+          <DialogFooter className="border-border border-t pt-3">
+            <Button
+              className="h-8 rounded-none"
+              disabled={updateMutation.isPending}
+              type="submit"
+            >
+              <Save className="h-4 w-4" />
+              {updateMutation.isPending
+                ? t('common.saving')
+                : t('substitution.save')}
             </Button>
           </DialogFooter>
         </form>

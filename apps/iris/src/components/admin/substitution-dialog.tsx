@@ -164,7 +164,7 @@ function ManualSubstitutionFields({
   const { t } = useTranslation();
 
   return (
-    <>
+    <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-2">
         <Label>{t('substitution.missingTeacher')}</Label>
         <form.Field name="manualTeacher">
@@ -273,7 +273,7 @@ function ManualSubstitutionFields({
           {t('substitution.substituteTeacherHint')}
         </p>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -328,7 +328,7 @@ function AutomaticSubstitutionFields({
   };
 
   return (
-    <>
+    <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-2">
         <Label>{t('substitution.missingTeacher')}</Label>
         <Combobox
@@ -346,7 +346,7 @@ function AutomaticSubstitutionFields({
 
       <div className="space-y-2">
         <Label>{t('substitution.lessons')}</Label>
-        <div className="max-h-48 space-y-1 overflow-y-auto rounded-lg border p-2">
+        <div className="max-h-48 space-y-1 overflow-y-auto border p-1">
           {!selectedMissingTeacher && (
             <p className="text-muted-foreground p-2 text-sm">
               {t('substitution.missingTeacherPlaceholder')}
@@ -376,7 +376,7 @@ function AutomaticSubstitutionFields({
                     )
                     .map((lesson) => (
                       <label
-                        className="hover:bg-accent flex items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+                        className="hover:bg-accent flex items-center gap-2 px-2 py-1 text-xs"
                         htmlFor={`sub-lesson-${lesson.id}`}
                         key={lesson.id}
                       >
@@ -436,7 +436,7 @@ function AutomaticSubstitutionFields({
           </p>
         )}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -473,7 +473,7 @@ function ManualModeToggle({ manual, onToggle }: ManualModeToggleProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-muted/40 mt-4 flex items-center gap-2 rounded-lg border p-3">
+    <div className="border-border bg-muted/30 mt-3 flex items-center gap-2 border-y px-2 py-2">
       <Hand className="text-muted-foreground h-4 w-4 shrink-0" />
       <div className="flex-1">
         <p className="text-sm font-medium">{t('substitution.manualMode')}</p>
@@ -482,6 +482,7 @@ function ManualModeToggle({ manual, onToggle }: ManualModeToggleProps) {
         </p>
       </div>
       <Button
+        className="h-8 rounded-none"
         onClick={onToggle}
         size="sm"
         variant={manual ? 'default' : 'outline'}
@@ -760,8 +761,8 @@ export function SubstitutionDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex max-h-[85vh] max-w-lg flex-col p-2">
-        <div className="flex-1 overflow-y-auto p-6">
+      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 rounded-none p-0">
+        <div className="flex-1 overflow-y-auto p-5">
           <DialogHeader>
             <DialogTitle>
               {isCreate ? t('substitution.create') : t('substitution.edit')}
@@ -776,7 +777,7 @@ export function SubstitutionDialog({
           )}
 
           <form
-            className="mt-4 space-y-4"
+            className="mt-3 space-y-3"
             id={formId}
             onSubmit={(e) => {
               e.preventDefault();
@@ -822,11 +823,12 @@ export function SubstitutionDialog({
               />
             )}
 
-            <div className="space-y-2">
+            <div className="space-y-2 sm:col-span-2">
               <Label htmlFor={commentId}>{t('substitution.comment')}</Label>
               <form.Field name="comment">
                 {(field) => (
                   <Textarea
+                    className="rounded-none"
                     id={commentId}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value || null)}
@@ -839,8 +841,9 @@ export function SubstitutionDialog({
           </form>
         </div>
 
-        <DialogFooter className="border-t p-4">
+        <DialogFooter className="border-border border-t p-3">
           <Button
+            className="h-8 rounded-none"
             disabled={
               !isValid || form.state.isSubmitting || manualMutation.isPending
             }

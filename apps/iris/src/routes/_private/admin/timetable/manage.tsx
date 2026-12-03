@@ -35,7 +35,6 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { StatCard } from '@/components/admin/stat-card';
 import { TableHeaderRow } from '@/components/admin/table-header-row';
 import { TimetableDraftDialog } from '@/components/admin/timetable-draft-dialog';
 import { TimetableEditDialog } from '@/components/admin/timetable-edit-dialog';
@@ -350,56 +349,79 @@ function TimetableManagePage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          {t('timetable.manage')}
-        </h1>
-        <p className="text-muted-foreground">
-          {t('timetable.manageDescription')}
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="ml-auto flex items-center gap-2">
-          <Button onClick={() => timetablesQuery.refetch()} variant="outline">
-            <RefreshCw className="h-4 w-4" />
-            {t('timetable.refresh')}
-          </Button>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-end justify-between gap-2 pb-1">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">
+            {t('timetable.manage')}
+          </h1>
+          <p className="text-muted-foreground text-xs">
+            {t('timetable.manageDescription')}
+          </p>
         </div>
+        <Button
+          className="h-8 rounded-none"
+          disabled={timetablesQuery.isFetching}
+          onClick={() => timetablesQuery.refetch()}
+          size="sm"
+          variant="outline"
+        >
+          <RefreshCw
+            className={
+              timetablesQuery.isFetching ? 'h-4 w-4 animate-spin' : 'h-4 w-4'
+            }
+          />
+          {t('timetable.refresh')}
+        </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <StatCard
-          icon={<Calendar className="text-primary" />}
-          isLoading={timetablesQuery.isLoading}
-          label={t('timetable.totalTimetables')}
-          value={stats.total}
-        />
-        <StatCard
-          icon={<CalendarCheck className="text-primary" />}
-          isLoading={timetablesQuery.isLoading}
-          label={t('timetable.currentTimetables')}
-          value={stats.current}
-        />
-        <StatCard
-          icon={<CalendarClock className="text-primary" />}
-          isLoading={timetablesQuery.isLoading}
-          label={t('timetable.upcomingTimetables')}
-          value={stats.upcoming}
-        />
+      <div className="border-border grid grid-cols-1 divide-y border-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {[
+          {
+            icon: <Calendar className="text-muted-foreground h-4 w-4" />,
+            label: t('timetable.totalTimetables'),
+            value: stats.total,
+          },
+          {
+            icon: <CalendarCheck className="text-muted-foreground h-4 w-4" />,
+            label: t('timetable.currentTimetables'),
+            value: stats.current,
+          },
+          {
+            icon: <CalendarClock className="text-muted-foreground h-4 w-4" />,
+            label: t('timetable.upcomingTimetables'),
+            value: stats.upcoming,
+          },
+        ].map((stat) => (
+          <div
+            className="flex items-center justify-between gap-3 px-3 py-2"
+            key={stat.label}
+          >
+            <span className="text-muted-foreground flex items-center gap-2 text-xs">
+              {stat.icon}
+              {stat.label}
+            </span>
+            {timetablesQuery.isLoading ? (
+              <Skeleton className="h-5 w-8 rounded-none" />
+            ) : (
+              <span className="text-lg font-semibold tabular-nums">
+                {stat.value}
+              </span>
+            )}
+          </div>
+        ))}
       </div>
 
       {timetablesQuery.isLoading && (
         <div className="space-y-2">
           {Array.from({ length: 3 }).map((_, i) => (
             // oxlint-disable-next-line react/no-array-index-key -- skeleton list
-            <Skeleton className="h-12 w-full" key={i} />
+            <Skeleton className="h-10 w-full rounded-none" key={i} />
           ))}
         </div>
       )}
       {!timetablesQuery.isLoading && timetablesQuery.isError && (
-        <div className="bg-destructive/5 border-destructive/30 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+        <div className="border-destructive/30 bg-destructive/5 flex flex-wrap items-center justify-between gap-3 border-y px-3 py-2">
           <p className="text-destructive text-sm">
             {t('timetable.manageLoadError')}
           </p>
@@ -412,8 +434,11 @@ function TimetableManagePage() {
       {!timetablesQuery.isLoading &&
         !timetablesQuery.isError &&
         data.length === 0 && (
-          <div className="bg-muted/40 flex flex-col items-center gap-1 rounded-xl border border-dashed px-6 py-10 text-center">
-            <CalendarDays aria-hidden className="text-muted-foreground mb-1" />
+          <div className="border-border flex flex-col items-center gap-1 border-y px-6 py-10 text-center">
+            <CalendarDays
+              aria-hidden
+              className="text-muted-foreground mb-1 size-5"
+            />
             <p className="font-medium">{t('timetable.emptyTitle')}</p>
             <p className="text-muted-foreground max-w-md text-sm">
               {t('timetable.emptyDescription')}
@@ -423,8 +448,8 @@ function TimetableManagePage() {
       {!timetablesQuery.isLoading &&
         !timetablesQuery.isError &&
         data.length > 0 && (
-          <div className="w-full overflow-x-auto rounded-md border">
-            <Table className="w-full min-w-3xl">
+          <div className="border-border max-h-[70vh] overflow-auto border-y">
+            <Table className="[&_thead]:bg-muted/60 w-full min-w-3xl [&_td]:px-2 [&_td]:py-1.5 [&_td]:text-xs [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10">
               <TableHeaderRow
                 columns={[
                   { key: 'name', label: t('timetable.nameLabel') },
@@ -464,6 +489,7 @@ function TimetableManagePage() {
                                 to: '/admin/timetable/editor/$timetableId',
                               })
                             }
+                            className="h-8 rounded-none"
                             size="sm"
                             variant="outline"
                           >
@@ -479,6 +505,7 @@ function TimetableManagePage() {
                               setItemToPublish(item);
                               publishMutation.mutate({ id: item.id });
                             }}
+                            className="h-8 rounded-none"
                             size="sm"
                             variant="outline"
                           >
@@ -493,6 +520,7 @@ function TimetableManagePage() {
                             onClick={() =>
                               createDraftMutation.mutate({ id: item.id })
                             }
+                            className="h-8 rounded-none"
                             size="sm"
                             variant="outline"
                           >
@@ -506,6 +534,7 @@ function TimetableManagePage() {
                             setItemToDuplicate(item);
                             setDuplicateDialogOpen(true);
                           }}
+                          className="h-8 rounded-none"
                           size="sm"
                           variant="outline"
                         >
@@ -518,13 +547,14 @@ function TimetableManagePage() {
                             setSelectedItem(item);
                             setEditDialogOpen(true);
                           }}
+                          className="h-8 rounded-none"
                           size="sm"
                           variant="outline"
                         >
                           <Pen className="h-4 w-4" />
                         </IconButton>
                         <IconButton
-                          className="ml-1"
+                          className="ml-1 h-8 rounded-none"
                           hint={t('timetable.deleteConfirm')}
                           label={`${t('timetable.deleteConfirm')}: ${item.name}`}
                           onClick={() => {

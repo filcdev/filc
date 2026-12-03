@@ -72,7 +72,7 @@ function StatTable<T extends { id: string }>({
   }
 
   return (
-    <Table>
+    <Table className="[&_td]:px-2 [&_td]:py-1 [&_td]:text-xs [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px]">
       <TableHeader>
         <TableRow>
           {columns.map((column) => (
@@ -119,8 +119,8 @@ function StatTable<T extends { id: string }>({
 
 function Summary({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-md border px-3 py-2">
-      <div className="text-muted-foreground text-xs">{label}</div>
+    <div className="px-3 py-2">
+      <div className="text-muted-foreground text-[11px]">{label}</div>
       <div className="text-lg font-semibold tabular-nums">{value}</div>
     </div>
   );
@@ -137,7 +137,7 @@ export function StatisticsDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[85vh] max-w-6xl overflow-y-auto">
+      <DialogContent className="max-h-[85vh] max-w-6xl overflow-y-auto rounded-none">
         <DialogHeader>
           <DialogTitle>{t('timetable.statistics.title')}</DialogTitle>
           <DialogDescription>
@@ -154,8 +154,8 @@ export function StatisticsDialog({
           </p>
         ) : null}
         {data ? (
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="space-y-4">
+            <div className="border-border grid grid-cols-2 divide-y border-y sm:grid-cols-5 sm:divide-x sm:divide-y-0">
               <Summary
                 label={t('timetable.statistics.total.cards')}
                 value={data.totals.cards}
@@ -178,8 +178,8 @@ export function StatisticsDialog({
               />
             </div>
 
-            <section className="space-y-2">
-              <h3 className="font-semibold">
+            <section className="border-border space-y-2 border-b pb-3 last:border-b-0">
+              <h3 className="text-xs font-semibold tracking-wide uppercase">
                 {t('timetable.statistics.teacher.title')}
               </h3>
               <StatTable
@@ -248,8 +248,8 @@ export function StatisticsDialog({
               />
             </section>
 
-            <section className="space-y-2">
-              <h3 className="font-semibold">
+            <section className="border-border space-y-2 border-b pb-3 last:border-b-0">
+              <h3 className="text-xs font-semibold tracking-wide uppercase">
                 {t('timetable.statistics.class.title')}
               </h3>
               <StatTable
@@ -318,8 +318,8 @@ export function StatisticsDialog({
               />
             </section>
 
-            <section className="space-y-2">
-              <h3 className="font-semibold">
+            <section className="border-border space-y-2 border-b pb-3 last:border-b-0">
+              <h3 className="text-xs font-semibold tracking-wide uppercase">
                 {t('timetable.statistics.room.title')}
               </h3>
               <StatTable
@@ -358,8 +358,8 @@ export function StatisticsDialog({
               />
             </section>
 
-            <section className="space-y-2">
-              <h3 className="font-semibold">
+            <section className="border-border space-y-2 border-b pb-3 last:border-b-0">
+              <h3 className="text-xs font-semibold tracking-wide uppercase">
                 {t('timetable.statistics.subject.title')}
               </h3>
               <StatTable

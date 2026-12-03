@@ -104,132 +104,139 @@ function RelationsPage() {
     t(`timetable.relations.kinds.${value}`);
 
   return (
-    <div className="space-y-6">
-      <div className="bg-card flex flex-col gap-4 rounded-lg border p-4 xl:flex-row xl:items-center">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-lg font-semibold tracking-tight">
             {t('timetable.relations.title')}
           </h1>
-          <p className="text-muted-foreground max-w-xl text-sm">
+          <p className="text-muted-foreground text-xs">
             {t('timetable.relations.description')}
           </p>
         </div>
+      </div>
 
-        <div className="flex flex-1 flex-wrap items-center gap-2 xl:justify-end">
-          <Select
-            items={[
-              { label: t('timetable.relations.allKinds'), value: 'all' },
-              ...CONSTRAINT_KINDS.map((value) => ({
-                label: kindLabel(value),
-                value,
-              })),
-            ]}
-            onValueChange={(value) =>
-              setKind((value ?? 'all') as ConstraintKind | 'all')
-            }
-            value={kind}
+      <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-1 py-1">
+        <Select
+          items={[
+            { label: t('timetable.relations.allKinds'), value: 'all' },
+            ...CONSTRAINT_KINDS.map((value) => ({
+              label: kindLabel(value),
+              value,
+            })),
+          ]}
+          onValueChange={(value) =>
+            setKind((value ?? 'all') as ConstraintKind | 'all')
+          }
+          value={kind}
+        >
+          <SelectTrigger
+            aria-label={t('timetable.relations.kind')}
+            className="h-8 w-44 rounded-none"
+            size="sm"
           >
-            <SelectTrigger
-              aria-label={t('timetable.relations.kind')}
-              className="w-full sm:w-56"
-            >
-              <SelectValue />
-            </SelectTrigger>
-          </Select>
+            <SelectValue />
+          </SelectTrigger>
+        </Select>
 
-          <Select
-            items={[
-              { label: t('timetable.relations.allScopes'), value: 'all' },
-              {
-                label: t('timetable.relations.scopes.teacher'),
-                value: 'teacher',
-              },
-              { label: t('timetable.relations.scopes.class'), value: 'class' },
-              {
-                label: t('timetable.relations.scopes.subject'),
-                value: 'subject',
-              },
-              { label: t('timetable.relations.scopes.room'), value: 'room' },
-              {
-                label: t('timetable.relations.scopes.lesson'),
-                value: 'lesson',
-              },
-              {
-                label: t('timetable.relations.scopes.school'),
-                value: 'school',
-              },
-            ]}
-            onValueChange={(value) =>
-              setScopeType((value ?? 'all') as ConstraintScopeType | 'all')
-            }
-            value={scopeType}
+        <Select
+          items={[
+            { label: t('timetable.relations.allScopes'), value: 'all' },
+            {
+              label: t('timetable.relations.scopes.teacher'),
+              value: 'teacher',
+            },
+            { label: t('timetable.relations.scopes.class'), value: 'class' },
+            {
+              label: t('timetable.relations.scopes.subject'),
+              value: 'subject',
+            },
+            { label: t('timetable.relations.scopes.room'), value: 'room' },
+            {
+              label: t('timetable.relations.scopes.lesson'),
+              value: 'lesson',
+            },
+            {
+              label: t('timetable.relations.scopes.school'),
+              value: 'school',
+            },
+          ]}
+          onValueChange={(value) =>
+            setScopeType((value ?? 'all') as ConstraintScopeType | 'all')
+          }
+          value={scopeType}
+        >
+          <SelectTrigger
+            aria-label={t('timetable.relations.scope')}
+            className="h-8 w-40 rounded-none"
+            size="sm"
           >
-            <SelectTrigger
-              aria-label={t('timetable.relations.scope')}
-              className="w-full sm:w-44"
-            >
-              <SelectValue />
-            </SelectTrigger>
-          </Select>
+            <SelectValue />
+          </SelectTrigger>
+        </Select>
 
-          <Select
-            items={[
-              { label: t('timetable.relations.allStates'), value: 'all' },
-              { label: t('timetable.relations.enabled'), value: 'enabled' },
-              { label: t('timetable.relations.disabled'), value: 'disabled' },
-            ]}
-            onValueChange={(value) =>
-              setEnabled((value ?? 'all') as EnabledFilter)
-            }
-            value={enabled}
+        <Select
+          items={[
+            { label: t('timetable.relations.allStates'), value: 'all' },
+            { label: t('timetable.relations.enabled'), value: 'enabled' },
+            { label: t('timetable.relations.disabled'), value: 'disabled' },
+          ]}
+          onValueChange={(value) =>
+            setEnabled((value ?? 'all') as EnabledFilter)
+          }
+          value={enabled}
+        >
+          <SelectTrigger
+            aria-label={t('timetable.relations.enabled')}
+            className="h-8 w-36 rounded-none"
+            size="sm"
           >
-            <SelectTrigger
-              aria-label={t('timetable.relations.enabled')}
-              className="w-full sm:w-40"
-            >
-              <SelectValue />
-            </SelectTrigger>
-          </Select>
+            <SelectValue />
+          </SelectTrigger>
+        </Select>
 
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                aria-label={t('timetable.relations.refresh')}
+                className="h-8 rounded-none"
+                onClick={() => constraintsQuery.refetch()}
+                size="sm"
+                variant="outline"
+              />
+            }
+          >
+            <RefreshCw className="h-4 w-4" />
+            <span className="hidden sm:inline">
+              {t('timetable.relations.refresh')}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>{t('timetable.relations.refresh')}</TooltipContent>
+        </Tooltip>
+        {canWrite && (
           <Tooltip>
             <TooltipTrigger
               render={
                 <Button
-                  aria-label={t('timetable.relations.refresh')}
-                  onClick={() => constraintsQuery.refetch()}
-                  variant="outline"
+                  aria-label={t('timetable.relations.create')}
+                  className="h-8 rounded-none"
+                  onClick={() => {
+                    setEditing(null);
+                    setDialogOpen(true);
+                  }}
+                  size="sm"
                 />
               }
             >
-              <RefreshCw className="h-4 w-4" />
+              <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">
-                {t('timetable.relations.refresh')}
+                {t('timetable.relations.create')}
               </span>
             </TooltipTrigger>
-            <TooltipContent>{t('timetable.relations.refresh')}</TooltipContent>
+            <TooltipContent>{t('timetable.relations.create')}</TooltipContent>
           </Tooltip>
-          {canWrite && (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label={t('timetable.relations.create')}
-                    onClick={() => {
-                      setEditing(null);
-                      setDialogOpen(true);
-                    }}
-                  />
-                }
-              >
-                <Plus className="h-4 w-4" />
-                <span className="hidden sm:inline">
-                  {t('timetable.relations.create')}
-                </span>
-              </TooltipTrigger>
-              <TooltipContent>{t('timetable.relations.create')}</TooltipContent>
-            </Tooltip>
-          )}
-        </div>
+        )}
       </div>
 
       {constraintsQuery.isError && (
@@ -243,7 +250,7 @@ function RelationsPage() {
       )}
 
       {constraintsQuery.isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-none" />
       ) : (
         <RelationsTable
           canWrite={canWrite}

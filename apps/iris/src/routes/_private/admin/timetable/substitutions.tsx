@@ -182,17 +182,19 @@ function SubstitutionsPage() {
   const hasError = substitutionsQuery.isError;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+    <div className="space-y-3">
+      <div className="pb-1">
+        <h1 className="text-lg font-semibold tracking-tight">
           {t('substitution.title')}
         </h1>
-        <p className="text-muted-foreground">{t('substitution.description')}</p>
+        <p className="text-muted-foreground text-xs">
+          {t('substitution.description')}
+        </p>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-1 py-1">
         <Input
-          className="w-full sm:max-w-sm"
+          className="h-8 w-full rounded-none sm:max-w-xs"
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t('search')}
           value={search}
@@ -217,10 +219,19 @@ function SubstitutionsPage() {
           <SubstitutionExportButton dateRange={dateRange} />
           <Button
             aria-label={t('substitution.refresh')}
+            className="h-8 rounded-none"
+            disabled={substitutionsQuery.isFetching}
             onClick={() => substitutionsQuery.refetch()}
+            size="sm"
             variant="outline"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw
+              className={
+                substitutionsQuery.isFetching
+                  ? 'h-4 w-4 animate-spin'
+                  : 'h-4 w-4'
+              }
+            />
             <span className="hidden sm:inline">
               {t('substitution.refresh')}
             </span>
@@ -228,10 +239,12 @@ function SubstitutionsPage() {
           {hasWritePermission && (
             <Button
               aria-label={t('substitution.create')}
+              className="h-8 rounded-none"
               onClick={() => {
                 setSelectedItem(null);
                 setDialogOpen(true);
               }}
+              size="sm"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">
@@ -253,7 +266,7 @@ function SubstitutionsPage() {
       )}
 
       {isLoading ? (
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-none" />
       ) : (
         <SubstitutionsTable
           hasError={hasError}
@@ -343,8 +356,8 @@ function SubstitutionsTable({
   const { t } = useTranslation();
 
   return (
-    <div className="w-full overflow-x-auto rounded-md border">
-      <Table className="w-full min-w-3xl">
+    <div className="border-border max-h-[70vh] overflow-auto border-y">
+      <Table className="[&_thead]:bg-muted/60 w-full min-w-3xl [&_td]:px-2 [&_td]:py-1.5 [&_td]:text-xs [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10">
         <TableHeader>
           <TableRow>
             <TableHead

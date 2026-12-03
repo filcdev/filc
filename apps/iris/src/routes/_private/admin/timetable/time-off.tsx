@@ -126,87 +126,92 @@ function TimeOffPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="bg-card flex flex-col gap-4 rounded-lg border p-4 xl:flex-row xl:items-center">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-lg font-semibold tracking-tight">
             {t('timetable.timeOff.title')}
           </h1>
-          <p className="text-muted-foreground max-w-xl text-sm">
+          <p className="text-muted-foreground text-xs">
             {t('timetable.timeOff.description')}
           </p>
         </div>
+      </div>
 
-        <div className="flex flex-1 flex-wrap items-end gap-3 xl:justify-end">
-          <div className="space-y-1">
-            <ToolbarLabel>{t('timetable.timeOff.scopeLabel')}</ToolbarLabel>
-            <ToggleGroup
-              aria-label={t('timetable.timeOff.scopeLabel')}
-              onValueChange={(next) => {
-                const selected = next[0];
-                if (selected) {
-                  setScope(selected as TimeOffScope);
-                  setEntityChoice(null);
-                }
-              }}
-              value={[scope]}
-            >
-              {SCOPES.map((item) => (
-                <ToggleGroupItem
-                  aria-label={t(`timetable.timeOff.scope.${item}`)}
-                  key={item}
-                  title={t(`timetable.timeOff.scope.${item}`)}
-                  value={item}
-                >
-                  {t(`timetable.timeOff.scope.${item}`)}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
-
-          <div className="space-y-1">
-            <ToolbarLabel>{t('timetable.timeOff.entityLabel')}</ToolbarLabel>
-            <Select
-              items={entities.map((entity) => ({
-                label: entity.name,
-                value: entity.id,
-              }))}
-              onValueChange={(value) => setEntityChoice(value)}
-              value={entityId}
-            >
-              <SelectTrigger
-                aria-label={t('timetable.timeOff.entityLabel')}
-                className="w-60"
+      <div className="border-border flex min-h-11 flex-wrap items-center gap-3 border-y px-1 py-1">
+        <div className="flex items-center gap-2">
+          <ToolbarLabel>{t('timetable.timeOff.scopeLabel')}</ToolbarLabel>
+          <ToggleGroup
+            aria-label={t('timetable.timeOff.scopeLabel')}
+            className="rounded-none"
+            onValueChange={(next) => {
+              const selected = next[0];
+              if (selected) {
+                setScope(selected as TimeOffScope);
+                setEntityChoice(null);
+              }
+            }}
+            value={[scope]}
+          >
+            {SCOPES.map((item) => (
+              <ToggleGroupItem
+                aria-label={t(`timetable.timeOff.scope.${item}`)}
+                className="h-8 rounded-none px-2 text-xs"
+                key={item}
+                title={t(`timetable.timeOff.scope.${item}`)}
+                value={item}
               >
-                <SelectValue />
-              </SelectTrigger>
-            </Select>
-          </div>
+                {t(`timetable.timeOff.scope.${item}`)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
 
-          <div className="space-y-1">
-            <ToolbarLabel>{t('timetable.timeOff.weekLabel')}</ToolbarLabel>
-            <ToggleGroup
-              aria-label={t('timetable.timeOff.weekLabel')}
-              onValueChange={(next) => {
-                const selected = next[0];
-                if (selected) {
-                  setWeekChoice(selected);
-                }
-              }}
-              value={weekId ? [weekId] : []}
+        <div className="flex items-center gap-2">
+          <ToolbarLabel>{t('timetable.timeOff.entityLabel')}</ToolbarLabel>
+          <Select
+            items={entities.map((entity) => ({
+              label: entity.name,
+              value: entity.id,
+            }))}
+            onValueChange={(value) => setEntityChoice(value)}
+            value={entityId}
+          >
+            <SelectTrigger
+              aria-label={t('timetable.timeOff.entityLabel')}
+              className="h-8 w-52 rounded-none"
+              size="sm"
             >
-              {weeks.map((week) => (
-                <ToggleGroupItem
-                  aria-label={week.name}
-                  key={week.id}
-                  title={week.name}
-                  value={week.id}
-                >
-                  {week.name}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-          </div>
+              <SelectValue />
+            </SelectTrigger>
+          </Select>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ToolbarLabel>{t('timetable.timeOff.weekLabel')}</ToolbarLabel>
+          <ToggleGroup
+            aria-label={t('timetable.timeOff.weekLabel')}
+            className="rounded-none"
+            onValueChange={(next) => {
+              const selected = next[0];
+              if (selected) {
+                setWeekChoice(selected);
+              }
+            }}
+            value={weekId ? [weekId] : []}
+          >
+            {weeks.map((week) => (
+              <ToggleGroupItem
+                aria-label={week.name}
+                className="h-8 rounded-none px-2 text-xs"
+                key={week.id}
+                title={week.name}
+                value={week.id}
+              >
+                {week.name}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
       </div>
 

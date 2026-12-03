@@ -404,13 +404,14 @@ function MoveModeToggle({ mode, onChange }: MoveModeToggleProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-muted/40 mt-4 space-y-2 rounded-lg border p-3">
+    <div className="border-border bg-muted/30 mt-3 space-y-2 border-y px-2 py-2">
       <div className="flex items-center gap-2">
         <ArrowRightLeft className="text-muted-foreground h-4 w-4 shrink-0" />
         <p className="text-sm font-medium">{t('movedLesson.moveMode')}</p>
       </div>
       <div className="flex gap-2">
         <Button
+          className="h-8 rounded-none"
           onClick={() => onChange('room')}
           size="sm"
           variant={mode === 'room' ? 'default' : 'outline'}
@@ -418,6 +419,7 @@ function MoveModeToggle({ mode, onChange }: MoveModeToggleProps) {
           {t('movedLesson.roomMove')}
         </Button>
         <Button
+          className="h-8 rounded-none"
           onClick={() => onChange('day')}
           size="sm"
           variant={mode === 'day' ? 'default' : 'outline'}
@@ -446,10 +448,11 @@ function SourceToggle({ disabled, onChange, source }: SourceToggleProps) {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-muted/40 space-y-2 rounded-lg border p-3">
+    <div className="border-border bg-muted/30 space-y-2 border-y px-2 py-2">
       <p className="text-sm font-medium">{t('movedLesson.source')}</p>
       <div className="flex gap-2">
         <Button
+          className="h-8 rounded-none"
           disabled={disabled}
           onClick={() => onChange('timetable')}
           size="sm"
@@ -458,6 +461,7 @@ function SourceToggle({ disabled, onChange, source }: SourceToggleProps) {
           {t('movedLesson.sourceTimetable')}
         </Button>
         <Button
+          className="h-8 rounded-none"
           disabled={disabled}
           onClick={() => onChange('manual')}
           size="sm"
@@ -523,7 +527,7 @@ function CheckboxList<T extends { id: string }>({
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
-      <div className="max-h-48 overflow-y-auto rounded-lg border">
+      <div className="max-h-48 overflow-y-auto border">
         <div className="space-y-1 p-2">
           {items.length === 0 && (
             <p className="text-muted-foreground p-2 text-sm">{emptyMessage}</p>
@@ -532,7 +536,7 @@ function CheckboxList<T extends { id: string }>({
             const checked = selectedIds.includes(item.id);
             return (
               <label
-                className="hover:bg-accent flex items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+                className="hover:bg-accent flex items-center gap-2 px-2 py-1 text-xs"
                 htmlFor={htmlFor(item.id)}
                 key={item.id}
               >
@@ -688,7 +692,7 @@ function LessonList({
   return (
     <div className="space-y-2">
       <Label>{t('movedLesson.lessons')}</Label>
-      <div className="max-h-48 overflow-y-auto rounded-lg border">
+      <div className="max-h-48 overflow-y-auto border">
         <div className="space-y-1 p-2">
           {!hasSlotContext && (
             <p className="text-muted-foreground p-2 text-sm">
@@ -711,7 +715,7 @@ function LessonList({
 
             return (
               <label
-                className="hover:bg-accent flex items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+                className="hover:bg-accent flex items-center gap-2 px-2 py-1 text-xs"
                 htmlFor={`ml-lesson-${lesson.id}`}
                 key={lesson.id}
               >
@@ -1402,8 +1406,8 @@ export function MovedLessonDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="flex max-h-[85vh] max-w-lg flex-col p-2">
-        <div className="flex-1 overflow-y-auto p-6">
+      <DialogContent className="flex max-h-[85vh] max-w-2xl flex-col gap-0 rounded-none p-0">
+        <div className="flex-1 overflow-y-auto p-5">
           <DialogHeader>
             <DialogTitle>
               {isCreate ? t('movedLesson.create') : t('movedLesson.edit')}
@@ -1421,7 +1425,7 @@ export function MovedLessonDialog({
           )}
 
           <form
-            className="mt-4 space-y-4"
+            className="mt-3 space-y-3"
             id={formId}
             onSubmit={(e) => {
               e.preventDefault();
@@ -1474,6 +1478,7 @@ export function MovedLessonDialog({
               <form.Field name="comment">
                 {(field) => (
                   <Textarea
+                    className="rounded-none"
                     id={commentId}
                     onBlur={field.handleBlur}
                     onChange={(e) => field.handleChange(e.target.value || null)}
@@ -1486,8 +1491,9 @@ export function MovedLessonDialog({
           </form>
         </div>
 
-        <DialogFooter className="border-t p-4">
+        <DialogFooter className="border-border border-t p-3">
           <Button
+            className="h-8 rounded-none"
             disabled={!isValid || form.state.isSubmitting}
             form={formId}
             type="submit"

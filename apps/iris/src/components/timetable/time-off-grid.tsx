@@ -155,13 +155,13 @@ export function TimeOffGrid({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-3 py-2">
+      <div className="border-border flex flex-wrap items-center gap-x-4 gap-y-2 border-y px-2 py-1.5">
         <div className="flex flex-wrap gap-3 text-sm">
           {(['allowed', 'maybe', 'forbidden'] as const).map((state) => (
             <span className="flex items-center gap-2" key={state}>
               <span
                 className={cn(
-                  'inline-flex size-5 items-center justify-center rounded border',
+                  'inline-flex size-5 items-center justify-center border',
                   stateClasses[state]
                 )}
               >
@@ -176,10 +176,10 @@ export function TimeOffGrid({
         </p>
       </div>
 
-      <div className="max-h-[70vh] overflow-auto rounded-lg border">
+      <div className="border-border max-h-[70vh] overflow-auto border-y">
         <table
           aria-busy={cellsQuery.isLoading || setMutation.isPending}
-          className="w-full min-w-max border-separate border-spacing-0 text-sm"
+          className="w-full min-w-max border-separate border-spacing-0 text-xs"
         >
           <thead>
             <tr>
@@ -199,7 +199,8 @@ export function TimeOffGrid({
                     aria-label={t('timetable.timeOff.toggleDay', {
                       day: day.name,
                     })}
-                    className="hover:bg-background/60 w-full rounded px-2 py-1 font-medium"
+                    className="hover:bg-background/60 w-full px-2 py-1 text-xs font-medium disabled:opacity-50"
+                    disabled={setMutation.isPending}
                     onClick={() => toggleColumn(day.id)}
                     title={t('timetable.timeOff.toggleDay', { day: day.name })}
                     type="button"
@@ -222,7 +223,8 @@ export function TimeOffGrid({
                     aria-label={t('timetable.timeOff.togglePeriod', {
                       period: period.period,
                     })}
-                    className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1 text-start whitespace-nowrap"
+                    className="hover:bg-muted flex w-full items-center gap-2 px-2 py-1 text-start whitespace-nowrap disabled:opacity-50"
+                    disabled={setMutation.isPending}
                     onClick={() => toggleRow(period.id)}
                     title={t('timetable.timeOff.togglePeriod', {
                       period: period.period,
@@ -252,8 +254,9 @@ export function TimeOffGrid({
                           state: label,
                         })}
                         aria-pressed={state !== 'allowed'}
+                        disabled={setMutation.isPending}
                         className={cn(
-                          'group flex h-9 w-full items-center justify-center rounded-sm transition-colors',
+                          'group flex h-8 w-full items-center justify-center transition-colors',
                           stateClasses[state]
                         )}
                         onClick={() => cycleCell(day.id, period.id)}

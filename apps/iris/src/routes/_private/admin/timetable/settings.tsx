@@ -72,10 +72,10 @@ function Section({
   title: string;
 }) {
   return (
-    <section className="space-y-4 rounded-md border p-4">
-      <div>
-        <h2 className="text-base font-semibold">{title}</h2>
-        <p className="text-muted-foreground text-sm">{description}</p>
+    <section className="border-border space-y-3 border-b py-4 last:border-b-0">
+      <div className="space-y-0.5">
+        <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
+        <p className="text-muted-foreground text-xs">{description}</p>
       </div>
       {children}
     </section>
@@ -187,15 +187,19 @@ function PeriodsForm({
           form.handleSubmit();
         }}
       >
-        <div className="overflow-x-auto rounded-md border">
-          <Table>
+        <div className="border-border max-h-[60vh] overflow-auto border-y">
+          <Table className="[&_thead]:bg-muted/60 [&_td]:px-2 [&_td]:py-1 [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10">
             <TableHeader>
               <TableRow>
                 <TableHead className="w-24">
                   {t('timetable.settings.periods.number')}
                 </TableHead>
-                <TableHead>{t('timetable.settings.periods.start')}</TableHead>
-                <TableHead>{t('timetable.settings.periods.end')}</TableHead>
+                <TableHead className="w-40">
+                  {t('timetable.settings.periods.start')}
+                </TableHead>
+                <TableHead className="w-40">
+                  {t('timetable.settings.periods.end')}
+                </TableHead>
                 <TableHead className="w-12" />
               </TableRow>
             </TableHeader>
@@ -212,7 +216,7 @@ function PeriodsForm({
                                 aria-label={t(
                                   'timetable.settings.periods.number'
                                 )}
-                                className="w-20 tabular-nums"
+                                className="h-8 w-20 rounded-none tabular-nums"
                                 min={1}
                                 onChange={(event) =>
                                   sub.handleChange(Number(event.target.value))
@@ -231,7 +235,7 @@ function PeriodsForm({
                                   'timetable.settings.periods.start'
                                 )}
                                 autoComplete="off"
-                                className="w-28 tabular-nums"
+                                className="h-8 w-28 rounded-none tabular-nums"
                                 inputMode="numeric"
                                 maxLength={5}
                                 onBlur={(event) =>
@@ -256,7 +260,7 @@ function PeriodsForm({
                               <Input
                                 aria-label={t('timetable.settings.periods.end')}
                                 autoComplete="off"
-                                className="w-28 tabular-nums"
+                                className="h-8 w-28 rounded-none tabular-nums"
                                 inputMode="numeric"
                                 maxLength={5}
                                 onBlur={(event) =>
@@ -290,10 +294,11 @@ function PeriodsForm({
           </Table>
         </div>
 
-        <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+        <div className="border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2 border-t px-2 py-2">
           <form.Field mode="array" name="periods">
             {(field) => (
               <Button
+                className="h-8 rounded-none"
                 onClick={() =>
                   field.pushValue({
                     endTime: '08:45',
@@ -311,7 +316,11 @@ function PeriodsForm({
               </Button>
             )}
           </form.Field>
-          <Button disabled={save.isPending} type="submit">
+          <Button
+            className="h-8 rounded-none"
+            disabled={save.isPending}
+            type="submit"
+          >
             <Save />
             {t('timetable.settings.save')}
           </Button>
@@ -387,8 +396,8 @@ function DaysForm({
           form.handleSubmit();
         }}
       >
-        <div className="overflow-x-auto rounded-md border">
-          <Table>
+        <div className="border-border max-h-[60vh] overflow-auto border-y">
+          <Table className="[&_thead]:bg-muted/60 [&_td]:px-2 [&_td]:py-1 [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10">
             <TableHeader>
               <TableRow>
                 <TableHead>{t('timetable.settings.days.name')}</TableHead>
@@ -409,6 +418,7 @@ function DaysForm({
                             {(sub) => (
                               <Input
                                 aria-label={t('timetable.settings.days.name')}
+                                className="h-8 rounded-none"
                                 onChange={(event) =>
                                   sub.handleChange(event.target.value)
                                 }
@@ -423,7 +433,7 @@ function DaysForm({
                             {(sub) => (
                               <Input
                                 aria-label={t('timetable.settings.days.short')}
-                                className="w-28"
+                                className="h-8 w-28 rounded-none"
                                 onChange={(event) =>
                                   sub.handleChange(event.target.value)
                                 }
@@ -447,10 +457,11 @@ function DaysForm({
           </Table>
         </div>
 
-        <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+        <div className="border-border bg-muted/30 flex flex-wrap items-center justify-between gap-2 border-t px-2 py-2">
           <form.Field mode="array" name="days">
             {(field) => (
               <Button
+                className="h-8 rounded-none"
                 onClick={() =>
                   field.pushValue({
                     days: null,
@@ -468,7 +479,11 @@ function DaysForm({
               </Button>
             )}
           </form.Field>
-          <Button disabled={save.isPending} type="submit">
+          <Button
+            className="h-8 rounded-none"
+            disabled={save.isPending}
+            type="submit"
+          >
             <Save />
             {t('timetable.settings.save')}
           </Button>
@@ -500,7 +515,7 @@ function WeeksSection() {
       description={t('timetable.settings.weeks.description')}
       title={t('timetable.settings.weeks.title')}
     >
-      <Table>
+      <Table className="[&_td]:px-2 [&_td]:py-1.5 [&_td]:text-xs [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px]">
         <TableHeader>
           <TableRow>
             <TableHead>{t('timetable.settings.weeks.name')}</TableHead>
@@ -586,6 +601,7 @@ function DefaultsForm({
           <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
           <Input
             id={field.name}
+            className="h-8 rounded-none"
             min={optional ? 0 : 1}
             onChange={(event) =>
               field.handleChange(numberValue(event.target.value, optional))
@@ -609,7 +625,7 @@ function DefaultsForm({
           form.handleSubmit();
         }}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {numberField(
             'longBreakMinutes',
             t('timetable.settings.defaults.longBreakMinutes')
@@ -629,8 +645,12 @@ function DefaultsForm({
             true
           )}
         </div>
-        <div className="bg-muted/40 mt-4 flex justify-end rounded-md border p-2">
-          <Button disabled={save.isPending} type="submit">
+        <div className="border-border bg-muted/30 mt-3 flex justify-end border-t px-2 py-2">
+          <Button
+            className="h-8 rounded-none"
+            disabled={save.isPending}
+            type="submit"
+          >
             <Save />
             {t('timetable.settings.save')}
           </Button>
@@ -644,12 +664,12 @@ function SettingsPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
+    <div className="space-y-0">
+      <div className="pb-2">
+        <h1 className="text-lg font-semibold tracking-tight">
           {t('timetable.settings.title')}
         </h1>
-        <p className="text-muted-foreground text-sm">
+        <p className="text-muted-foreground text-xs">
           {t('timetable.settings.description')}
         </p>
       </div>

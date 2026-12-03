@@ -99,17 +99,19 @@ function TeachersPage() {
   } = useSortable(matchingTeachers, { getValue: getSortValue });
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+    <div className="space-y-3">
+      <div className="pb-1">
+        <h1 className="text-lg font-semibold tracking-tight">
           {t('teachers.title')}
         </h1>
-        <p className="text-muted-foreground">{t('teachers.description')}</p>
+        <p className="text-muted-foreground text-xs">
+          {t('teachers.description')}
+        </p>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-1 py-1">
         <Input
-          className="w-full sm:max-w-sm"
+          className="h-8 w-full rounded-none sm:max-w-xs"
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t('teachers.searchPlaceholder')}
           value={search}
@@ -118,8 +120,8 @@ function TeachersPage() {
 
       <QueryBoundary data={teachersQuery.data} query={teachersQuery}>
         {() => (
-          <div className="w-full overflow-x-auto rounded-md border">
-            <Table className="w-full min-w-3xl">
+          <div className="border-border max-h-[70vh] overflow-auto border-y">
+            <Table className="[&_thead]:bg-muted/60 w-full min-w-3xl [&_td]:px-2 [&_td]:py-1.5 [&_td]:text-xs [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10">
               <TableHeader>
                 <TableRow>
                   <TableHead
@@ -196,7 +198,10 @@ function TeachersPage() {
               <TableBody>
                 {filtered.length === 0 && (
                   <TableRow>
-                    <TableCell className="text-muted-foreground" colSpan={5}>
+                    <TableCell
+                      className="text-muted-foreground py-8 text-center text-xs"
+                      colSpan={5}
+                    >
                       {t('teachers.noTeachersFound')}
                     </TableCell>
                   </TableRow>
@@ -227,6 +232,7 @@ function TeachersPage() {
                     </TableCell>
                     <TableCell>
                       <Button
+                        className="h-8 rounded-none"
                         onClick={() => {
                           setSelectedTeacher(teacher);
                           setIsDialogOpen(true);

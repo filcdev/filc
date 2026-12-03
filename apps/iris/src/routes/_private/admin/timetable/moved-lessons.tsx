@@ -315,17 +315,19 @@ function MovedLessonsPage() {
   const hasError = movedLessonsQuery.isError;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+    <div className="space-y-3">
+      <div className="pb-1">
+        <h1 className="text-lg font-semibold tracking-tight">
           {t('movedLesson.title')}
         </h1>
-        <p className="text-muted-foreground">{t('movedLesson.description')}</p>
+        <p className="text-muted-foreground text-xs">
+          {t('movedLesson.description')}
+        </p>
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-1 py-1">
         <Input
-          className="w-full sm:max-w-sm"
+          className="h-8 w-full rounded-none sm:max-w-xs"
           onChange={(event) => setSearch(event.target.value)}
           placeholder={t('search')}
           value={search}
@@ -350,20 +352,31 @@ function MovedLessonsPage() {
           <MovedLessonExportButton dateRange={dateRange} />
           <Button
             aria-label={t('movedLesson.refresh')}
+            className="h-8 rounded-none"
+            disabled={movedLessonsQuery.isFetching}
             onClick={() => movedLessonsQuery.refetch()}
+            size="sm"
             variant="outline"
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw
+              className={
+                movedLessonsQuery.isFetching
+                  ? 'h-4 w-4 animate-spin'
+                  : 'h-4 w-4'
+              }
+            />
             <span className="hidden sm:inline">{t('movedLesson.refresh')}</span>
           </Button>
           {hasWritePermission && (
             <Button
               aria-label={t('movedLesson.create')}
+              className="h-8 rounded-none"
               onClick={() => {
                 setSelectedItem(null);
                 setMoveMode('room');
                 setDialogOpen(true);
               }}
+              size="sm"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">
@@ -487,12 +500,12 @@ function MovedLessonsTable({
   );
 
   if (isLoading) {
-    return <Skeleton className="h-64 w-full" />;
+    return <Skeleton className="h-64 w-full rounded-none" />;
   }
 
   return (
-    <div className="w-full overflow-x-auto rounded-md border">
-      <Table className="w-full min-w-3xl">
+    <div className="border-border max-h-[70vh] overflow-auto border-y">
+      <Table className="[&_thead]:bg-muted/60 w-full min-w-3xl [&_td]:px-2 [&_td]:py-1.5 [&_td]:text-xs [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10">
         <TableHeader>
           <TableRow>
             {header('date', t('movedLesson.date'))}

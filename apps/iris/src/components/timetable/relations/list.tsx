@@ -1,7 +1,6 @@
 import { Badge } from '@filcdev/ui/components/badge';
 import { Button } from '@filcdev/ui/components/button';
 import { Checkbox } from '@filcdev/ui/components/checkbox';
-import { Empty } from '@filcdev/ui/components/empty';
 import {
   Table,
   TableBody,
@@ -15,7 +14,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@filcdev/ui/components/tooltip';
-import { Plus, SlidersHorizontal } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { RowActions } from '@/components/admin/row-actions';
@@ -84,24 +83,30 @@ export function RelationsTable({
 
   if (rows.length === 0) {
     return (
-      <Empty
-        description={t('timetable.relations.emptyDescription')}
-        icon={<SlidersHorizontal className="size-5" />}
-        title={t('timetable.relations.emptyTitle')}
-      >
-        {canWrite && onCreate && (
-          <Button onClick={onCreate} size="sm">
+      <div className="border-border flex flex-col items-center gap-2 border-y px-4 py-10 text-center">
+        <p className="text-sm font-medium">
+          {t('timetable.relations.emptyTitle')}
+        </p>
+        <p className="text-muted-foreground max-w-sm text-xs">
+          {t('timetable.relations.emptyDescription')}
+        </p>
+        {canWrite && onCreate ? (
+          <Button
+            className="mt-1 h-8 rounded-none"
+            onClick={onCreate}
+            size="sm"
+          >
             <Plus className="h-4 w-4" />
             {t('timetable.relations.create')}
           </Button>
-        )}
-      </Empty>
+        ) : null}
+      </div>
     );
   }
 
   return (
-    <div className="w-full overflow-x-auto rounded-md border">
-      <Table className="w-full min-w-4xl">
+    <div className="border-border max-h-[70vh] overflow-auto border-y">
+      <Table className="[&_thead]:bg-muted/60 w-full min-w-4xl [&_td]:px-2 [&_td]:py-1.5 [&_td]:text-xs [&_th]:h-9 [&_th]:px-2 [&_th]:text-[11px] [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10">
         <TableHeader>
           <TableRow>
             <TableHead>{t('timetable.relations.kind')}</TableHead>

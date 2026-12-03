@@ -185,7 +185,7 @@ export function ConstraintDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-none sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             {item
@@ -195,14 +195,14 @@ export function ConstraintDialog({
         </DialogHeader>
 
         <form
-          className="space-y-6"
+          className="space-y-4"
           onSubmit={(event) => {
             event.preventDefault();
             void form.handleSubmit();
           }}
         >
-          <FieldSet>
-            <FieldLegend>
+          <FieldSet className="border-border grid gap-3 border-b py-4 last:border-b-0 sm:grid-cols-2">
+            <FieldLegend className="text-muted-foreground col-span-full text-[11px] font-semibold tracking-wide uppercase">
               {t('timetable.relations.sections.relation')}
             </FieldLegend>
             <form.Field name="kind">
@@ -223,7 +223,10 @@ export function ConstraintDialog({
                     }
                     value={field.state.value}
                   >
-                    <SelectTrigger className="w-full" id="relation-kind">
+                    <SelectTrigger
+                      className="h-8 w-full rounded-none"
+                      id="relation-kind"
+                    >
                       <SelectValue />
                     </SelectTrigger>
                   </Select>
@@ -232,8 +235,10 @@ export function ConstraintDialog({
             </form.Field>
           </FieldSet>
 
-          <FieldSet>
-            <FieldLegend>{t('timetable.relations.sections.scope')}</FieldLegend>
+          <FieldSet className="border-border grid gap-3 border-b py-4 last:border-b-0 sm:grid-cols-2">
+            <FieldLegend className="text-muted-foreground col-span-full text-[11px] font-semibold tracking-wide uppercase">
+              {t('timetable.relations.sections.scope')}
+            </FieldLegend>
 
             {scopeChoices.length > 1 && (
               <Field>
@@ -250,7 +255,10 @@ export function ConstraintDialog({
                   }}
                   value={scopeType}
                 >
-                  <SelectTrigger className="w-full" id="relation-scope-type">
+                  <SelectTrigger
+                    className="h-8 w-full rounded-none"
+                    id="relation-scope-type"
+                  >
                     <SelectValue />
                   </SelectTrigger>
                 </Select>
@@ -280,8 +288,8 @@ export function ConstraintDialog({
             )}
           </FieldSet>
 
-          <FieldSet>
-            <FieldLegend>
+          <FieldSet className="border-border grid gap-3 border-b py-4 last:border-b-0 sm:grid-cols-2">
+            <FieldLegend className="text-muted-foreground col-span-full text-[11px] font-semibold tracking-wide uppercase">
               {t('timetable.relations.sections.params')}
             </FieldLegend>
             <form.Field name="params">
@@ -296,8 +304,8 @@ export function ConstraintDialog({
             </form.Field>
           </FieldSet>
 
-          <FieldSet>
-            <FieldLegend>
+          <FieldSet className="border-border grid gap-3 border-b py-4 last:border-b-0 sm:grid-cols-2">
+            <FieldLegend className="text-muted-foreground col-span-full text-[11px] font-semibold tracking-wide uppercase">
               {t('timetable.relations.sections.behaviour')}
             </FieldLegend>
 
@@ -348,11 +356,12 @@ export function ConstraintDialog({
 
           <form.Field name="note">
             {(field) => (
-              <Field>
+              <Field className="border-border space-y-2 border-b py-4">
                 <FieldLabel htmlFor="relation-note">
                   {t('timetable.relations.note')}
                 </FieldLabel>
                 <Textarea
+                  className="rounded-none"
                   id="relation-note"
                   onChange={(event) => field.handleChange(event.target.value)}
                   placeholder={t('timetable.relations.notePlaceholder')}
@@ -368,15 +377,20 @@ export function ConstraintDialog({
 
           {error && <p className="text-destructive text-sm">{error}</p>}
 
-          <DialogFooter>
+          <DialogFooter className="border-border border-t pt-3">
             <Button
+              className="h-8 rounded-none"
               onClick={() => onOpenChange(false)}
               type="button"
               variant="outline"
             >
               {t('common.cancel')}
             </Button>
-            <Button disabled={pending} type="submit">
+            <Button
+              className="h-8 rounded-none"
+              disabled={pending}
+              type="submit"
+            >
               {t('common.save')}
             </Button>
           </DialogFooter>
