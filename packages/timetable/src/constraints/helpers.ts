@@ -99,6 +99,15 @@ export function studentsOverlap(
   if (gb.some((group) => group.entireClass)) {
     return true;
   }
+  // aSc exports often omit student membership (`studentcount` 0). Without it we
+  // cannot prove two distinct groups share a student, and the school schedules
+  // separate divisions in parallel, so only the same group is a clash.
+  if (
+    ga.every((group) => group.studentCount === 0) &&
+    gb.every((group) => group.studentCount === 0)
+  ) {
+    return false;
+  }
   const divisionsA = new Set(
     ga.map((group) => group.divisionId).filter((id): id is Id => id !== null)
   );

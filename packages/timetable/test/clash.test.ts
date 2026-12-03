@@ -5,6 +5,7 @@ import {
   card,
   COHORT,
   DAY,
+  DIVISION,
   GROUP,
   mini,
   PERIOD,
@@ -41,6 +42,21 @@ describe('clash.teacher', () => {
       cohortIds: [COHORT.b],
       weekDefinitionId: 'week-b',
     });
+    const model = mini({
+      requirements: [first, second],
+      placements: [
+        card('c1', first, DAY.mon, PERIOD.p1),
+        card('c2', second, DAY.mon, PERIOD.p1),
+      ],
+    });
+    expect(clashes(model, 'clash.teacher')).toHaveLength(0);
+  });
+
+  test('supervising two groups of one class and subject is not a clash', () => {
+    // Two lab halves of one class with the same teacher and subject: the aSc
+    // export models room supervision this way.
+    const first = requirement({ id: 'r1', groupIds: [GROUP.one] });
+    const second = requirement({ id: 'r2', groupIds: [GROUP.two] });
     const model = mini({
       requirements: [first, second],
       placements: [
@@ -139,6 +155,29 @@ describe('clash.cohort', () => {
     expect(
       clashes(split([GROUP.whole], [GROUP.one]), 'clash.cohort')
     ).toHaveLength(1);
+  });
+
+  test('different divisions without student counts do not clash', () => {
+    const group = (id: string, divisionId: string) => ({
+      id,
+      cohortId: COHORT.a,
+      divisionId,
+      name: id,
+      order: 1,
+      entireClass: false,
+      studentCount: 0,
+    });
+    const first = requirement({ id: 'r1', groupIds: [GROUP.one] });
+    const second = requirement({ id: 'r2', groupIds: ['group-3'] });
+    const model = mini({
+      groups: [group(GROUP.one, DIVISION.one), group('group-3', DIVISION.two)],
+      requirements: [first, second],
+      placements: [
+        card('c1', first, DAY.mon, PERIOD.p1),
+        card('c2', second, DAY.mon, PERIOD.p1),
+      ],
+    });
+    expect(clashes(model, 'clash.cohort')).toHaveLength(0);
   });
 
   test('cards without groups clash', () => {

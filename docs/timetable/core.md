@@ -333,7 +333,9 @@ placements, so an empty timetable still reports an overbooked teacher.
 
 1. Build occupancy (teacher/cohort/room per `day|period`), then emit inherent clashes.
    `clash.cohort` is suppressed when two cards of one cohort name disjoint groups of the
-   same division, or either side is a whole-class group.
+   same division, either side is a whole-class group, or neither group carries a student
+   count. `clash.teacher` is suppressed for one class and subject taught by the same
+   teacher in one slot (room supervision).
 2. Per card: forbidden time-off, `maybe` time-off, room suitability, block membership.
 3. Per requirement: `unplaced` (`sum(blockLengths) - cards`), `overplaced`, block runs
    (maximal consecutive runs must be partitionable into the requirement's block lengths),

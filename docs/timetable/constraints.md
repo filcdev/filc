@@ -95,6 +95,10 @@ Inherent codes: `clash.teacher` 1 000 000, `clash.cohort` 1 000 000, `clash.room
 Two cards share a teacher, the same day, the same period, and their masks overlap.
 One violation per pair, `params: { teacherId, teacherName, day, period }`.
 
+One teacher in two cards of the same class and subject in one slot is room supervision
+(two lab halves), not a double booking; v0 does not model supervision and suppresses
+that pair.
+
 ### `clash.room`
 
 Two cards share a room, same slot, masks overlap. One per pair, `params: { classroomId,
@@ -111,10 +115,14 @@ ga = groups of a in that cohort; gb = groups of b in that cohort
 if ga or gb is empty            -> true            (whole class)
 if ga and gb share a group      -> true
 if some group in ga is entireClass or in gb -> true
+if every group in ga and gb has studentCount 0 -> false (membership unknown)
 divisionsA = { divisionId of ga }; divisionsB = { divisionId of gb }
 if divisionsA ∩ divisionsB ≠ ∅  -> false (same division, different groups)
 otherwise                        -> true (different divisions may share students)
 ```
+
+aSc exports often omit `studentcount`; without membership we cannot prove two distinct
+groups share a student, and the school schedules separate divisions in parallel.
 
 One per pair, `params: { cohortId, cohortName, day, period }`.
 

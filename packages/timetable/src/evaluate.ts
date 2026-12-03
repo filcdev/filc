@@ -110,6 +110,28 @@ function canPartition(runLength: number, blocks: readonly number[]): boolean {
   return reachable[runLength] === 1;
 }
 
+/**
+ * One teacher in two cards of the same class and subject in one slot is room
+ * supervision (two lab halves), not a double booking; v0 does not model it.
+ */
+function supervisesSameClass(
+  ctx: ConstraintContext,
+  a: Placement,
+  b: Placement
+): boolean {
+  const subjectId = ctx.subjectIdOf(a);
+  if (!subjectId || subjectId !== ctx.subjectIdOf(b)) {
+    return false;
+  }
+  const cohorts = cohortIdsOfCard(ctx, b);
+  for (const cohortId of cohortIdsOfCard(ctx, a)) {
+    if (cohorts.has(cohortId)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function pairClashes(
   ctx: ConstraintContext,
   keyFn: (card: Placement) => readonly string[],
@@ -151,6 +173,9 @@ function pairClashes(
           continue;
         }
         if (!masksOverlap(ctx.weekOf(a), ctx.weekOf(b))) {
+          continue;
+        }
+        if (code === 'clash.teacher' && supervisesSameClass(ctx, a, b)) {
           continue;
         }
         if (code === 'clash.cohort' && !studentsOverlap(ctx.model, a, b, key)) {

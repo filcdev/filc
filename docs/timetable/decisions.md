@@ -29,6 +29,7 @@ and a hard edit lock.
 | A06 | Terms                             | **out**                                                                                                                                                                                                                                                                              |
 | A07 | 0.5 lessons, minute-based periods | **out**                                                                                                                                                                                                                                                                              |
 | A08 | Student-level picks / seminars    | **out** v0, no student data anyway                                                                                                                                                                                                                                                   |
+| A09 | aSc import without students       | **decided** absent `studentcount` means membership unknown: distinct groups of a cohort do not clash, and one class+subject taught by the same teacher in a slot is room supervision, not a double booking.                                                                          |
 
 ## B. Curriculum entry
 
