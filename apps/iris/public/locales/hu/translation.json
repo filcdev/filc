@@ -255,6 +255,11 @@
       "title": "Órák",
       "selectHint": "Válassz egy cellát, majd írj be egy óraszámot (221) vagy egy tanár betűjelét.",
       "loadError": "Nem sikerült betölteni az órák rácsát.",
+      "subtitle": "Heti óraszámok áttekintése és tanárok beosztása osztályonként.",
+      "schoolYear": "Tanév",
+      "clearFilters": "Szűrők törlése",
+      "noMatchesTitle": "Nincs a szűrőknek megfelelő osztály vagy tantárgy",
+      "noMatchesDescription": "Módosítsd a tantárgy- vagy osztályszűrőt az órák megjelenítéséhez.",
       "filterSubject": "Tantárgy",
       "filterClass": "Osztály",
       "contracts": "Szerződések",
@@ -341,6 +346,19 @@
       "noOptions": "Nincs találat",
       "selectSubject": "Válassz tantárgyat",
       "week": "Hét",
+      "note": "Megjegyzés",
+      "emptyTitle": "Még nincs kapcsolat",
+      "emptyDescription": "Hozz létre egy kapcsolatot, hogy szabályozd, hogyan helyezi el a generátor az órákat.",
+      "strictHint": "A szigorú kapcsolat kemény ütközés: a generátor soha nem sérti meg.",
+      "enabledHint": "A kikapcsolt kapcsolat elmentve marad, de a generátor figyelmen kívül hagyja.",
+      "notePlaceholder": "Miért létezik ez a kapcsolat",
+      "noteHint": "Nem kötelező. A kapcsolatok listájában jelenik meg a következő szerkesztőnek.",
+      "sections": {
+        "relation": "Kapcsolat",
+        "scope": "Hatókör",
+        "params": "Paraméterek",
+        "behaviour": "Viselkedés"
+      },
       "errors": {
         "create": "Nem sikerült létrehozni a kapcsolatot.",
         "update": "Nem sikerült módosítani a kapcsolatot.",
@@ -580,6 +598,9 @@
     "selectTimetable": "Órarend kiválasztása",
     "manage": "Órarendek kezelése",
     "manageDescription": "Importált órarendek megtekintése, érvényességi dátumok szerkesztése és törlés.",
+    "manageLoadError": "Nem sikerült betölteni az órarendeket.",
+    "emptyTitle": "Még nincs órarend",
+    "emptyDescription": "Importálj egy órarendfájlt az első vázlat létrehozásához.",
     "nameLabel": "Név",
     "validToLabel": "Érvényes eddig",
     "validToPlaceholder": "Befejező dátum kiválasztása",
@@ -619,6 +640,11 @@
       "past": "Lejárt",
       "upcoming": "Közelgő"
     },
+    "lifecycle": {
+      "draft": "Vázlat",
+      "published": "Közzétett",
+      "archived": "Archivált"
+    },
     "clearFilter": "Szűrők törlése",
     "refresh": "Frissítés",
     "totalTimetables": "Összesen",
@@ -653,6 +679,7 @@
       "cell": "{{day}}, {{period}}. óra: {{state}}",
       "toggleDay": "{{day}} összes órájának váltása",
       "togglePeriod": "{{period}}. óra összes napjának váltása",
+      "cycleHint": "Kattints egy cellára az engedélyezett → talán → tiltott sorrendhez. A nap- vagy órafejlécre kattintva az egész oszlop vagy sor vált.",
       "empty": "Nincs megjeleníthető nap, óra, hét vagy elem.",
       "saveSuccess": "Időkorlát mentve",
       "saveError": "Nem sikerült menteni az időkorlátot"

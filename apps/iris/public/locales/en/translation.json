@@ -273,6 +273,11 @@
       "title": "Lesson grid",
       "selectHint": "Select a cell, then type a count (221) or a teacher letter.",
       "loadError": "Could not load the lesson grid.",
+      "subtitle": "Review weekly counts and assign teachers per class.",
+      "schoolYear": "School year",
+      "clearFilters": "Clear filters",
+      "noMatchesTitle": "No classes or subjects match the filters",
+      "noMatchesDescription": "Adjust the subject or class filter to see lessons again.",
       "filterSubject": "Subject",
       "filterClass": "Class",
       "contracts": "Contracts",
@@ -359,6 +364,19 @@
       "noOptions": "No options",
       "selectSubject": "Select subject",
       "week": "Week",
+      "note": "Note",
+      "emptyTitle": "No relations yet",
+      "emptyDescription": "Create a relation to constrain how the generator places lessons.",
+      "strictHint": "Strict relations are hard conflicts: the generator never breaks them.",
+      "enabledHint": "Disabled relations stay saved but are ignored by the generator.",
+      "notePlaceholder": "Why this relation exists",
+      "noteHint": "Optional. Shown in the relation list for the next editor.",
+      "sections": {
+        "relation": "Relation",
+        "scope": "Scope",
+        "params": "Parameters",
+        "behaviour": "Behaviour"
+      },
       "errors": {
         "create": "Could not create the relation.",
         "update": "Could not update the relation.",
@@ -606,6 +624,9 @@
     "selectTimetable": "Select timetable",
     "manage": "Manage Timetables",
     "manageDescription": "View, edit validity dates, and delete imported timetables.",
+    "manageLoadError": "Could not load the timetables.",
+    "emptyTitle": "No timetables yet",
+    "emptyDescription": "Import a timetable file to create the first draft.",
     "nameLabel": "Name",
     "validToLabel": "Valid to",
     "validToPlaceholder": "Select an end date",
@@ -636,6 +657,11 @@
       "current": "Current",
       "past": "Past",
       "upcoming": "Upcoming"
+    },
+    "lifecycle": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived"
     },
     "clearFilter": "Clear Filter",
     "refresh": "Refresh",
@@ -671,6 +697,7 @@
       "cell": "{{day}}, period {{period}}: {{state}}",
       "toggleDay": "Toggle every period on {{day}}",
       "togglePeriod": "Toggle every day at period {{period}}",
+      "cycleHint": "Click a cell to cycle allowed → maybe → forbidden. Click a day or period header to toggle the whole row or column.",
       "empty": "There is no day, period, week or entity to show.",
       "saveSuccess": "Time-off saved",
       "saveError": "Failed to save time-off"
