@@ -22,13 +22,13 @@
       "apps/*"
     ],
     "catalog": {
-      "@orpc/client": "1.16.7",
-      "@orpc/contract": "1.16.7",
-      "@orpc/experimental-ratelimit": "1.16.7",
-      "@orpc/openapi": "1.16.7",
-      "@orpc/server": "1.16.7",
-      "@orpc/tanstack-query": "1.16.7",
-      "@orpc/zod": "1.16.7",
+      "@orpc/client": "1.17.0",
+      "@orpc/contract": "1.17.0",
+      "@orpc/experimental-ratelimit": "1.17.0",
+      "@orpc/openapi": "1.17.0",
+      "@orpc/server": "1.17.0",
+      "@orpc/tanstack-query": "1.17.0",
+      "@orpc/zod": "1.17.0",
       "@tailwindcss/vite": "^4.3.5",
       "@tanstack/react-form": "^1.33.6",
       "@tanstack/react-query": "^5.108.4",
@@ -50,7 +50,7 @@
       "sonner": "^2.0.8",
       "tailwindcss": "^4.3.3",
       "typescript": "^7.0.2",
-      "vite": "8.3.4",
+      "vite": "8.3.8",
       "zod": "^4.6.7"
     }
   }
