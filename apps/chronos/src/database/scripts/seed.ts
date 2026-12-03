@@ -1,11 +1,7 @@
 /* oxlint-disable no-nested-ternary -- b-but muh nested ternarey */
 
-import fs from 'node:fs';
-import path from 'node:path';
 import process from 'node:process';
 
-import { importTimetable } from '@filcdev/timetable-import/import';
-import { omanTimetableImportAdapter } from '@filcdev/timetable-import/oman';
 import { checkbox, confirm } from '@inquirer/prompts';
 import { getLogger } from '@logtape/logtape';
 import { Presets, SingleBar } from 'cli-progress';
@@ -14,7 +10,7 @@ import { asc, eq, inArray } from 'drizzle-orm';
 
 import { db, prepareDb } from '@/database/index';
 import { user } from '@/database/schema/authentication';
-import { timetableImportStore } from '@/database/timetable-import-store';
+import { building, classroom } from '@/modules/campus/schema';
 import {
   auditLog,
   card,
@@ -29,17 +25,21 @@ import {
   systemMessage,
 } from '@/modules/news/schema';
 import {
-  classroom,
   cohort,
+  cohortTimetableMtm,
   dayDefinition,
   lesson,
   lessonCohortMTM,
+  lessonRequirement,
   movedLesson,
   movedLessonLessonMTM,
   period,
+  subject,
   substitution,
   substitutionLessonMTM,
   teacher,
+  timetable,
+  weekDefinition,
 } from '@/modules/timetable/schema';
 import { getActiveTimetableId } from '@/modules/timetable/utils/active';
 import { env } from '@/utils/environment';
@@ -243,33 +243,198 @@ const processCohortLessons = async (
   }
 };
 
-const importBaseData = async () => {
-  logger.info('Importing base timetable data...');
+const seedBaseTimetable = async () => {
+  logger.info('Seeding base timetable data...');
 
-  const baseTimetableXmlPath = path.join(
-    import.meta.dirname,
-    '..',
-    '..',
-    '..',
-    'public',
-    'timetables',
-    'dev.xml'
-  );
+  const schoolYear = dayjs().year();
+  const timetableId = 'seed-timetable';
+  const weekIds = {
+    a: 'seed-week-a',
+    b: 'seed-week-b',
+    every: 'seed-week-every',
+  };
+  const buildingId = 'seed-building';
+  const days = [
+    { days: ['1'], id: 'seed-day-mon', name: 'Hétfő', short: 'H' },
+    { days: ['2'], id: 'seed-day-tue', name: 'Kedd', short: 'K' },
+    { days: ['3'], id: 'seed-day-wed', name: 'Szerda', short: 'Sze' },
+    { days: ['4'], id: 'seed-day-thu', name: 'Csütörtök', short: 'Cs' },
+    { days: ['5'], id: 'seed-day-fri', name: 'Péntek', short: 'P' },
+  ];
+  const periods = [
+    { endTime: '08:45', id: 'seed-period-1', period: 1, startTime: '08:00' },
+    { endTime: '09:35', id: 'seed-period-2', period: 2, startTime: '08:50' },
+    { endTime: '10:30', id: 'seed-period-3', period: 3, startTime: '09:45' },
+    { endTime: '11:25', id: 'seed-period-4', period: 4, startTime: '10:40' },
+    { endTime: '12:20', id: 'seed-period-5', period: 5, startTime: '11:35' },
+    { endTime: '13:15', id: 'seed-period-6', period: 6, startTime: '12:30' },
+    { endTime: '14:10', id: 'seed-period-7', period: 7, startTime: '13:25' },
+  ];
+  const subjects = [
+    { id: 'seed-subject-math', name: 'Matematika', short: 'Mat' },
+    { id: 'seed-subject-hungarian', name: 'Magyar', short: 'Mag' },
+    { id: 'seed-subject-history', name: 'Történelem', short: 'Tör' },
+    { id: 'seed-subject-english', name: 'Angol', short: 'Ang' },
+    { id: 'seed-subject-biology', name: 'Biológia', short: 'Bió' },
+    { id: 'seed-subject-pe', name: 'Testnevelés', short: 'Tes' },
+  ];
+  const teacherNames = [
+    ['Kovács', 'Anna', 'KA'],
+    ['Nagy', 'Bence', 'NB'],
+    ['Tóth', 'Csilla', 'TCs'],
+    ['Szabó', 'Dávid', 'SZD'],
+    ['Horváth', 'Emese', 'HE'],
+    ['Varga', 'Ferenc', 'VF'],
+    ['Kiss', 'Gábor', 'KG'],
+    ['Molnár', 'Hanna', 'MH'],
+    ['Németh', 'István', 'NI'],
+    ['Farkas', 'Judit', 'FJ'],
+  ];
+  const teachers = teacherNames.map(([lastName, firstName, short], index) => ({
+    firstName: firstName as string,
+    id: `seed-teacher-${index + 1}`,
+    lastName: lastName as string,
+    short: short as string,
+  }));
+  const cohorts = [
+    { id: 'seed-cohort-9a', name: '9.A', short: '9a' },
+    { id: 'seed-cohort-9b', name: '9.B', short: '9b' },
+    { id: 'seed-cohort-10a', name: '10.A', short: '10a' },
+    { id: 'seed-cohort-10b', name: '10.B', short: '10b' },
+    { id: 'seed-cohort-11a', name: '11.A', short: '11a' },
+    { id: 'seed-cohort-11b', name: '11.B', short: '11b' },
+  ];
+  const rooms = [
+    { id: 'seed-room-1', name: '101', short: '101' },
+    { id: 'seed-room-2', name: '102', short: '102' },
+    { id: 'seed-room-3', name: '103', short: '103' },
+  ];
 
-  const xmlBuffer = fs.readFileSync(baseTimetableXmlPath);
-  const model = omanTimetableImportAdapter.parse(new Uint8Array(xmlBuffer));
+  await db.insert(timetable).values({
+    id: timetableId,
+    name: 'Default Timetable',
+    status: 'published',
+    validFrom: dayjs().format('YYYY-MM-DD'),
+  });
 
-  await importTimetable(
-    model,
+  await db.insert(weekDefinition).values([
+    { id: weekIds.a, name: 'A hét', short: 'A', weeks: ['A'] },
+    { id: weekIds.b, name: 'B hét', short: 'B', weeks: ['B'] },
     {
-      name: 'Default Timetable',
-      validFrom: dayjs().format('YYYY-MM-DD'),
+      id: weekIds.every,
+      name: 'Minden hét',
+      short: 'M',
+      weeks: ['A', 'B'],
     },
-    timetableImportStore,
-    getLogger(['chronos', 'timetable'])
+  ]);
+
+  await db.insert(dayDefinition).values(days);
+  await db.insert(period).values(periods);
+  await db.insert(subject).values(subjects);
+  await db.insert(teacher).values(teachers);
+
+  await db.insert(building).values({ id: buildingId, name: 'Főépület' });
+  await db.insert(classroom).values(
+    rooms.map((room) => ({
+      building_id: buildingId,
+      id: room.id,
+      name: room.name,
+      short: room.short,
+    }))
   );
 
-  logger.info('Base data imported.');
+  await db.insert(cohort).values(
+    cohorts.map((cohortRow, index) => ({
+      ...cohortRow,
+      schoolYear,
+      teacherId: teachers[index]?.id,
+    }))
+  );
+
+  await db.insert(cohortTimetableMtm).values(
+    cohorts.map((cohortRow) => ({
+      cohortId: cohortRow.id,
+      timetableId,
+    }))
+  );
+
+  const requirementRows = cohorts.flatMap((cohortRow, index) => {
+    const mathTeacher = teachers[index % teachers.length];
+    const hungarianTeacher =
+      teachers[(index + cohorts.length) % teachers.length];
+
+    return [
+      {
+        blockLengths: [1, 1],
+        cohortIds: [cohortRow.id],
+        schoolYear,
+        subjectId: 'seed-subject-math',
+        teacherIds: mathTeacher ? [mathTeacher.id] : [],
+        weeksDefinitionId: weekIds.every,
+      },
+      {
+        blockLengths: [1, 1],
+        cohortIds: [cohortRow.id],
+        schoolYear,
+        subjectId: 'seed-subject-hungarian',
+        teacherIds: hungarianTeacher ? [hungarianTeacher.id] : [],
+        weeksDefinitionId: weekIds.every,
+      },
+    ];
+  });
+
+  const insertedRequirements = await db
+    .insert(lessonRequirement)
+    .values(requirementRows)
+    .returning({
+      cohortIds: lessonRequirement.cohortIds,
+      id: lessonRequirement.id,
+      subjectId: lessonRequirement.subjectId,
+      teacherIds: lessonRequirement.teacherIds,
+    });
+
+  const cards = insertedRequirements.flatMap((requirement, index) => {
+    const cohortIndex = Math.floor(index / 2);
+    const day = days[(cohortIndex + (index % 2)) % days.length];
+    const room = rooms[cohortIndex % rooms.length];
+
+    return [0, 1].flatMap((offset) => {
+      const slot =
+        periods[(cohortIndex * 2 + (index % 2) * 2 + offset) % periods.length];
+
+      if (!day || !room || !slot) {
+        return [];
+      }
+
+      return {
+        classroomIds: [room.id],
+        dayDefinitionId: day.id,
+        groupsIds: [],
+        id: crypto.randomUUID(),
+        periodId: slot.id,
+        periodsPerWeek: 1,
+        requirementId: requirement.id,
+        subjectId: requirement.subjectId,
+        teacherIds: requirement.teacherIds,
+        timetableId,
+        weeksDefinitionId: weekIds.every,
+      };
+    });
+  });
+
+  await db.insert(lesson).values(cards);
+
+  await db.insert(lessonCohortMTM).values(
+    cards.flatMap((lessonCard) => {
+      const requirement = insertedRequirements.find(
+        (item) => item.id === lessonCard.requirementId
+      );
+      const cohortId = requirement?.cohortIds[0];
+      return cohortId ? [{ cohortId, lessonId: lessonCard.id }] : [];
+    })
+  );
+
+  logger.info('Base timetable seeded.');
 };
 
 const seedLessons = async (baseData: BaseData) => {
@@ -996,7 +1161,7 @@ const seed = async () => {
   if (baseData.cohorts.length === 0 || baseData.teachers.length === 0) {
     const proceed = await confirm({
       message:
-        'No base timetable data found. Do you want to import the default timetable?',
+        'No base timetable data found. Do you want to seed the default timetable?',
     });
 
     if (!proceed) {
@@ -1006,7 +1171,7 @@ const seed = async () => {
       process.exit(1);
     }
 
-    await importBaseData();
+    await seedBaseTimetable();
     baseData = await fetchBaseData();
   }
 

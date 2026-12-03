@@ -225,6 +225,13 @@
       "when": 1794945857568,
       "tag": "0031_typical_trish_tilby",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796256985060,
+      "tag": "0032_chemical_whiplash",
+      "breakpoints": true
     }
   ]
 }

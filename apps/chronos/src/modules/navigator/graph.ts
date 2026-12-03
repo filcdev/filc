@@ -1,12 +1,12 @@
 import { and, asc, eq, getTableColumns } from 'drizzle-orm';
 
 import { db } from '@/database';
+import { building, classroom, classroomType } from '@/modules/campus/schema';
 import {
   navigatorCorridor,
   navigatorLift,
   navigatorStair,
 } from '@/modules/navigator/schema';
-import { building, classroom, classroomType } from '@/modules/timetable/schema';
 import { base } from '@/orpc';
 
 export const graphRoute = base.navigator.graph.handler(async () => {

@@ -1,4 +1,4 @@
-import { deriveDivisionLabel } from '@filcdev/timetable-import/types';
+import { deriveDivisionLabel } from '@filcdev/timetable';
 import { and, eq, inArray } from 'drizzle-orm';
 
 import { db } from '@/database';

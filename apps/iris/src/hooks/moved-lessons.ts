@@ -50,7 +50,7 @@ export function useMovedLessons(enabled = true) {
 /** Classroom list for moved-lesson pickers; only fetched when enabled. */
 export function useMovedLessonClassrooms(enabled: boolean) {
   return useQuery({
-    ...orpc.timetable.classrooms.getAll.queryOptions(),
+    ...orpc.campus.classrooms.list.queryOptions(),
     enabled,
     select: (data) => data.items,
   });

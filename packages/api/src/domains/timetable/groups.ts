@@ -1,5 +1,13 @@
 import z from 'zod';
 
+import { groupSchema } from './reference';
+
+/**
+ * The admin shape of a group (the lesson grid and its picker). The public
+ * `groupResponseSchema` below stays untouched for `getForCohort`/`select`.
+ */
+export const groupAdminSchema = groupSchema;
+
 export const getGroupsForCohortParamsSchema = z.object({
   cohortId: z.uuid(),
 });

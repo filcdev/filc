@@ -1,4 +1,4 @@
-import type { ClassroomType } from '@filcdev/api/domains/navigator/classroom-type';
+import type { ClassroomType } from '@filcdev/api/domains/campus/classroom-type';
 import { Button } from '@filcdev/ui/components/button';
 import { Card } from '@filcdev/ui/components/card';
 import { type Dispatch, memo, type SetStateAction } from 'react';

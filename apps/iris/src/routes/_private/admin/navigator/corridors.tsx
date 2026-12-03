@@ -49,10 +49,7 @@ export const Route = createFileRoute('/_private/admin/navigator/corridors')({
         context.queryClient,
         orpc.navigator.corridors.list.queryOptions()
       ),
-      prefetch(
-        context.queryClient,
-        orpc.navigator.buildings.list.queryOptions()
-      ),
+      prefetch(context.queryClient, orpc.campus.buildings.list.queryOptions()),
       prefetch(context.queryClient, orpc.navigator.graph.queryOptions()),
     ]),
 });

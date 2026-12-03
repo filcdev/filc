@@ -4,12 +4,12 @@ import { asc, eq } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
+import { building as buildingTable } from '@/modules/campus/schema';
 import { isReferencedRowError } from '@/modules/navigator/utils/errors';
-import { building as buildingTable } from '@/modules/timetable/schema';
 import { base } from '@/orpc';
 import { conflict, notFound } from '@/utils/http';
 
-export const listBuildingsRoute = base.navigator.buildings.list.handler(
+export const listBuildingsRoute = base.campus.buildings.list.handler(
   async () => {
     const buildings = await db
       .select()
@@ -20,8 +20,8 @@ export const listBuildingsRoute = base.navigator.buildings.list.handler(
   }
 );
 
-export const createBuildingRoute = base.navigator.buildings.create
-  .use(requireAuthorization(permissions.navigatorManage))
+export const createBuildingRoute = base.campus.buildings.create
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const [building] = await db
       .insert(buildingTable)
@@ -37,8 +37,8 @@ export const createBuildingRoute = base.navigator.buildings.create
     return building;
   });
 
-export const updateBuildingRoute = base.navigator.buildings.update
-  .use(requireAuthorization(permissions.navigatorManage))
+export const updateBuildingRoute = base.campus.buildings.update
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const { id, ...payload } = input;
 
@@ -61,8 +61,8 @@ export const updateBuildingRoute = base.navigator.buildings.update
     return building;
   });
 
-export const deleteBuildingRoute = base.navigator.buildings.delete
-  .use(requireAuthorization(permissions.navigatorManage))
+export const deleteBuildingRoute = base.campus.buildings.delete
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const { id } = input;
 

@@ -37,7 +37,7 @@ type TeachersResponse = Awaited<
 export type PublicTeacher = TeachersResponse[number];
 
 type ClassroomsResponse = Awaited<
-  ReturnType<typeof api.timetable.classrooms.getAll>
+  ReturnType<typeof api.campus.classrooms.list>
 >['items'];
 
 /** A classroom from the public classroom list. */
@@ -133,7 +133,7 @@ export function useMyTeacher(
 /** Classroom list for the public filter bars. */
 export function useClassrooms() {
   return useQuery({
-    ...orpc.timetable.classrooms.getAll.queryOptions(),
+    ...orpc.campus.classrooms.list.queryOptions(),
     ...QUERY_OPTIONS,
     select: (data) => data.items,
   });

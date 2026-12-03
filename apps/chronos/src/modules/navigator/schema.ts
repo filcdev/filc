@@ -9,7 +9,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 import { timestamps } from '@/database/helpers';
-import { building } from '@/modules/timetable/schema';
+import { building } from '@/modules/campus/schema';
 
 // Entities in this file keep upstream Navigator's snake_case field names as
 // their TypeScript property names, so selected rows are already the wire shape
@@ -17,7 +17,7 @@ import { building } from '@/modules/timetable/schema';
 // keys are text: the ids that come from the upstream import are preserved as
 // they are, and new rows carry a `crypto.randomUUID()`.
 //
-// Rooms and buildings are not here: they live in the timetable's own `building`
+// Rooms and buildings are not here: they live in the campus module's `building`
 // and `classroom` tables, which carry the campus columns too, and they hold
 // human names rather than the upstream codenames.
 

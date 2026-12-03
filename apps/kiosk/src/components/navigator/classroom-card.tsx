@@ -1,4 +1,4 @@
-import type { ClassroomRow } from '@filcdev/api/domains/navigator/classroom';
+import type { ClassroomRow } from '@filcdev/api/domains/campus/classroom';
 import { Button } from '@filcdev/ui/components/button';
 import { Card } from '@filcdev/ui/components/card';
 import { type RefObject, useLayoutEffect, useRef, useState } from 'react';

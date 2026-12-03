@@ -1,4 +1,4 @@
-import type { ClassroomType } from '@filcdev/api/domains/navigator/classroom-type';
+import type { ClassroomType } from '@filcdev/api/domains/campus/classroom-type';
 import { permissions } from '@filcdev/api/permissions';
 import { Button } from '@filcdev/ui/components/button';
 import {
@@ -35,7 +35,7 @@ export const Route = createFileRoute(
   '/_private/admin/navigator/classroom-types'
 )({
   component: () => (
-    <PermissionGuard permission={permissions.navigatorManage}>
+    <PermissionGuard permission={permissions.campusManage}>
       <ClassroomTypesPage />
     </PermissionGuard>
   ),
@@ -43,7 +43,7 @@ export const Route = createFileRoute(
     Promise.all([
       prefetch(
         context.queryClient,
-        orpc.navigator.classroomTypes.list.queryOptions()
+        orpc.campus.classroomTypes.list.queryOptions()
       ),
       prefetch(context.queryClient, orpc.navigator.graph.queryOptions()),
     ]),

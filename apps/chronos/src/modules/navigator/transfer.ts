@@ -5,6 +5,11 @@ import { asc, sql } from 'drizzle-orm';
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
 import {
+  building as buildingTable,
+  classroom as classroomTable,
+  classroomType as classroomTypeTable,
+} from '@/modules/campus/schema';
+import {
   navigatorCorridor,
   navigatorLift,
   navigatorStair,
@@ -16,11 +21,6 @@ import {
   type NavigatorTransfer,
   navigatorTransferSchema,
 } from '@/modules/navigator/utils/transfer';
-import {
-  building as buildingTable,
-  classroom as classroomTable,
-  classroomType as classroomTypeTable,
-} from '@/modules/timetable/schema';
 import { base } from '@/orpc';
 import { badRequest } from '@/utils/http';
 

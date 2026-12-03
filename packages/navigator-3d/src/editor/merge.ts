@@ -1,8 +1,8 @@
-import type { Building } from '@filcdev/api/domains/navigator/building';
+import type { Building } from '@filcdev/api/domains/campus/building';
 import type {
   Classroom,
   ClassroomRow,
-} from '@filcdev/api/domains/navigator/classroom';
+} from '@filcdev/api/domains/campus/classroom';
 import type { Corridor } from '@filcdev/api/domains/navigator/corridor';
 import type { FullGraph } from '@filcdev/api/domains/navigator/graph';
 import type { Lift } from '@filcdev/api/domains/navigator/lift';

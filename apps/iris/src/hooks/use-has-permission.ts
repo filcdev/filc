@@ -1,7 +1,8 @@
 import { permissions } from '@filcdev/api/permissions';
 
 export const ADMIN_UI_PERMISSIONS = [
-  permissions.importTimetable,
+  permissions.timetableEdit,
+  permissions.timetablePublish,
   permissions.substitutionCreate,
   permissions.movedLessonCreate,
   permissions.announcementsCreate,

@@ -1,5 +1,6 @@
 import { activityLogSchema } from '@/modules/activity-log/schema';
 import { bugReportSchema } from '@/modules/bug-report/schema';
+import { campusSchema } from '@/modules/campus/schema';
 import { doorlockSchema } from '@/modules/doorlock/schema';
 import { kioskSchema } from '@/modules/kiosk/schema';
 import { navigatorSchema } from '@/modules/navigator/schema';
@@ -25,6 +26,7 @@ import { wifiSchema } from '@/modules/wifi/schema';
 export const moduleSchemas = {
   ...activityLogSchema,
   ...bugReportSchema,
+  ...campusSchema,
   ...doorlockSchema,
   ...kioskSchema,
   ...navigatorSchema,

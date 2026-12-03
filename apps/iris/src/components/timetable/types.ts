@@ -23,7 +23,7 @@ export type TeacherItem = Awaited<
 >['items'][number];
 
 export type ClassroomItem = Awaited<
-  ReturnType<typeof api.timetable.classrooms.getAll>
+  ReturnType<typeof api.campus.classrooms.list>
 >['items'][number];
 
 export type LessonItem = Awaited<

@@ -40,10 +40,7 @@ export const Route = createFileRoute('/_private/admin/navigator/lifts')({
   loader: ({ context }) =>
     Promise.all([
       prefetch(context.queryClient, orpc.navigator.lifts.list.queryOptions()),
-      prefetch(
-        context.queryClient,
-        orpc.navigator.buildings.list.queryOptions()
-      ),
+      prefetch(context.queryClient, orpc.campus.buildings.list.queryOptions()),
       prefetch(context.queryClient, orpc.navigator.graph.queryOptions()),
     ]),
 });

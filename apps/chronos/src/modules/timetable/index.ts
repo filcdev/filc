@@ -16,7 +16,6 @@ import {
   timetable,
 } from '@/modules/timetable/schema';
 import { getActiveTimetableId } from '@/modules/timetable/utils/active';
-import { cleanupOrphanedCohorts } from '@/modules/timetable/utils/cleanup';
 import { remapSubstitutionLessonsToTimetable } from '@/modules/timetable/utils/remap-substitutions';
 import { base } from '@/orpc';
 import { toDateOnlyString } from '@/utils/date';
@@ -35,7 +34,7 @@ export const getLatestValidTimetable =
   base.timetable.timetables.latestValid.handler(async () => {
     const activeId = await getActiveTimetableId();
     if (!activeId) {
-      throw notFound('No valid timetable found.');
+      return null;
     }
 
     const [latestValidTimetable] = await db
@@ -44,11 +43,7 @@ export const getLatestValidTimetable =
       .where(eq(timetable.id, activeId))
       .limit(1);
 
-    if (!latestValidTimetable) {
-      throw notFound('No valid timetable found.');
-    }
-
-    return latestValidTimetable;
+    return latestValidTimetable ?? null;
   });
 
 export const getAllValidTimetables = base.timetable.timetables.valid.handler(
@@ -60,6 +55,7 @@ export const getAllValidTimetables = base.timetable.timetables.valid.handler(
       .from(timetable)
       .where(
         and(
+          eq(timetable.status, 'published'),
           lte(timetable.validFrom, today),
           or(isNull(timetable.validTo), gte(timetable.validTo, today))
         )
@@ -70,7 +66,7 @@ export const getAllValidTimetables = base.timetable.timetables.valid.handler(
 );
 
 export const updateTimetable = base.timetable.timetables.update
-  .use(requireAuthorization(permissions.importTimetable))
+  .use(requireAuthorization(permissions.timetableEdit))
   .handler(async ({ input }) => {
     const { id, ...body } = input;
 
@@ -104,7 +100,7 @@ export const updateTimetable = base.timetable.timetables.update
   });
 
 export const deleteTimetable = base.timetable.timetables.delete
-  .use(requireAuthorization(permissions.importTimetable))
+  .use(requireAuthorization(permissions.timetablePublish))
   .handler(async ({ input }) => {
     const { id } = input;
 
@@ -205,7 +201,7 @@ export const deleteTimetable = base.timetable.timetables.delete
   });
 
 export const previewDeleteTimetable = base.timetable.timetables.previewDelete
-  .use(requireAuthorization(permissions.importTimetable))
+  .use(requireAuthorization(permissions.timetablePublish))
   .handler(async ({ input }) => {
     const { id } = input;
 
@@ -323,12 +319,3 @@ export const previewDeleteTimetable = base.timetable.timetables.previewDelete
       },
     };
   });
-
-export const cleanupOrphanedCohortsHandler =
-  base.timetable.timetables.cleanupOrphanedCohorts
-    .use(requireAuthorization(permissions.importTimetable))
-    .handler(async () => {
-      const result = await cleanupOrphanedCohorts();
-
-      return result;
-    });

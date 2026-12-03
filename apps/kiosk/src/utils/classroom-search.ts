@@ -1,4 +1,4 @@
-import type { ClassroomRow } from '@filcdev/api/domains/navigator/classroom';
+import type { ClassroomRow } from '@filcdev/api/domains/campus/classroom';
 import type { FullGraph } from '@filcdev/api/domains/navigator/graph';
 
 /** Combining diacritical marks, stripped after NFD. */

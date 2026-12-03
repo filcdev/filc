@@ -1,10 +1,17 @@
 import { oc } from '@orpc/contract';
+import z from 'zod';
 
 import { cohortSelectSchema } from '../../domains/cohort';
 import { listResponse } from '../../domains/list';
 import { getCohortsForTimetableParamsSchema } from '../../domains/timetable/cohort';
 import {
+  createGroupSchema,
+  groupParamsSchema,
+  updateGroupSchema,
+} from '../../domains/timetable/division';
+import {
   getGroupsForCohortParamsSchema,
+  groupAdminSchema,
   groupResponseSchema,
   selectGroupPayloadSchema,
   selectGroupRequestSchema,
@@ -69,6 +76,33 @@ export const peopleContract = {
       .output(listResponse(cohortSelectSchema)),
   },
   groups: {
+    create: oc
+      .route(
+        filcRoute({
+          auth: true,
+          description: 'Create a group in a division.',
+          method: 'POST',
+          operationId: 'postTimetableGroups',
+          path: '/timetable/groups',
+          tags: ['Group'],
+          successStatus: 201,
+        })
+      )
+      .input(createGroupSchema)
+      .output(groupAdminSchema),
+    delete: oc
+      .route(
+        filcRoute({
+          auth: true,
+          description: 'Delete a group.',
+          method: 'DELETE',
+          operationId: 'deleteTimetableGroupsById',
+          path: '/timetable/groups/{id}',
+          tags: ['Group'],
+        })
+      )
+      .input(groupParamsSchema)
+      .output(z.object({ id: z.uuid() })),
     getForCohort: oc
       .route(
         filcRoute({
@@ -96,6 +130,19 @@ export const peopleContract = {
       )
       .input(selectGroupRequestSchema)
       .output(selectGroupPayloadSchema),
+    update: oc
+      .route(
+        filcRoute({
+          auth: true,
+          description: 'Update a group.',
+          method: 'PUT',
+          operationId: 'putTimetableGroupsById',
+          path: '/timetable/groups/{id}',
+          tags: ['Group'],
+        })
+      )
+      .input(updateGroupSchema)
+      .output(groupAdminSchema),
   },
   periods: {
     getAll: oc

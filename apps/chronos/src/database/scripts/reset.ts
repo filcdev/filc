@@ -8,6 +8,7 @@ import { db } from '@/database/index';
 import { apiKeySchema } from '@/database/schema/api-keys';
 import { authenticationSchema } from '@/database/schema/authentication';
 import { authorizationSchema } from '@/database/schema/authorization';
+import { campusSchema } from '@/modules/campus/schema';
 import { doorlockSchema } from '@/modules/doorlock/schema';
 import { timetableSchema } from '@/modules/timetable/schema';
 import { wifiSchema } from '@/modules/wifi/schema';
@@ -40,6 +41,7 @@ const reset = async () => {
     ...(nukeAuth ? authenticationSchema : {}),
     ...(nukeAuth ? authorizationSchema : {}),
     ...(nukeAuth ? apiKeySchema : {}),
+    ...campusSchema,
     ...doorlockSchema,
     ...timetableSchema,
     ...wifiSchema,

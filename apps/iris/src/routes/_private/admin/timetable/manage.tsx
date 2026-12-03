@@ -22,8 +22,6 @@ import {
   Calendar,
   CalendarCheck,
   CalendarClock,
-  Eraser,
-  FileUp,
   Pen,
   RefreshCw,
   Trash,
@@ -34,11 +32,9 @@ import { useTranslation } from 'react-i18next';
 import { StatCard } from '@/components/admin/stat-card';
 import { TableHeaderRow } from '@/components/admin/table-header-row';
 import { TimetableEditDialog } from '@/components/admin/timetable-edit-dialog';
-import { TimetableImportDialog } from '@/components/admin/timetable-import-dialog';
 import { PermissionGuard } from '@/components/util/permission-guard';
 import {
   type TimetableRow,
-  useCleanupOrphanedCohorts,
   useDeletePreview,
   useDeleteTimetable,
   useTimetables,
@@ -47,7 +43,7 @@ import { orpc, prefetch } from '@/utils/orpc';
 
 export const Route = createFileRoute('/_private/admin/timetable/manage')({
   component: () => (
-    <PermissionGuard permission={permissions.importTimetable}>
+    <PermissionGuard permission={permissions.timetableEdit}>
       <TimetableManagePage />
     </PermissionGuard>
   ),
@@ -160,10 +156,8 @@ function DeletePreviewContent({
 
 function TimetableManagePage() {
   const { t } = useTranslation();
-  const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [cleanupDialogOpen, setCleanupDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<TimetableRow | null>(null);
   const [itemToDelete, setItemToDelete] = useState<TimetableRow | null>(null);
 
@@ -177,8 +171,6 @@ function TimetableManagePage() {
       setItemToDelete(null);
     },
   });
-
-  const cleanupMutation = useCleanupOrphanedCohorts();
 
   const formatDate = (date: string | null) => {
     if (!date) {
@@ -209,23 +201,10 @@ function TimetableManagePage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-4">
-        <Button
-          disabled={cleanupMutation.isPending}
-          onClick={() => setCleanupDialogOpen(true)}
-          size="sm"
-          variant="outline"
-        >
-          <Eraser className="h-4 w-4" />
-          {t('timetable.clean')}
-        </Button>
         <div className="ml-auto flex items-center gap-2">
           <Button onClick={() => timetablesQuery.refetch()} variant="outline">
             <RefreshCw className="h-4 w-4" />
             {t('timetable.refresh')}
-          </Button>
-          <Button onClick={() => setImportDialogOpen(true)}>
-            <FileUp className="h-4 w-4" />
-            {t('timetable.import')}
           </Button>
         </div>
       </div>
@@ -317,11 +296,6 @@ function TimetableManagePage() {
         </div>
       )}
 
-      <TimetableImportDialog
-        onOpenChange={setImportDialogOpen}
-        open={importDialogOpen}
-      />
-
       <TimetableEditDialog
         item={selectedItem}
         key={`${editDialogOpen ? 'open' : 'closed'}:${selectedItem?.id ?? 'new'}`}
@@ -365,37 +339,6 @@ function TimetableManagePage() {
               {deleteMutation.isPending
                 ? t('common.deleting')
                 : t('common.delete')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog onOpenChange={setCleanupDialogOpen} open={cleanupDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('timetable.cleanupConfirmTitle')}</DialogTitle>
-            <DialogDescription>
-              {t('timetable.cleanupConfirmDescription')}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              onClick={() => setCleanupDialogOpen(false)}
-              variant="outline"
-            >
-              {t('common.cancel')}
-            </Button>
-            <Button
-              disabled={cleanupMutation.isPending}
-              onClick={() => {
-                cleanupMutation.mutate(undefined);
-                setCleanupDialogOpen(false);
-              }}
-              variant="destructive"
-            >
-              {cleanupMutation.isPending
-                ? t('common.deleting')
-                : t('timetable.clean')}
             </Button>
           </DialogFooter>
         </DialogContent>

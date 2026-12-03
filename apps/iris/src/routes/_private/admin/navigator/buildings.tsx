@@ -1,4 +1,4 @@
-import type { Building } from '@filcdev/api/domains/navigator/building';
+import type { Building } from '@filcdev/api/domains/campus/building';
 import { permissions } from '@filcdev/api/permissions';
 import { Badge } from '@filcdev/ui/components/badge';
 import { Button } from '@filcdev/ui/components/button';
@@ -32,16 +32,13 @@ const loadEditorView3D = () => import('@filcdev/navigator-3d/editor-view');
 
 export const Route = createFileRoute('/_private/admin/navigator/buildings')({
   component: () => (
-    <PermissionGuard permission={permissions.navigatorManage}>
+    <PermissionGuard permission={permissions.campusManage}>
       <BuildingsPage />
     </PermissionGuard>
   ),
   loader: ({ context }) =>
     Promise.all([
-      prefetch(
-        context.queryClient,
-        orpc.navigator.buildings.list.queryOptions()
-      ),
+      prefetch(context.queryClient, orpc.campus.buildings.list.queryOptions()),
       prefetch(context.queryClient, orpc.navigator.graph.queryOptions()),
     ]),
 });

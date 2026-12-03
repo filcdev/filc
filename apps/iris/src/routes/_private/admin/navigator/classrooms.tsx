@@ -40,20 +40,14 @@ const loadEditorView3D = () => import('@filcdev/navigator-3d/editor-view');
 
 export const Route = createFileRoute('/_private/admin/navigator/classrooms')({
   component: () => (
-    <PermissionGuard permission={permissions.navigatorManage}>
+    <PermissionGuard permission={permissions.campusManage}>
       <ClassroomsPage />
     </PermissionGuard>
   ),
   loader: ({ context }) =>
     Promise.all([
-      prefetch(
-        context.queryClient,
-        orpc.navigator.classrooms.list.queryOptions()
-      ),
-      prefetch(
-        context.queryClient,
-        orpc.navigator.buildings.list.queryOptions()
-      ),
+      prefetch(context.queryClient, orpc.campus.classrooms.list.queryOptions()),
+      prefetch(context.queryClient, orpc.campus.buildings.list.queryOptions()),
       prefetch(context.queryClient, orpc.navigator.graph.queryOptions()),
     ]),
 });

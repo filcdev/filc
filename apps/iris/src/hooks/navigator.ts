@@ -13,7 +13,7 @@ import type { MutationCallbacks } from './types';
  * timetable imported, and those have no campus capacity or type until someone
  * places them on the map: only the graph normalizes those two away.
  */
-export type { ClassroomRow } from '@filcdev/api/domains/navigator/classroom';
+export type { ClassroomRow } from '@filcdev/api/domains/campus/classroom';
 
 /** The whole campus in one payload; the canvas builds its scene from this. */
 export function useNavigatorGraph() {
@@ -23,7 +23,7 @@ export function useNavigatorGraph() {
 /** All campus buildings. */
 export function useBuildings() {
   return useQuery({
-    ...orpc.navigator.buildings.list.queryOptions(),
+    ...orpc.campus.buildings.list.queryOptions(),
     select: (payload) => payload.items,
   });
 }
@@ -31,7 +31,7 @@ export function useBuildings() {
 /** All classroom categories. */
 export function useClassroomTypes() {
   return useQuery({
-    ...orpc.navigator.classroomTypes.list.queryOptions(),
+    ...orpc.campus.classroomTypes.list.queryOptions(),
     select: (payload) => payload.items,
   });
 }
@@ -39,7 +39,7 @@ export function useClassroomTypes() {
 /** All classrooms, including the ones the campus has not placed yet. */
 export function useClassrooms() {
   return useQuery({
-    ...orpc.navigator.classrooms.list.queryOptions(),
+    ...orpc.campus.classrooms.list.queryOptions(),
     select: (payload) => payload.items,
   });
 }
@@ -103,13 +103,13 @@ export function useCreateBuilding({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.buildings.create.mutationOptions({
+    orpc.campus.buildings.create.mutationOptions({
       onError: (error: Error) => {
         toast.error(error.message || t('navigator.createError'));
       },
       onSuccess: () => {
         toast.success(t('navigator.createSuccess'));
-        invalidate([orpc.navigator.buildings.list.key()]);
+        invalidate([orpc.campus.buildings.list.key()]);
         onSaved?.();
       },
     })
@@ -121,13 +121,13 @@ export function useUpdateBuilding({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.buildings.update.mutationOptions({
+    orpc.campus.buildings.update.mutationOptions({
       onError: (error: Error) => {
         toast.error(error.message || t('navigator.updateError'));
       },
       onSuccess: () => {
         toast.success(t('navigator.updateSuccess'));
-        invalidate([orpc.navigator.buildings.list.key()]);
+        invalidate([orpc.campus.buildings.list.key()]);
         onSaved?.();
       },
     })
@@ -142,7 +142,7 @@ export function useDeleteBuilding({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.buildings.delete.mutationOptions({
+    orpc.campus.buildings.delete.mutationOptions({
       onError: (error) => {
         // The 409 ("Building still has rooms; delete them first") is the
         // expected refusal; show it translated, fall back to backend otherwise.
@@ -155,8 +155,8 @@ export function useDeleteBuilding({ onSaved }: MutationCallbacks = {}) {
       onSuccess: () => {
         toast.success(t('navigator.deleteSuccess'));
         invalidate([
-          orpc.navigator.buildings.list.key(),
-          orpc.navigator.classrooms.list.key(),
+          orpc.campus.buildings.list.key(),
+          orpc.campus.classrooms.list.key(),
           orpc.navigator.corridors.list.key(),
           orpc.navigator.lifts.list.key(),
           orpc.navigator.stairs.list.key(),
@@ -172,13 +172,13 @@ export function useCreateClassroomType({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.classroomTypes.create.mutationOptions({
+    orpc.campus.classroomTypes.create.mutationOptions({
       onError: (error: Error) => {
         toast.error(error.message || t('navigator.createError'));
       },
       onSuccess: () => {
         toast.success(t('navigator.createSuccess'));
-        invalidate([orpc.navigator.classroomTypes.list.key()]);
+        invalidate([orpc.campus.classroomTypes.list.key()]);
         onSaved?.();
       },
     })
@@ -190,13 +190,13 @@ export function useUpdateClassroomType({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.classroomTypes.update.mutationOptions({
+    orpc.campus.classroomTypes.update.mutationOptions({
       onError: (error: Error) => {
         toast.error(error.message || t('navigator.updateError'));
       },
       onSuccess: () => {
         toast.success(t('navigator.updateSuccess'));
-        invalidate([orpc.navigator.classroomTypes.list.key()]);
+        invalidate([orpc.campus.classroomTypes.list.key()]);
         onSaved?.();
       },
     })
@@ -208,15 +208,15 @@ export function useDeleteClassroomType({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.classroomTypes.delete.mutationOptions({
+    orpc.campus.classroomTypes.delete.mutationOptions({
       onError: (error: Error) => {
         toast.error(error.message || t('navigator.deleteError'));
       },
       onSuccess: () => {
         toast.success(t('navigator.deleteSuccess'));
         invalidate([
-          orpc.navigator.classroomTypes.list.key(),
-          orpc.navigator.classrooms.list.key(),
+          orpc.campus.classroomTypes.list.key(),
+          orpc.campus.classrooms.list.key(),
         ]);
         onSaved?.();
       },
@@ -229,13 +229,13 @@ export function useCreateClassroom({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.classrooms.create.mutationOptions({
+    orpc.campus.classrooms.create.mutationOptions({
       onError: (error: Error) => {
         toast.error(error.message || t('navigator.createError'));
       },
       onSuccess: () => {
         toast.success(t('navigator.createSuccess'));
-        invalidate([orpc.navigator.classrooms.list.key()]);
+        invalidate([orpc.campus.classrooms.list.key()]);
         onSaved?.();
       },
     })
@@ -247,13 +247,13 @@ export function useUpdateClassroom({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.classrooms.update.mutationOptions({
+    orpc.campus.classrooms.update.mutationOptions({
       onError: (error: Error) => {
         toast.error(error.message || t('navigator.updateError'));
       },
       onSuccess: () => {
         toast.success(t('navigator.updateSuccess'));
-        invalidate([orpc.navigator.classrooms.list.key()]);
+        invalidate([orpc.campus.classrooms.list.key()]);
         onSaved?.();
       },
     })
@@ -265,13 +265,13 @@ export function useDeleteClassroom({ onSaved }: MutationCallbacks = {}) {
   const invalidate = useInvalidateNavigator();
   const { t } = useTranslation();
   return useMutation(
-    orpc.navigator.classrooms.delete.mutationOptions({
+    orpc.campus.classrooms.delete.mutationOptions({
       onError: (error: Error) => {
         toast.error(error.message || t('navigator.deleteError'));
       },
       onSuccess: () => {
         toast.success(t('navigator.deleteSuccess'));
-        invalidate([orpc.navigator.classrooms.list.key()]);
+        invalidate([orpc.campus.classrooms.list.key()]);
         onSaved?.();
       },
     })
@@ -547,9 +547,9 @@ export function useImportNavigator({ onSaved }: MutationCallbacks = {}) {
       onSuccess: () => {
         toast.success(t('navigator.transfer.importSuccess'));
         invalidate([
-          orpc.navigator.buildings.list.key(),
-          orpc.navigator.classroomTypes.list.key(),
-          orpc.navigator.classrooms.list.key(),
+          orpc.campus.buildings.list.key(),
+          orpc.campus.classroomTypes.list.key(),
+          orpc.campus.classrooms.list.key(),
           orpc.navigator.corridors.list.key(),
           orpc.navigator.lifts.list.key(),
           orpc.navigator.stairs.list.key(),

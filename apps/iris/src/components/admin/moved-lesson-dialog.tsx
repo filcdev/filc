@@ -331,7 +331,7 @@ function resolveRoomModeSlot(
 type RoomOption = { disabled: boolean; label: string; value: string };
 
 function buildRoomOptions(params: {
-  availableClassrooms?: ClassroomItem[];
+  availableClassrooms?: Array<{ id: string }>;
   availabilityKnown: boolean;
   classrooms: ClassroomItem[];
   isStoredSlot: boolean;

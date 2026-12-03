@@ -1,8 +1,14 @@
-import { importContract } from './import';
+import { constraintsContract } from './constraints';
+import { curriculumContract } from './curriculum';
+import { divisionsContract } from './divisions';
+import { generationContract } from './generation';
 import { lessonsContract } from './lessons';
 import { movedLessonsContract } from './moved-lessons';
 import { peopleContract } from './people';
+import { placementsContract } from './placements';
+import { settingsContract } from './settings';
 import { substitutionsContract } from './substitutions';
+import { timeOffContract } from './timeoff';
 import { timetablesContract } from './timetables';
 
 /**
@@ -12,9 +18,15 @@ import { timetablesContract } from './timetables';
  */
 export const timetableContract = {
   ...timetablesContract,
-  ...importContract,
   ...peopleContract,
   ...lessonsContract,
   ...substitutionsContract,
   ...movedLessonsContract,
+  ...curriculumContract,
+  ...divisionsContract,
+  ...placementsContract,
+  ...timeOffContract,
+  ...constraintsContract,
+  ...generationContract,
+  ...settingsContract,
 };

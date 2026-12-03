@@ -1,4 +1,4 @@
-import type { Building } from '@filcdev/api/domains/navigator/building';
+import type { Building } from '@filcdev/api/domains/campus/building';
 import type { Corridor } from '@filcdev/api/domains/navigator/corridor';
 // oxlint-disable-next-line import/no-namespace -- three.js namespace is its public API
 import * as THREE from 'three';

@@ -1,10 +1,10 @@
+import type { ClassroomRow } from '@filcdev/api/domains/campus/classroom';
 import {
   DEFAULT_IDLE_RESET_SECONDS,
   DEFAULT_PETRIK_NEWS_DWELL_SECONDS,
   DEFAULT_PETRIK_NEWS_ENABLED,
   DEFAULT_PETRIK_NEWS_IDLE_SECONDS,
 } from '@filcdev/api/domains/kiosk/config';
-import type { ClassroomRow } from '@filcdev/api/domains/navigator/classroom';
 import type { MyLocation } from '@filcdev/api/domains/navigator/my-location';
 import type {
   IsolatedFloor,

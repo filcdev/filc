@@ -4,23 +4,24 @@ import { asc, eq } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
+import { classroomType as classroomTypeTable } from '@/modules/campus/schema';
 import { isReferencedRowError } from '@/modules/navigator/utils/errors';
-import { classroomType as classroomTypeTable } from '@/modules/timetable/schema';
 import { base } from '@/orpc';
 import { conflict, notFound } from '@/utils/http';
 
-export const listClassroomTypesRoute =
-  base.navigator.classroomTypes.list.handler(async () => {
+export const listClassroomTypesRoute = base.campus.classroomTypes.list.handler(
+  async () => {
     const classroomTypes = await db
       .select()
       .from(classroomTypeTable)
       .orderBy(asc(classroomTypeTable.name));
 
     return { items: classroomTypes, total: classroomTypes.length };
-  });
+  }
+);
 
-export const createClassroomTypeRoute = base.navigator.classroomTypes.create
-  .use(requireAuthorization(permissions.navigatorManage))
+export const createClassroomTypeRoute = base.campus.classroomTypes.create
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const [classroomType] = await db
       .insert(classroomTypeTable)
@@ -36,8 +37,8 @@ export const createClassroomTypeRoute = base.navigator.classroomTypes.create
     return classroomType;
   });
 
-export const updateClassroomTypeRoute = base.navigator.classroomTypes.update
-  .use(requireAuthorization(permissions.navigatorManage))
+export const updateClassroomTypeRoute = base.campus.classroomTypes.update
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const { id, ...payload } = input;
 
@@ -62,8 +63,8 @@ export const updateClassroomTypeRoute = base.navigator.classroomTypes.update
     return classroomType;
   });
 
-export const deleteClassroomTypeRoute = base.navigator.classroomTypes.delete
-  .use(requireAuthorization(permissions.navigatorManage))
+export const deleteClassroomTypeRoute = base.campus.classroomTypes.delete
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const { id } = input;
 

@@ -94,7 +94,7 @@ function useAdminMenuCategories(): MenuCategory[] {
         items: [
           {
             icon: List,
-            permission: permissions.importTimetable,
+            permission: permissions.timetableEdit,
             title: t('timetable.manage'),
             url: '/admin/timetable/manage',
           },
@@ -226,19 +226,19 @@ function useAdminMenuCategories(): MenuCategory[] {
           },
           {
             icon: Building2,
-            permission: permissions.navigatorManage,
+            permission: permissions.campusManage,
             title: t('navigator.buildings.title'),
             url: '/admin/navigator/buildings',
           },
           {
             icon: Palette,
-            permission: permissions.navigatorManage,
+            permission: permissions.campusManage,
             title: t('navigator.classroomTypes.title'),
             url: '/admin/navigator/classroom-types',
           },
           {
             icon: DoorOpen,
-            permission: permissions.navigatorManage,
+            permission: permissions.campusManage,
             title: t('navigator.classrooms.title'),
             url: '/admin/navigator/classrooms',
           },

@@ -23,7 +23,7 @@ export const Route = createFileRoute('/_public/')({
       ),
       prefetch(queryClient, orpc.timetable.timetables.list.queryOptions()),
       prefetch(queryClient, orpc.timetable.teachers.getAll.queryOptions()),
-      prefetch(queryClient, orpc.timetable.classrooms.getAll.queryOptions()),
+      prefetch(queryClient, orpc.campus.classrooms.list.queryOptions()),
     ]);
     const timetableId =
       new URLSearchParams(location.searchStr).get('timetable') ??

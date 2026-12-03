@@ -76,7 +76,7 @@ export const Route = createFileRoute('/_private/admin/timetable/moved-lessons')(
         ),
         prefetch(
           context.queryClient,
-          orpc.timetable.classrooms.getAll.queryOptions()
+          orpc.campus.classrooms.list.queryOptions()
         ),
       ]),
   }

@@ -1,3 +1,8 @@
+import type {
+  GenerationSubset,
+  PlannedPlacement,
+  Violation,
+} from '@filcdev/timetable';
 import { sql } from 'drizzle-orm';
 import {
   bit,
@@ -6,24 +11,95 @@ import {
   doublePrecision,
   index,
   integer,
+  jsonb,
   type PgColumn,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
   time,
+  timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 
 import { timestamps } from '@/database/helpers';
 import { user } from '@/database/schema/authentication';
+import { classroom, classroomType } from '@/modules/campus/schema';
 
-export const timetable = pgTable('timetable', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  validFrom: date('valid_from'),
-  validTo: date('valid_to'),
-  ...timestamps,
-});
+export const timetableStatus = pgEnum('timetable_status', [
+  'draft',
+  'published',
+  'archived',
+]);
+
+export const timeOffScope = pgEnum('time_off_scope', [
+  'class',
+  'teacher',
+  'subject',
+  'room',
+]);
+
+export const timeOffState = pgEnum('time_off_state', ['maybe', 'forbidden']);
+
+export const constraintScopeType = pgEnum('constraint_scope_type', [
+  'school',
+  'teacher',
+  'class',
+  'subject',
+  'room',
+  'lesson',
+]);
+
+export const generationStatus = pgEnum('generation_status', [
+  'queued',
+  'running',
+  'done',
+  'failed',
+  'cancelled',
+]);
+
+export const generationMode = pgEnum('generation_mode', [
+  'normal',
+  'draft',
+  'test',
+]);
+
+export const generationComplexity = pgEnum('generation_complexity', [
+  'normal',
+  'large',
+  'max',
+]);
+
+// The campus owns the rooms and buildings; re-exported here so the timetable's
+// own importers keep reading them from the module they belong to.
+export { building, classroom, classroomType } from '@/modules/campus/schema';
+
+export const timetable = pgTable(
+  'timetable',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    status: timetableStatus('status').notNull().default('draft'),
+    validFrom: date('valid_from'),
+    validTo: date('valid_to'),
+    /** The published timetable a draft was copied from. */
+    sourceTimetableId: text('source_timetable_id'),
+    /** Optimistic lock for placement saves. */
+    version: integer('version').notNull().default(0),
+    /** Hard edit lock: one editor at a time. Null when free. */
+    editLockUserId: uuid('edit_lock_user_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    editLockAcquiredAt: timestamp('edit_lock_acquired_at'),
+    editLockHeartbeatAt: timestamp('edit_lock_heartbeat_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('timetable_status_idx').on(t.status),
+    index('timetable_source_timetable_id_idx').on(t.sourceTimetableId),
+  ]
+);
 
 export const period = pgTable('period', {
   endTime: time('end_time').notNull(),
@@ -75,6 +151,8 @@ export const teacher = pgTable(
     // and turn substituted lessons into "cancelled" on every client.
     id: text('id').primaryKey(),
     email: text('email'),
+    /** Card colour. Null = deterministic from the id. */
+    color: text('color'),
     firstName: text('first_name').notNull(),
     gender: bit({ dimensions: 1 }),
     lastName: text('last_name').notNull(),
@@ -86,90 +164,63 @@ export const teacher = pgTable(
   (t) => [index('teacher_user_id_idx').on(t.userId)]
 );
 
-// `building` and `classroom` are shared with the campus model: the Navigator
-// columns they carry, and the classroom columns themselves, keep the upstream
-// snake_case field names as their TypeScript property names, because selected
-// rows are served to the kiosk and the 3D editor as the wire shape verbatim.
-
-export const building = pgTable('building', {
-  description: text('description').notNull().default(''),
-  id: text('id').primaryKey(),
-  /** Whether the campus has placed this building on the map. */
-  mapped: boolean('mapped').notNull().default(false),
-  name: text('name').notNull(),
-  x: doublePrecision('x').notNull().default(0),
-  y: doublePrecision('y').notNull().default(0),
-});
-
-/** A classroom category; `colorhex` is the fill colour used in the 3D views. */
-export const classroomType = pgTable('classroom_type', {
-  colorhex: text('colorhex').notNull(),
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  ...timestamps,
-});
-
-/**
- * A room on a storey of a building. Geometry is `doublePrecision` because the
- * 3D editor allows free rotation and free resizing; `type_id` and `capacity`
- * are nullable because the timetable import creates rooms before anyone has
- * placed them, and only placed rooms (`mapped`) reach the campus graph.
- */
-export const classroom = pgTable(
-  'classroom',
+export const cohort = pgTable(
+  'cohort',
   {
-    building_id: text('building_id')
-      .notNull()
-      .references(() => building.id),
-    capacity: integer('capacity'),
-    description: text('description').notNull().default(''),
+    // TODO: review if we need to store multiple classrooms
+    classroomIds: text('classroom_ids').array(),
     id: text('id').primaryKey(),
-    mapped: boolean('mapped').notNull().default(false),
     name: text('name').notNull(),
-    rotation: doublePrecision('rotation').notNull().default(0),
-    short: text('short').notNull().default(''),
-    size_x: doublePrecision('size_x').notNull().default(6),
-    size_y: doublePrecision('size_y').notNull().default(6),
-    size_z: doublePrecision('size_z').notNull().default(3),
-    storey: integer('storey').notNull().default(0),
-    type_id: text('type_id').references(() => classroomType.id, {
-      onDelete: 'restrict',
+    schoolYear: integer('school_year').notNull(),
+    short: text('short').notNull(),
+    teacherId: text('teacher_id').references(() => teacher.id),
+    timetableId: text('timetable_id').references(() => timetable.id, {
+      onDelete: 'set null',
     }),
-    x: doublePrecision('x').notNull().default(0),
-    y: doublePrecision('y').notNull().default(0),
+    // TODO: review if school uses this
+    // grade: integer('grade').notNull();
+  },
+  (t) => [index('cohort_school_year_idx').on(t.schoolYear)]
+);
+
+export const division = pgTable(
+  'division',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    cohortId: text('cohort_id')
+      .notNull()
+      .references(() => cohort.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    /** Display and generation order. */
+    order: integer('order').notNull().default(0),
+    ...timestamps,
   },
   (t) => [
-    index('classroom_building_id_idx').on(t.building_id),
-    index('classroom_type_id_idx').on(t.type_id),
+    unique('division_cohort_name_unique').on(t.cohortId, t.name),
+    index('division_cohort_id_idx').on(t.cohortId),
   ]
 );
 
-export const cohort = pgTable('cohort', {
-  // TODO: review if we need to store multiple classrooms
-  classroomIds: text('classroom_ids').array(),
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  short: text('short').notNull(),
-  teacherId: text('teacher_id').references(() => teacher.id),
-  timetableId: text('timetable_id').references(() => timetable.id, {
-    onDelete: 'set null',
-  }),
-  // TODO: review if school uses this
-  // grade: integer('grade').notNull();
-});
-
-export const cohortGroup = pgTable('group', {
-  cohortId: text('cohort_id').references(() => cohort.id, {
-    onDelete: 'set null',
-  }),
-  divisionTag: text('division_tag'),
-  entireClass: boolean('entire_class').notNull(),
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  // TODO: review if school uses this
-  studentCount: integer('student_count').notNull(),
-  teacherId: text('teacher_id').references(() => teacher.id),
-});
+export const cohortGroup = pgTable(
+  'group',
+  {
+    cohortId: text('cohort_id').references(() => cohort.id, {
+      onDelete: 'set null',
+    }),
+    divisionId: uuid('division_id').references(() => division.id, {
+      onDelete: 'set null',
+    }),
+    divisionTag: text('division_tag'),
+    entireClass: boolean('entire_class').notNull(),
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    order: integer('order').notNull().default(0),
+    // TODO: review if school uses this
+    studentCount: integer('student_count').notNull(),
+    teacherId: text('teacher_id').references(() => teacher.id),
+  },
+  (t) => [index('group_division_id_idx').on(t.divisionId)]
+);
 
 export const userGroup = pgTable(
   'user_group',
@@ -188,34 +239,104 @@ export const userGroup = pgTable(
   ]
 );
 
-export const lesson = pgTable('lesson', {
-  classroomIds: text('classroom_ids').array(),
-  dayDefinitionId: text('day_definition_id')
-    .notNull()
-    .references(() => dayDefinition.id),
-  groupsIds: text('group_ids').array(),
-  id: text('id').primaryKey(),
-  periodId: text('period_id')
-    .notNull()
-    .references(() => period.id),
-  periodsPerWeek: integer('periods_per_week').notNull(),
-  subjectId: text('subject_id').references(() => subject.id),
-  teacherIds: text('teacher_ids').array(),
-  termDefinitionId: text('term_definition_id')
-    // .notNull()
-    .references(() => termDefinition.id),
-  timetableId: text('timetable_id')
-    .references(() => timetable.id, {
-      onDelete: 'cascade',
-    })
-    .notNull(),
-  weeksDefinitionId: text('weeks_definition_id')
-    .notNull()
-    .references(() => weekDefinition.id),
-  // TODO: figure out if we need this
-  // TLDR: We don't need this.
-  // capacity: integer('capacity').notNull(),
-});
+export const lessonRequirement = pgTable(
+  'lesson_requirement',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    schoolYear: integer('school_year').notNull(),
+    subjectId: text('subject_id')
+      .notNull()
+      .references(() => subject.id, { onDelete: 'cascade' }),
+    cohortIds: text('cohort_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    groupIds: text('group_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** May be empty: aSc allows lessons without a teacher (shown pink). */
+    teacherIds: text('teacher_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** `[2,2,1]`. The weekly load is the sum. */
+    blockLengths: integer('block_lengths')
+      .array()
+      .notNull()
+      .default(sql`'{1}'::integer[]`),
+    weeksDefinitionId: text('weeks_definition_id')
+      .notNull()
+      .references(() => weekDefinition.id),
+    /** Room rules; all empty means "any room or none". */
+    allowedClassroomIds: text('allowed_classroom_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    requiredRoomTypeId: text('required_room_type_id').references(
+      () => classroomType.id,
+      { onDelete: 'set null' }
+    ),
+    minCapacity: integer('min_capacity'),
+    /** Optional hard pin, both or neither. */
+    pinnedDayId: text('pinned_day_id').references(() => dayDefinition.id),
+    pinnedPeriodId: text('pinned_period_id').references(() => period.id),
+    priority: integer('priority').notNull().default(5),
+    notes: text('notes'),
+    ...timestamps,
+  },
+  (t) => [
+    index('lesson_requirement_school_year_idx').on(t.schoolYear),
+    index('lesson_requirement_subject_id_idx').on(t.subjectId),
+    index('lesson_requirement_cohort_ids_idx').using('gin', t.cohortIds),
+    index('lesson_requirement_teacher_ids_idx').using('gin', t.teacherIds),
+  ]
+);
+
+export const lesson = pgTable(
+  'lesson',
+  {
+    classroomIds: text('classroom_ids').array(),
+    dayDefinitionId: text('day_definition_id')
+      .notNull()
+      .references(() => dayDefinition.id),
+    groupsIds: text('group_ids').array(),
+    id: text('id').primaryKey(),
+    locked: boolean('locked').notNull().default(false),
+    periodId: text('period_id')
+      .notNull()
+      .references(() => period.id),
+    periodsPerWeek: integer('periods_per_week').notNull(),
+    requirementId: uuid('requirement_id'),
+    subjectId: text('subject_id').references(() => subject.id),
+    teacherIds: text('teacher_ids').array(),
+    termDefinitionId: text('term_definition_id')
+      // .notNull()
+      .references(() => termDefinition.id),
+    timetableId: text('timetable_id')
+      .references(() => timetable.id, {
+        onDelete: 'cascade',
+      })
+      .notNull(),
+    weeksDefinitionId: text('weeks_definition_id')
+      .notNull()
+      .references(() => weekDefinition.id),
+    // TODO: figure out if we need this
+    // TLDR: We don't need this.
+    // capacity: integer('capacity').notNull(),
+  },
+  (t) => [
+    index('lesson_timetable_slot_idx').on(
+      t.timetableId,
+      t.dayDefinitionId,
+      t.periodId
+    ),
+    index('lesson_requirement_id_idx').on(t.requirementId),
+    index('lesson_teacher_ids_idx').using('gin', t.teacherIds),
+    index('lesson_classroom_ids_idx').using('gin', t.classroomIds),
+    index('lesson_group_ids_idx').using('gin', t.groupsIds),
+  ]
+);
 
 export const cohortTimetableMtm = pgTable(
   'cohort_timetable_mtm',
@@ -243,8 +364,124 @@ export const lessonCohortMTM = pgTable(
       .references(() => lesson.id, { onDelete: 'cascade' })
       .notNull(),
   },
-  (t) => [primaryKey({ columns: [t.lessonId, t.cohortId] })]
+  (t) => [
+    primaryKey({ columns: [t.lessonId, t.cohortId] }),
+    index('lesson_cohort_mtm_cohort_id_idx').on(t.cohortId),
+  ]
 );
+
+export const timeOff = pgTable(
+  'time_off',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    scope: timeOffScope('scope').notNull(),
+    scopeId: text('scope_id').notNull(),
+    dayDefinitionId: text('day_definition_id')
+      .notNull()
+      .references(() => dayDefinition.id, { onDelete: 'cascade' }),
+    periodId: text('period_id')
+      .notNull()
+      .references(() => period.id, { onDelete: 'cascade' }),
+    weekDefinitionId: text('weeks_definition_id')
+      .notNull()
+      .references(() => weekDefinition.id),
+    state: timeOffState('state').notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    unique('time_off_unique').on(
+      t.scope,
+      t.scopeId,
+      t.dayDefinitionId,
+      t.periodId,
+      t.weekDefinitionId
+    ),
+    index('time_off_scope_idx').on(t.scope, t.scopeId),
+  ]
+);
+
+export const timetableConstraint = pgTable(
+  'timetable_constraint',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** Discriminates `params`; enumerated in `@filcdev/timetable`. */
+    kind: text('kind').notNull(),
+    scopeType: constraintScopeType('scope_type').notNull(),
+    scopeIds: text('scope_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** Typed per kind; zod-validated on write and on read. */
+    params: jsonb('params').$type<Record<string, unknown>>().notNull(),
+    /** true = hard, false = weighted soft and reported as relaxed. */
+    strict: boolean('strict').notNull().default(true),
+    enabled: boolean('enabled').notNull().default(true),
+    /** null = applies to both weeks. */
+    weekDefinitionId: text('weeks_definition_id').references(
+      () => weekDefinition.id,
+      { onDelete: 'set null' }
+    ),
+    note: text('note'),
+    ...timestamps,
+  },
+  (t) => [
+    index('timetable_constraint_kind_idx').on(t.kind),
+    index('timetable_constraint_scope_idx').on(t.scopeType, t.scopeIds),
+  ]
+);
+
+export const generationRun = pgTable(
+  'generation_run',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    timetableId: text('timetable_id')
+      .notNull()
+      .references(() => timetable.id, { onDelete: 'cascade' }),
+    /** The lock holder that may apply the result. */
+    userId: uuid('user_id').notNull(),
+    mode: generationMode('mode').notNull(),
+    complexity: generationComplexity('complexity').notNull(),
+    /** M1: subset selector, e.g. cohorts/teachers/rooms/subjects. */
+    subset: jsonb('subset').$type<GenerationSubset>().notNull(),
+    status: generationStatus('status').notNull().default('queued'),
+    progress: integer('progress').notNull().default(0),
+    /** Cards placed / total cards. */
+    placed: integer('placed').notNull().default(0),
+    total: integer('total').notNull().default(0),
+    bestFitness: doublePrecision('best_fitness'),
+    hardViolations: integer('hard_violations'),
+    /** Constraint ids that the result relaxes. */
+    relaxedConstraintIds: text('relaxed_constraint_ids')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    seed: integer('seed').notNull(),
+    baseVersion: integer('base_version').notNull(),
+    trace: jsonb('trace').$type<{ fitness: number; generation: number }[]>(),
+    result: jsonb('result').$type<PlannedPlacement[]>(),
+    violations: jsonb('violations').$type<Violation[]>(),
+    error: text('error'),
+    startedAt: timestamp('started_at'),
+    finishedAt: timestamp('finished_at'),
+    ...timestamps,
+  },
+  (t) => [
+    index('generation_run_timetable_id_idx').on(t.timetableId, t.createdAt),
+    index('generation_run_status_idx').on(t.status),
+  ]
+);
+
+export const timetableSetting = pgTable('timetable_setting', {
+  id: integer('id').primaryKey().default(1),
+  /** A double lesson may not span a break longer than this. */
+  longBreakMinutes: integer('long_break_minutes').notNull().default(15),
+  /** "Late" days start here for the teacher soft constraint. */
+  latePeriodThreshold: integer('late_period_threshold').notNull().default(8),
+  /** Defaults applied to a teacher with no explicit limit constraint. */
+  defaultTeacherMaxPerDay: integer('default_teacher_max_per_day'),
+  defaultTeacherMaxPerWeek: integer('default_teacher_max_per_week'),
+  ...timestamps,
+});
 
 export const substitution = pgTable('substitution', {
   comment: text('comment'),
@@ -311,15 +548,15 @@ export const movedLessonLessonMTM = pgTable(
 );
 
 export const timetableSchema = {
-  building,
-  classroom,
-  classroomType,
   cohort,
   cohortGroup,
   cohortTimetableMtm,
   dayDefinition,
+  division,
+  generationRun,
   lesson,
   lessonCohortMTM,
+  lessonRequirement,
   movedLesson,
   movedLessonLessonMTM,
   period,
@@ -328,7 +565,10 @@ export const timetableSchema = {
   substitutionLessonMTM,
   teacher,
   termDefinition,
+  timeOff,
   timetable,
+  timetableConstraint,
+  timetableSetting,
   userGroup,
   weekDefinition,
 };

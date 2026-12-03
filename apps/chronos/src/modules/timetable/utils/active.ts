@@ -1,4 +1,4 @@
-import { and, desc, gte, isNull, lte, or } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, lte, or } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { timetable } from '@/modules/timetable/schema';
@@ -14,6 +14,7 @@ export async function getTimetableIdForDate(
     .from(timetable)
     .where(
       and(
+        eq(timetable.status, 'published'),
         lte(timetable.validFrom, targetDate),
         or(isNull(timetable.validTo), gte(timetable.validTo, targetDate))
       )

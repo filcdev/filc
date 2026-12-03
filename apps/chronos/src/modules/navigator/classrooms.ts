@@ -4,16 +4,12 @@ import { asc, eq, sql } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
-import {
-  classroom as classroomTable,
-  cohort,
-  lesson,
-  movedLesson,
-} from '@/modules/timetable/schema';
+import { classroom as classroomTable } from '@/modules/campus/schema';
+import { cohort, lesson, movedLesson } from '@/modules/timetable/schema';
 import { base } from '@/orpc';
 import { conflict, notFound } from '@/utils/http';
 
-export const listClassroomsRoute = base.navigator.classrooms.list.handler(
+export const listClassroomsRoute = base.campus.classrooms.list.handler(
   async () => {
     const classrooms = await db
       .select()
@@ -24,8 +20,8 @@ export const listClassroomsRoute = base.navigator.classrooms.list.handler(
   }
 );
 
-export const createClassroomRoute = base.navigator.classrooms.create
-  .use(requireAuthorization(permissions.navigatorManage))
+export const createClassroomRoute = base.campus.classrooms.create
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const [classroom] = await db
       .insert(classroomTable)
@@ -41,8 +37,8 @@ export const createClassroomRoute = base.navigator.classrooms.create
     return classroom;
   });
 
-export const updateClassroomRoute = base.navigator.classrooms.update
-  .use(requireAuthorization(permissions.navigatorManage))
+export const updateClassroomRoute = base.campus.classrooms.update
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const { id, ...payload } = input;
 
@@ -68,8 +64,8 @@ export const updateClassroomRoute = base.navigator.classrooms.update
     return classroom;
   });
 
-export const deleteClassroomRoute = base.navigator.classrooms.delete
-  .use(requireAuthorization(permissions.navigatorManage))
+export const deleteClassroomRoute = base.campus.classrooms.delete
+  .use(requireAuthorization(permissions.campusManage))
   .handler(async ({ input }) => {
     const { id } = input;
 

@@ -4,6 +4,7 @@ import { apiErrors } from '../errors';
 import { activityLogContract } from './activity-log';
 import { adminApiKeysContract } from './admin-api-keys';
 import { bugReportContract } from './bug-report';
+import { campusContract } from './campus';
 import { cohortContract } from './cohort';
 import { dashboardContract } from './dashboard';
 import { doorlockContract } from './doorlock';
@@ -32,6 +33,7 @@ export const appContract = oc.errors(apiErrors).router({
   activityLog: activityLogContract,
   adminApiKeys: adminApiKeysContract,
   bugReport: bugReportContract,
+  campus: campusContract,
   cohort: cohortContract,
   dashboard: dashboardContract,
   doorlock: doorlockContract,

@@ -33,7 +33,7 @@ export const Route = createFileRoute('/_public/subs')({
       ),
       prefetch(queryClient, orpc.timetable.timetables.list.queryOptions()),
       prefetch(queryClient, orpc.timetable.teachers.getAll.queryOptions()),
-      prefetch(queryClient, orpc.timetable.classrooms.getAll.queryOptions()),
+      prefetch(queryClient, orpc.campus.classrooms.list.queryOptions()),
       prefetch(queryClient, orpc.timetable.substitutions.list.queryOptions()),
       prefetch(queryClient, orpc.timetable.movedLessons.list.queryOptions()),
     ]);

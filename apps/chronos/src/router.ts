@@ -2,6 +2,7 @@ import { rateLimit } from '@/middleware/rate-limit';
 import { activityLogRouter } from '@/modules/activity-log/_router';
 import { apiKeysRouter } from '@/modules/api-keys/_router';
 import { bugReportRouter } from '@/modules/bug-report/_router';
+import { campusRouter } from '@/modules/campus/_router';
 import { cohortRouter } from '@/modules/cohort/_router';
 import { dashboardRouter } from '@/modules/dashboard/_router';
 import { doorlockRouter } from '@/modules/doorlock/_router';
@@ -30,6 +31,7 @@ export const appRouter = base.use(rateLimit).router({
   activityLog: activityLogRouter,
   adminApiKeys: apiKeysRouter,
   bugReport: bugReportRouter,
+  campus: campusRouter,
   cohort: cohortRouter,
   dashboard: dashboardRouter,
   doorlock: doorlockRouter,

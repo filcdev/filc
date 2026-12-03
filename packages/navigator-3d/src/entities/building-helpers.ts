@@ -1,5 +1,5 @@
-import type { Building } from '@filcdev/api/domains/navigator/building';
-import type { ClassroomRow } from '@filcdev/api/domains/navigator/classroom';
+import type { Building } from '@filcdev/api/domains/campus/building';
+import type { ClassroomRow } from '@filcdev/api/domains/campus/classroom';
 import type { FullGraph } from '@filcdev/api/domains/navigator/graph';
 
 import { FLOOR_GAP } from '../scene/storey-resolver';

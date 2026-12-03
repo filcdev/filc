@@ -1,10 +1,10 @@
+import { building, classroom, classroomType } from '@/modules/campus/schema';
 import {
   navigatorCorridor,
   navigatorLift,
   navigatorStair,
   navigatorTranslation,
 } from '@/modules/navigator/schema';
-import { building, classroom, classroomType } from '@/modules/timetable/schema';
 import { createSelectSchema } from '@/utils/zod';
 
 /** Row schemas derived from the tables, so the docs always match the wire. */

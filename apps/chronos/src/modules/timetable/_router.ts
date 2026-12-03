@@ -1,9 +1,15 @@
+import { constraintsRouter } from './_constraints-router';
 import { curriculumRouter } from './_curriculum-router';
+import { divisionsRouter } from './_divisions-router';
+import { generationRouter } from './_generation-router';
+import { placementsRouter } from './_placements-router';
+import { requirementsRouter } from './_requirements-router';
+import { settingsRouter } from './_settings-router';
+import { timeOffRouter } from './_timeoff-router';
+import { timetablesRouter } from './_timetables-router';
 import { getCohortsForTimetable } from './cohort';
 import { getGroupsForCohort, selectGroup } from './groups';
-import { importRoute } from './import';
 import {
-  cleanupOrphanedCohortsHandler,
   deleteTimetable,
   getAllTimetables,
   getAllValidTimetables,
@@ -23,17 +29,15 @@ import {
 
 const timetables = {
   timetables: {
-    cleanupOrphanedCohorts: cleanupOrphanedCohortsHandler,
     delete: deleteTimetable,
     latestValid: getLatestValidTimetable,
     list: getAllTimetables,
     previewDelete: previewDeleteTimetable,
     update: updateTimetable,
     valid: getAllValidTimetables,
+    ...timetablesRouter.timetables,
   },
 };
-
-const importRouter = { import: importRoute };
 
 const peopleRouter = {
   classrooms: {
@@ -46,6 +50,7 @@ const peopleRouter = {
   groups: {
     getForCohort: getGroupsForCohort,
     select: selectGroup,
+    ...divisionsRouter.groups,
   },
   periods: {
     getAll: getPeriodsForTimetable,
@@ -61,12 +66,18 @@ const peopleRouter = {
 
 /**
  * Every `timetable.*` procedure, mirroring the contract's nesting: the
- * timetables themselves, the XML import, the people and rooms behind them, and
- * the curriculum taught in them.
+ * timetables themselves, the people and rooms behind them, the curriculum
+ * taught in them, and the v0 editor/constraint/generation slices.
  */
 export const timetableRouter = {
   ...timetables,
-  ...importRouter,
   ...peopleRouter,
   ...curriculumRouter,
+  ...requirementsRouter,
+  divisions: divisionsRouter.divisions,
+  ...placementsRouter,
+  ...timeOffRouter,
+  ...constraintsRouter,
+  ...generationRouter,
+  ...settingsRouter,
 };

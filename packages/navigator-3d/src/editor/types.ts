@@ -1,5 +1,5 @@
-import type { Building } from '@filcdev/api/domains/navigator/building';
-import type { Classroom } from '@filcdev/api/domains/navigator/classroom';
+import type { Building } from '@filcdev/api/domains/campus/building';
+import type { Classroom } from '@filcdev/api/domains/campus/classroom';
 import type { Corridor } from '@filcdev/api/domains/navigator/corridor';
 import type { Lift } from '@filcdev/api/domains/navigator/lift';
 import type { Stair } from '@filcdev/api/domains/navigator/stair';
