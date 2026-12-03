@@ -13,13 +13,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@filcdev/ui/components/dialog';
-import { Input } from '@filcdev/ui/components/input';
-import { Label } from '@filcdev/ui/components/label';
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from '@filcdev/ui/components/field';
 import {
   Select,
   SelectTrigger,
   SelectValue,
 } from '@filcdev/ui/components/select';
+import { Textarea } from '@filcdev/ui/components/textarea';
 import { useForm, useStore } from '@tanstack/react-form';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -188,123 +195,174 @@ export function ConstraintDialog({
         </DialogHeader>
 
         <form
-          className="space-y-4"
+          className="space-y-6"
           onSubmit={(event) => {
             event.preventDefault();
             void form.handleSubmit();
           }}
         >
-          <form.Field name="kind">
-            {(field) => (
-              <div className="space-y-1">
-                <Label>{t('timetable.relations.kind')}</Label>
+          <FieldSet>
+            <FieldLegend>
+              {t('timetable.relations.sections.relation')}
+            </FieldLegend>
+            <form.Field name="kind">
+              {(field) => (
+                <Field>
+                  <FieldLabel htmlFor="relation-kind">
+                    {t('timetable.relations.kind')}
+                  </FieldLabel>
+                  <Select
+                    items={CONSTRAINT_KINDS.map((value) => ({
+                      label: t(`timetable.relations.kinds.${value}`),
+                      value,
+                    }))}
+                    onValueChange={(value) =>
+                      changeKind(
+                        (value ?? 'teacher.maxPerDay') as ConstraintKind
+                      )
+                    }
+                    value={field.state.value}
+                  >
+                    <SelectTrigger className="w-full" id="relation-kind">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </Select>
+                </Field>
+              )}
+            </form.Field>
+          </FieldSet>
+
+          <FieldSet>
+            <FieldLegend>{t('timetable.relations.sections.scope')}</FieldLegend>
+
+            {scopeChoices.length > 1 && (
+              <Field>
+                <FieldLabel htmlFor="relation-scope-type">
+                  {t('timetable.relations.scopeType')}
+                </FieldLabel>
                 <Select
-                  items={CONSTRAINT_KINDS.map((value) => ({
-                    label: t(`timetable.relations.kinds.${value}`),
-                    value,
-                  }))}
-                  onValueChange={(value) =>
-                    changeKind((value ?? 'teacher.maxPerDay') as ConstraintKind)
-                  }
-                  value={field.state.value}
+                  items={scopeChoices}
+                  onValueChange={(value) => {
+                    const next = (value ??
+                      scopeChoices[0].value) as ConstraintScopeType;
+                    form.setFieldValue('scopeType', next);
+                    form.setFieldValue('scopeIds', []);
+                  }}
+                  value={scopeType}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full" id="relation-scope-type">
                     <SelectValue />
                   </SelectTrigger>
                 </Select>
-              </div>
+              </Field>
             )}
-          </form.Field>
 
-          {scopeChoices.length > 1 && (
-            <div className="space-y-1">
-              <Label>{t('timetable.relations.scopeType')}</Label>
-              <Select
-                items={scopeChoices}
-                onValueChange={(value) => {
-                  const next = (value ??
-                    scopeChoices[0].value) as ConstraintScopeType;
-                  form.setFieldValue('scopeType', next);
-                  form.setFieldValue('scopeIds', []);
-                }}
-                value={scopeType}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-              </Select>
-            </div>
-          )}
+            {scopeType === 'school' ? (
+              <FieldDescription>
+                {t('timetable.relations.schoolWide')}
+              </FieldDescription>
+            ) : (
+              <form.Field name="scopeIds">
+                {(field) => (
+                  <Field>
+                    <FieldLabel>
+                      {t(`timetable.relations.scopes.${scopeType}`)}
+                    </FieldLabel>
+                    <MultiSelect
+                      emptyMessage={t('timetable.relations.noOptions')}
+                      onChange={field.handleChange}
+                      options={scopeOptions(scopeType, reference)}
+                      value={field.state.value}
+                    />
+                  </Field>
+                )}
+              </form.Field>
+            )}
+          </FieldSet>
 
-          {scopeType === 'school' ? (
-            <p className="text-muted-foreground text-sm">
-              {t('timetable.relations.schoolWide')}
-            </p>
-          ) : (
-            <form.Field name="scopeIds">
+          <FieldSet>
+            <FieldLegend>
+              {t('timetable.relations.sections.params')}
+            </FieldLegend>
+            <form.Field name="params">
               {(field) => (
-                <div className="space-y-1">
-                  <Label>{t('timetable.relations.scope')}</Label>
-                  <MultiSelect
-                    emptyMessage={t('timetable.relations.noOptions')}
-                    onChange={field.handleChange}
-                    options={scopeOptions(scopeType, reference)}
-                    value={field.state.value}
-                  />
-                </div>
+                <ParamFields
+                  kind={kind}
+                  onChange={field.handleChange}
+                  reference={reference}
+                  value={field.state.value}
+                />
               )}
             </form.Field>
-          )}
+          </FieldSet>
 
-          <form.Field name="params">
-            {(field) => (
-              <ParamFields
-                kind={kind}
-                onChange={field.handleChange}
-                reference={reference}
-                value={field.state.value}
-              />
-            )}
-          </form.Field>
+          <FieldSet>
+            <FieldLegend>
+              {t('timetable.relations.sections.behaviour')}
+            </FieldLegend>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:gap-6">
             <form.Field name="strict">
               {(field) => (
-                <label className="flex items-center gap-2 text-sm">
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor="relation-strict">
+                      {t('timetable.relations.strict')}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {t('timetable.relations.strictHint')}
+                    </FieldDescription>
+                  </FieldContent>
                   <Checkbox
                     checked={field.state.value}
+                    id="relation-strict"
                     onCheckedChange={(checked) =>
                       field.handleChange(checked === true)
                     }
                   />
-                  {t('timetable.relations.strict')}
-                </label>
+                </Field>
               )}
             </form.Field>
+
             <form.Field name="enabled">
               {(field) => (
-                <label className="flex items-center gap-2 text-sm">
+                <Field orientation="horizontal">
+                  <FieldContent>
+                    <FieldLabel htmlFor="relation-enabled">
+                      {t('timetable.relations.enabled')}
+                    </FieldLabel>
+                    <FieldDescription>
+                      {t('timetable.relations.enabledHint')}
+                    </FieldDescription>
+                  </FieldContent>
                   <Checkbox
                     checked={field.state.value}
+                    id="relation-enabled"
                     onCheckedChange={(checked) =>
                       field.handleChange(checked === true)
                     }
                   />
-                  {t('timetable.relations.enabled')}
-                </label>
+                </Field>
               )}
             </form.Field>
-          </div>
+          </FieldSet>
 
           <form.Field name="note">
             {(field) => (
-              <div className="space-y-1">
-                <Label>{t('timetable.relations.note')}</Label>
-                <Input
+              <Field>
+                <FieldLabel htmlFor="relation-note">
+                  {t('timetable.relations.note')}
+                </FieldLabel>
+                <Textarea
+                  id="relation-note"
                   onChange={(event) => field.handleChange(event.target.value)}
+                  placeholder={t('timetable.relations.notePlaceholder')}
+                  rows={2}
                   value={field.state.value}
                 />
-              </div>
+                <FieldDescription>
+                  {t('timetable.relations.noteHint')}
+                </FieldDescription>
+              </Field>
             )}
           </form.Field>
 

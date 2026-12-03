@@ -47,6 +47,7 @@ export function NotificationBell() {
         <DropdownMenuTrigger
           render={
             <Button
+              aria-label={t('notifications.title')}
               className="text-muted-foreground hover:text-foreground relative"
               size="sm"
               variant="ghost"

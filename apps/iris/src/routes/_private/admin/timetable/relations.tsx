@@ -13,6 +13,11 @@ import {
   SelectValue,
 } from '@filcdev/ui/components/select';
 import { Skeleton } from '@filcdev/ui/components/skeleton';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@filcdev/ui/components/tooltip';
 import { createFileRoute } from '@tanstack/react-router';
 import { Plus, RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -100,99 +105,129 @@ function RelationsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          {t('timetable.relations.title')}
-        </h1>
-        <p className="text-muted-foreground">
-          {t('timetable.relations.description')}
-        </p>
-      </div>
+      <div className="bg-card flex flex-col gap-4 rounded-lg border p-4 xl:flex-row xl:items-center">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight">
+            {t('timetable.relations.title')}
+          </h1>
+          <p className="text-muted-foreground max-w-xl text-sm">
+            {t('timetable.relations.description')}
+          </p>
+        </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <Select
-          items={[
-            { label: t('timetable.relations.allKinds'), value: 'all' },
-            ...CONSTRAINT_KINDS.map((value) => ({
-              label: kindLabel(value),
-              value,
-            })),
-          ]}
-          onValueChange={(value) =>
-            setKind((value ?? 'all') as ConstraintKind | 'all')
-          }
-          value={kind}
-        >
-          <SelectTrigger className="w-full sm:w-64">
-            <SelectValue />
-          </SelectTrigger>
-        </Select>
-
-        <Select
-          items={[
-            { label: t('timetable.relations.allScopes'), value: 'all' },
-            {
-              label: t('timetable.relations.scopes.teacher'),
-              value: 'teacher',
-            },
-            { label: t('timetable.relations.scopes.class'), value: 'class' },
-            {
-              label: t('timetable.relations.scopes.subject'),
-              value: 'subject',
-            },
-            { label: t('timetable.relations.scopes.room'), value: 'room' },
-            { label: t('timetable.relations.scopes.lesson'), value: 'lesson' },
-            { label: t('timetable.relations.scopes.school'), value: 'school' },
-          ]}
-          onValueChange={(value) =>
-            setScopeType((value ?? 'all') as ConstraintScopeType | 'all')
-          }
-          value={scopeType}
-        >
-          <SelectTrigger className="w-full sm:w-48">
-            <SelectValue />
-          </SelectTrigger>
-        </Select>
-
-        <Select
-          items={[
-            { label: t('timetable.relations.allStates'), value: 'all' },
-            { label: t('timetable.relations.enabled'), value: 'enabled' },
-            { label: t('timetable.relations.disabled'), value: 'disabled' },
-          ]}
-          onValueChange={(value) =>
-            setEnabled((value ?? 'all') as EnabledFilter)
-          }
-          value={enabled}
-        >
-          <SelectTrigger className="w-full sm:w-44">
-            <SelectValue />
-          </SelectTrigger>
-        </Select>
-
-        <div className="flex items-center gap-2 sm:ml-auto">
-          <Button
-            aria-label={t('timetable.relations.refresh')}
-            onClick={() => constraintsQuery.refetch()}
-            variant="outline"
+        <div className="flex flex-1 flex-wrap items-center gap-2 xl:justify-end">
+          <Select
+            items={[
+              { label: t('timetable.relations.allKinds'), value: 'all' },
+              ...CONSTRAINT_KINDS.map((value) => ({
+                label: kindLabel(value),
+                value,
+              })),
+            ]}
+            onValueChange={(value) =>
+              setKind((value ?? 'all') as ConstraintKind | 'all')
+            }
+            value={kind}
           >
-            <RefreshCw className="h-4 w-4" />
-            <span className="hidden sm:inline">
-              {t('timetable.relations.refresh')}
-            </span>
-          </Button>
-          {canWrite && (
-            <Button
-              onClick={() => {
-                setEditing(null);
-                setDialogOpen(true);
-              }}
+            <SelectTrigger
+              aria-label={t('timetable.relations.kind')}
+              className="w-full sm:w-56"
             >
-              <Plus className="h-4 w-4" />
+              <SelectValue />
+            </SelectTrigger>
+          </Select>
+
+          <Select
+            items={[
+              { label: t('timetable.relations.allScopes'), value: 'all' },
+              {
+                label: t('timetable.relations.scopes.teacher'),
+                value: 'teacher',
+              },
+              { label: t('timetable.relations.scopes.class'), value: 'class' },
+              {
+                label: t('timetable.relations.scopes.subject'),
+                value: 'subject',
+              },
+              { label: t('timetable.relations.scopes.room'), value: 'room' },
+              {
+                label: t('timetable.relations.scopes.lesson'),
+                value: 'lesson',
+              },
+              {
+                label: t('timetable.relations.scopes.school'),
+                value: 'school',
+              },
+            ]}
+            onValueChange={(value) =>
+              setScopeType((value ?? 'all') as ConstraintScopeType | 'all')
+            }
+            value={scopeType}
+          >
+            <SelectTrigger
+              aria-label={t('timetable.relations.scope')}
+              className="w-full sm:w-44"
+            >
+              <SelectValue />
+            </SelectTrigger>
+          </Select>
+
+          <Select
+            items={[
+              { label: t('timetable.relations.allStates'), value: 'all' },
+              { label: t('timetable.relations.enabled'), value: 'enabled' },
+              { label: t('timetable.relations.disabled'), value: 'disabled' },
+            ]}
+            onValueChange={(value) =>
+              setEnabled((value ?? 'all') as EnabledFilter)
+            }
+            value={enabled}
+          >
+            <SelectTrigger
+              aria-label={t('timetable.relations.enabled')}
+              className="w-full sm:w-40"
+            >
+              <SelectValue />
+            </SelectTrigger>
+          </Select>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  aria-label={t('timetable.relations.refresh')}
+                  onClick={() => constraintsQuery.refetch()}
+                  variant="outline"
+                />
+              }
+            >
+              <RefreshCw className="h-4 w-4" />
               <span className="hidden sm:inline">
-                {t('timetable.relations.create')}
+                {t('timetable.relations.refresh')}
               </span>
-            </Button>
+            </TooltipTrigger>
+            <TooltipContent>{t('timetable.relations.refresh')}</TooltipContent>
+          </Tooltip>
+          {canWrite && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    aria-label={t('timetable.relations.create')}
+                    onClick={() => {
+                      setEditing(null);
+                      setDialogOpen(true);
+                    }}
+                  />
+                }
+              >
+                <Plus className="h-4 w-4" />
+                <span className="hidden sm:inline">
+                  {t('timetable.relations.create')}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>{t('timetable.relations.create')}</TooltipContent>
+            </Tooltip>
           )}
         </div>
       </div>
@@ -213,6 +248,10 @@ function RelationsPage() {
         <RelationsTable
           canWrite={canWrite}
           isDeleting={deleteConstraint.isPending}
+          onCreate={() => {
+            setEditing(null);
+            setDialogOpen(true);
+          }}
           onDelete={setDeleting}
           onEdit={(row) => {
             setEditing(row);

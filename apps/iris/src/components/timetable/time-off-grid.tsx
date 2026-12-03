@@ -63,6 +63,8 @@ const stateClasses: Record<CellState, string> = {
   forbidden: 'bg-destructive/15 text-destructive hover:bg-destructive/25',
 };
 
+const timeValue = (value: string) => value.slice(0, 5);
+
 type StateIconProps = {
   state: CellState;
   className?: string;
@@ -153,44 +155,57 @@ export function TimeOffGrid({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-4 text-sm">
-        {(['allowed', 'maybe', 'forbidden'] as const).map((state) => (
-          <span className="flex items-center gap-2" key={state}>
-            <span
-              className={cn(
-                'inline-flex size-5 items-center justify-center rounded border',
-                stateClasses[state]
-              )}
-            >
-              <StateIcon className="size-3" state={state} />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-3 py-2">
+        <div className="flex flex-wrap gap-3 text-sm">
+          {(['allowed', 'maybe', 'forbidden'] as const).map((state) => (
+            <span className="flex items-center gap-2" key={state}>
+              <span
+                className={cn(
+                  'inline-flex size-5 items-center justify-center rounded border',
+                  stateClasses[state]
+                )}
+              >
+                <StateIcon className="size-3" state={state} />
+              </span>
+              {stateLabel(state)}
             </span>
-            {stateLabel(state)}
-          </span>
-        ))}
+          ))}
+        </div>
+        <p className="text-muted-foreground text-xs sm:ml-auto">
+          {t('timetable.timeOff.cycleHint')}
+        </p>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="max-h-[70vh] overflow-auto rounded-lg border">
         <table
           aria-busy={cellsQuery.isLoading || setMutation.isPending}
-          className="w-full border-collapse text-sm"
+          className="w-full min-w-max border-separate border-spacing-0 text-sm"
         >
           <thead>
-            <tr className="bg-muted/40 border-b">
-              <th className="text-muted-foreground p-1 text-start font-medium">
+            <tr>
+              <th
+                className="bg-muted/80 supports-[backdrop-filter]:bg-muted/60 sticky top-0 left-0 z-30 min-w-32 border-b p-2 text-start font-medium backdrop-blur"
+                scope="col"
+              >
                 {t('timetable.timeOff.period')}
               </th>
               {days.map((day) => (
-                <th className="p-1" key={day.id} scope="col">
+                <th
+                  className="bg-muted/80 supports-[backdrop-filter]:bg-muted/60 sticky top-0 z-20 min-w-20 border-s border-b p-1 backdrop-blur"
+                  key={day.id}
+                  scope="col"
+                >
                   <button
                     aria-label={t('timetable.timeOff.toggleDay', {
                       day: day.name,
                     })}
-                    className="hover:bg-muted w-full rounded px-2 py-1 font-medium"
+                    className="hover:bg-background/60 w-full rounded px-2 py-1 font-medium"
                     onClick={() => toggleColumn(day.id)}
                     title={t('timetable.timeOff.toggleDay', { day: day.name })}
                     type="button"
                   >
-                    {day.short || day.name}
+                    <span className="hidden sm:inline">{day.name}</span>
+                    <span className="sm:hidden">{day.short || day.name}</span>
                   </button>
                 </th>
               ))}
@@ -198,27 +213,38 @@ export function TimeOffGrid({
           </thead>
           <tbody>
             {periods.map((period) => (
-              <tr className="border-b last:border-b-0" key={period.id}>
-                <th className="p-1 text-start font-normal" scope="row">
+              <tr key={period.id}>
+                <th
+                  className="bg-background sticky left-0 z-10 border-b p-1 text-start font-normal"
+                  scope="row"
+                >
                   <button
                     aria-label={t('timetable.timeOff.togglePeriod', {
                       period: period.period,
                     })}
-                    className="text-muted-foreground hover:bg-muted w-full rounded px-2 py-1 whitespace-nowrap"
+                    className="hover:bg-muted flex w-full items-center gap-2 rounded px-2 py-1 text-start whitespace-nowrap"
                     onClick={() => toggleRow(period.id)}
                     title={t('timetable.timeOff.togglePeriod', {
                       period: period.period,
                     })}
                     type="button"
                   >
-                    {period.period}
+                    <span className="w-5 text-center font-medium tabular-nums">
+                      {period.period}
+                    </span>
+                    <span className="text-muted-foreground text-xs tabular-nums">
+                      {timeValue(period.startTime)}–{timeValue(period.endTime)}
+                    </span>
                   </button>
                 </th>
                 {days.map((day) => {
                   const state = stateOf(day.id, period.id);
                   const label = stateLabel(state);
                   return (
-                    <td className="border-s p-0.5" key={day.id}>
+                    <td
+                      className="border-s border-b p-0.5 last:border-e-0"
+                      key={day.id}
+                    >
                       <button
                         aria-label={t('timetable.timeOff.cell', {
                           day: day.name,

@@ -274,7 +274,11 @@ function NavbarAccount() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button className="relative h-9 w-9 rounded-full" variant="ghost">
+          <Button
+            aria-label={t('profile.title')}
+            className="relative h-9 w-9 rounded-full"
+            variant="ghost"
+          >
             <Avatar className="h-9 w-9">
               <AvatarImage alt="Profile" src={data.user.image ?? undefined} />
               <AvatarFallback className="bg-primary text-primary-foreground">

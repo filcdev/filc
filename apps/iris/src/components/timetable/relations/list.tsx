@@ -1,5 +1,7 @@
 import { Badge } from '@filcdev/ui/components/badge';
+import { Button } from '@filcdev/ui/components/button';
 import { Checkbox } from '@filcdev/ui/components/checkbox';
+import { Empty } from '@filcdev/ui/components/empty';
 import {
   Table,
   TableBody,
@@ -8,6 +10,12 @@ import {
   TableHeader,
   TableRow,
 } from '@filcdev/ui/components/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@filcdev/ui/components/tooltip';
+import { Plus, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { RowActions } from '@/components/admin/row-actions';
@@ -21,6 +29,7 @@ import { describeParams, scopeNames } from './helpers';
 type RelationsTableProps = {
   canWrite: boolean;
   isDeleting: boolean;
+  onCreate?: () => void;
   onDelete: (row: ConstraintItem) => void;
   onEdit: (row: ConstraintItem) => void;
   onToggle: (
@@ -31,9 +40,40 @@ type RelationsTableProps = {
   rows: ConstraintItem[];
 };
 
+function ToggleTooltip({
+  checked,
+  disabled,
+  hint,
+  label,
+  onCheckedChange,
+}: {
+  checked: boolean;
+  disabled: boolean;
+  hint: string;
+  label: string;
+  onCheckedChange: (checked: boolean) => void;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Checkbox
+            aria-label={label}
+            checked={checked}
+            disabled={disabled}
+            onCheckedChange={(next) => onCheckedChange(next === true)}
+          />
+        }
+      />
+      <TooltipContent>{hint}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 export function RelationsTable({
   canWrite,
   isDeleting,
+  onCreate,
   onDelete,
   onEdit,
   onToggle,
@@ -41,6 +81,23 @@ export function RelationsTable({
   rows,
 }: RelationsTableProps) {
   const { t } = useTranslation();
+
+  if (rows.length === 0) {
+    return (
+      <Empty
+        description={t('timetable.relations.emptyDescription')}
+        icon={<SlidersHorizontal className="size-5" />}
+        title={t('timetable.relations.emptyTitle')}
+      >
+        {canWrite && onCreate && (
+          <Button onClick={onCreate} size="sm">
+            <Plus className="h-4 w-4" />
+            {t('timetable.relations.create')}
+          </Button>
+        )}
+      </Empty>
+    );
+  }
 
   return (
     <div className="w-full overflow-x-auto rounded-md border">
@@ -54,65 +111,69 @@ export function RelationsTable({
             <TableHead>{t('timetable.relations.strict')}</TableHead>
             <TableHead>{t('timetable.relations.enabled')}</TableHead>
             {canWrite && (
-              <TableHead>{t('timetable.relations.actions')}</TableHead>
+              <TableHead className="text-end">
+                {t('timetable.relations.actions')}
+              </TableHead>
             )}
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.length === 0 ? (
-            <TableRow>
-              <TableCell
-                className="text-muted-foreground py-8 text-center"
-                colSpan={canWrite ? 7 : 6}
-              >
-                {t('timetable.relations.empty')}
-              </TableCell>
-            </TableRow>
-          ) : (
-            rows.map((row) => {
-              const names = scopeNames(row, reference);
-              return (
-                <TableRow key={row.id}>
-                  <TableCell className="font-medium">
-                    {t(`timetable.relations.kinds.${row.kind}`)}
-                  </TableCell>
-                  <TableCell>
+          {rows.map((row) => {
+            const names = scopeNames(row, reference);
+            const params = describeParams(row, reference, t);
+            return (
+              <TableRow key={row.id}>
+                <TableCell className="font-medium">
+                  {t(`timetable.relations.kinds.${row.kind}`)}
+                </TableCell>
+                <TableCell>
+                  <div className="text-muted-foreground text-xs">
+                    {t(`timetable.relations.scopes.${row.scopeType}`)}
+                  </div>
+                  <div className="max-w-56 truncate text-sm">
                     {names.length > 0
                       ? names.join(', ')
                       : t('timetable.relations.school')}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground max-w-md">
-                    {describeParams(row, reference, t) || '—'}
-                  </TableCell>
+                  </div>
+                </TableCell>
+                <TableCell
+                  className="text-muted-foreground max-w-md text-sm"
+                  title={params || undefined}
+                >
+                  {params || '—'}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={row.strict ? 'destructive' : 'secondary'}>
+                    {row.strict
+                      ? t('timetable.relations.hard')
+                      : t('timetable.relations.soft')}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <ToggleTooltip
+                    checked={row.strict}
+                    disabled={!canWrite}
+                    hint={t('timetable.relations.strictHint')}
+                    label={t('timetable.relations.strict')}
+                    onCheckedChange={(checked) =>
+                      onToggle(row, { strict: checked })
+                    }
+                  />
+                </TableCell>
+                <TableCell>
+                  <ToggleTooltip
+                    checked={row.enabled}
+                    disabled={!canWrite}
+                    hint={t('timetable.relations.enabledHint')}
+                    label={t('timetable.relations.enabled')}
+                    onCheckedChange={(checked) =>
+                      onToggle(row, { enabled: checked })
+                    }
+                  />
+                </TableCell>
+                {canWrite && (
                   <TableCell>
-                    <Badge variant={row.strict ? 'destructive' : 'secondary'}>
-                      {row.strict
-                        ? t('timetable.relations.hard')
-                        : t('timetable.relations.soft')}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Checkbox
-                      aria-label={t('timetable.relations.strict')}
-                      checked={row.strict}
-                      disabled={!canWrite}
-                      onCheckedChange={(checked) =>
-                        onToggle(row, { strict: checked === true })
-                      }
-                    />
-                  </TableCell>
-                  <TableCell>
-                    <Checkbox
-                      aria-label={t('timetable.relations.enabled')}
-                      checked={row.enabled}
-                      disabled={!canWrite}
-                      onCheckedChange={(checked) =>
-                        onToggle(row, { enabled: checked === true })
-                      }
-                    />
-                  </TableCell>
-                  {canWrite && (
-                    <TableCell>
+                    <div className="flex justify-end">
                       <RowActions
                         deleteLabel={t('timetable.relations.delete')}
                         editLabel={t('timetable.relations.edit')}
@@ -120,12 +181,12 @@ export function RelationsTable({
                         onDelete={() => onDelete(row)}
                         onEdit={() => onEdit(row)}
                       />
-                    </TableCell>
-                  )}
-                </TableRow>
-              );
-            })
-          )}
+                    </div>
+                  </TableCell>
+                )}
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </div>

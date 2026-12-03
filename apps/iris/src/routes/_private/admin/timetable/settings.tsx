@@ -10,6 +10,11 @@ import {
   TableHeader,
   TableRow,
 } from '@filcdev/ui/components/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@filcdev/ui/components/tooltip';
 import { useForm } from '@tanstack/react-form';
 import { createFileRoute } from '@tanstack/react-router';
 import { Plus, Save, Trash } from 'lucide-react';
@@ -77,6 +82,45 @@ function Section({
   );
 }
 
+/** Bare `HH:mm` for the text inputs, so the field never depends on the browser's 12/24h locale. */
+const toTimeValue = (value: string) => value.slice(0, 5);
+
+/** Accept `8:5` as well as `08:05`, keeping the stored value canonical. */
+function normalizeTime(value: string): string {
+  const match = /^(\d{1,2}):?(\d{1,2})$/.exec(value.trim());
+  if (!match) {
+    return value;
+  }
+  return `${match[1].padStart(2, '0')}:${match[2].padStart(2, '0')}`;
+}
+
+function DeleteButton({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            aria-label={label}
+            onClick={onClick}
+            size="icon-sm"
+            type="button"
+            variant="ghost"
+          />
+        }
+      >
+        <Trash className="text-destructive h-4 w-4" />
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 type PeriodRow = {
   endTime: string;
   id?: string;
@@ -96,11 +140,11 @@ function PeriodsSection() {
   return (
     <PeriodsForm
       periods={periodsQuery.data.map((row) => ({
-        endTime: row.endTime.slice(0, 5),
+        endTime: toTimeValue(row.endTime),
         id: row.id,
         key: row.id,
         period: row.period,
-        startTime: row.startTime.slice(0, 5),
+        startTime: toTimeValue(row.startTime),
       }))}
       save={replace}
     />
@@ -137,77 +181,118 @@ function PeriodsForm({
         className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
+          if (!event.currentTarget.reportValidity()) {
+            return;
+          }
           form.handleSubmit();
         }}
       >
-        <form.Field mode="array" name="periods">
-          {(field) => (
-            <div className="space-y-2">
-              {field.state.value.map((row, index) => (
-                <div className="flex items-end gap-2" key={row.key}>
-                  <form.Field name={`periods[${index}].period`}>
-                    {(sub) => (
-                      <Field className="w-20">
-                        <FieldLabel htmlFor={sub.name}>
-                          {t('timetable.settings.periods.number')}
-                        </FieldLabel>
-                        <Input
-                          id={sub.name}
-                          min={1}
-                          onChange={(event) =>
-                            sub.handleChange(Number(event.target.value))
-                          }
-                          type="number"
-                          value={sub.state.value}
-                        />
-                      </Field>
-                    )}
-                  </form.Field>
-                  <form.Field name={`periods[${index}].startTime`}>
-                    {(sub) => (
-                      <Field className="flex-1">
-                        <FieldLabel htmlFor={sub.name}>
-                          {t('timetable.settings.periods.start')}
-                        </FieldLabel>
-                        <Input
-                          id={sub.name}
-                          onChange={(event) =>
-                            sub.handleChange(event.target.value)
-                          }
-                          type="time"
-                          value={sub.state.value}
-                        />
-                      </Field>
-                    )}
-                  </form.Field>
-                  <form.Field name={`periods[${index}].endTime`}>
-                    {(sub) => (
-                      <Field className="flex-1">
-                        <FieldLabel htmlFor={sub.name}>
-                          {t('timetable.settings.periods.end')}
-                        </FieldLabel>
-                        <Input
-                          id={sub.name}
-                          onChange={(event) =>
-                            sub.handleChange(event.target.value)
-                          }
-                          type="time"
-                          value={sub.state.value}
-                        />
-                      </Field>
-                    )}
-                  </form.Field>
-                  <Button
-                    aria-label={t('timetable.settings.periods.remove')}
-                    onClick={() => field.removeValue(index)}
-                    size="icon-sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    <Trash className="text-destructive h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
+        <div className="overflow-x-auto rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-24">
+                  {t('timetable.settings.periods.number')}
+                </TableHead>
+                <TableHead>{t('timetable.settings.periods.start')}</TableHead>
+                <TableHead>{t('timetable.settings.periods.end')}</TableHead>
+                <TableHead className="w-12" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <form.Field mode="array" name="periods">
+                {(field) => (
+                  <>
+                    {field.state.value.map((row, index) => (
+                      <TableRow key={row.key}>
+                        <TableCell>
+                          <form.Field name={`periods[${index}].period`}>
+                            {(sub) => (
+                              <Input
+                                aria-label={t(
+                                  'timetable.settings.periods.number'
+                                )}
+                                className="w-20 tabular-nums"
+                                min={1}
+                                onChange={(event) =>
+                                  sub.handleChange(Number(event.target.value))
+                                }
+                                type="number"
+                                value={sub.state.value}
+                              />
+                            )}
+                          </form.Field>
+                        </TableCell>
+                        <TableCell>
+                          <form.Field name={`periods[${index}].startTime`}>
+                            {(sub) => (
+                              <Input
+                                aria-label={t(
+                                  'timetable.settings.periods.start'
+                                )}
+                                autoComplete="off"
+                                className="w-28 tabular-nums"
+                                inputMode="numeric"
+                                maxLength={5}
+                                onBlur={(event) =>
+                                  sub.handleChange(
+                                    normalizeTime(event.target.value)
+                                  )
+                                }
+                                onChange={(event) =>
+                                  sub.handleChange(event.target.value)
+                                }
+                                pattern="[0-2][0-9]:[0-5][0-9]"
+                                placeholder="08:00"
+                                required
+                                value={sub.state.value}
+                              />
+                            )}
+                          </form.Field>
+                        </TableCell>
+                        <TableCell>
+                          <form.Field name={`periods[${index}].endTime`}>
+                            {(sub) => (
+                              <Input
+                                aria-label={t('timetable.settings.periods.end')}
+                                autoComplete="off"
+                                className="w-28 tabular-nums"
+                                inputMode="numeric"
+                                maxLength={5}
+                                onBlur={(event) =>
+                                  sub.handleChange(
+                                    normalizeTime(event.target.value)
+                                  )
+                                }
+                                onChange={(event) =>
+                                  sub.handleChange(event.target.value)
+                                }
+                                pattern="[0-2][0-9]:[0-5][0-9]"
+                                placeholder="08:45"
+                                required
+                                value={sub.state.value}
+                              />
+                            )}
+                          </form.Field>
+                        </TableCell>
+                        <TableCell>
+                          <DeleteButton
+                            label={t('timetable.settings.periods.remove')}
+                            onClick={() => field.removeValue(index)}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </>
+                )}
+              </form.Field>
+            </TableBody>
+          </Table>
+        </div>
+
+        <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+          <form.Field mode="array" name="periods">
+            {(field) => (
               <Button
                 onClick={() =>
                   field.pushValue({
@@ -224,13 +309,13 @@ function PeriodsForm({
                 <Plus />
                 {t('timetable.settings.periods.add')}
               </Button>
-            </div>
-          )}
-        </form.Field>
-        <Button disabled={save.isPending} type="submit">
-          <Save />
-          {t('timetable.settings.save')}
-        </Button>
+            )}
+          </form.Field>
+          <Button disabled={save.isPending} type="submit">
+            <Save />
+            {t('timetable.settings.save')}
+          </Button>
+        </div>
       </form>
     </Section>
   );
@@ -296,57 +381,75 @@ function DaysForm({
         className="space-y-3"
         onSubmit={(event) => {
           event.preventDefault();
+          if (!event.currentTarget.reportValidity()) {
+            return;
+          }
           form.handleSubmit();
         }}
       >
-        <form.Field mode="array" name="days">
-          {(field) => (
-            <div className="space-y-2">
-              {field.state.value.map((row, index) => (
-                <div className="flex items-end gap-2" key={row.key}>
-                  <form.Field name={`days[${index}].name`}>
-                    {(sub) => (
-                      <Field className="flex-1">
-                        <FieldLabel htmlFor={sub.name}>
-                          {t('timetable.settings.days.name')}
-                        </FieldLabel>
-                        <Input
-                          id={sub.name}
-                          onChange={(event) =>
-                            sub.handleChange(event.target.value)
-                          }
-                          value={sub.state.value}
-                        />
-                      </Field>
-                    )}
-                  </form.Field>
-                  <form.Field name={`days[${index}].short`}>
-                    {(sub) => (
-                      <Field className="w-28">
-                        <FieldLabel htmlFor={sub.name}>
-                          {t('timetable.settings.days.short')}
-                        </FieldLabel>
-                        <Input
-                          id={sub.name}
-                          onChange={(event) =>
-                            sub.handleChange(event.target.value)
-                          }
-                          value={sub.state.value}
-                        />
-                      </Field>
-                    )}
-                  </form.Field>
-                  <Button
-                    aria-label={t('timetable.settings.days.remove')}
-                    onClick={() => field.removeValue(index)}
-                    size="icon-sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    <Trash className="text-destructive h-4 w-4" />
-                  </Button>
-                </div>
-              ))}
+        <div className="overflow-x-auto rounded-md border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('timetable.settings.days.name')}</TableHead>
+                <TableHead className="w-40">
+                  {t('timetable.settings.days.short')}
+                </TableHead>
+                <TableHead className="w-12" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <form.Field mode="array" name="days">
+                {(field) => (
+                  <>
+                    {field.state.value.map((row, index) => (
+                      <TableRow key={row.key}>
+                        <TableCell>
+                          <form.Field name={`days[${index}].name`}>
+                            {(sub) => (
+                              <Input
+                                aria-label={t('timetable.settings.days.name')}
+                                onChange={(event) =>
+                                  sub.handleChange(event.target.value)
+                                }
+                                required
+                                value={sub.state.value}
+                              />
+                            )}
+                          </form.Field>
+                        </TableCell>
+                        <TableCell>
+                          <form.Field name={`days[${index}].short`}>
+                            {(sub) => (
+                              <Input
+                                aria-label={t('timetable.settings.days.short')}
+                                className="w-28"
+                                onChange={(event) =>
+                                  sub.handleChange(event.target.value)
+                                }
+                                value={sub.state.value}
+                              />
+                            )}
+                          </form.Field>
+                        </TableCell>
+                        <TableCell>
+                          <DeleteButton
+                            label={t('timetable.settings.days.remove')}
+                            onClick={() => field.removeValue(index)}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </>
+                )}
+              </form.Field>
+            </TableBody>
+          </Table>
+        </div>
+
+        <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+          <form.Field mode="array" name="days">
+            {(field) => (
               <Button
                 onClick={() =>
                   field.pushValue({
@@ -363,13 +466,13 @@ function DaysForm({
                 <Plus />
                 {t('timetable.settings.days.add')}
               </Button>
-            </div>
-          )}
-        </form.Field>
-        <Button disabled={save.isPending} type="submit">
-          <Save />
-          {t('timetable.settings.save')}
-        </Button>
+            )}
+          </form.Field>
+          <Button disabled={save.isPending} type="submit">
+            <Save />
+            {t('timetable.settings.save')}
+          </Button>
+        </div>
       </form>
     </Section>
   );
@@ -501,31 +604,32 @@ function DefaultsForm({
       title={t('timetable.settings.defaults.title')}
     >
       <form
-        className="grid gap-4 sm:grid-cols-2"
         onSubmit={(event) => {
           event.preventDefault();
           form.handleSubmit();
         }}
       >
-        {numberField(
-          'longBreakMinutes',
-          t('timetable.settings.defaults.longBreakMinutes')
-        )}
-        {numberField(
-          'latePeriodThreshold',
-          t('timetable.settings.defaults.latePeriodThreshold')
-        )}
-        {numberField(
-          'defaultTeacherMaxPerDay',
-          t('timetable.settings.defaults.defaultTeacherMaxPerDay'),
-          true
-        )}
-        {numberField(
-          'defaultTeacherMaxPerWeek',
-          t('timetable.settings.defaults.defaultTeacherMaxPerWeek'),
-          true
-        )}
-        <div className="sm:col-span-2">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {numberField(
+            'longBreakMinutes',
+            t('timetable.settings.defaults.longBreakMinutes')
+          )}
+          {numberField(
+            'latePeriodThreshold',
+            t('timetable.settings.defaults.latePeriodThreshold')
+          )}
+          {numberField(
+            'defaultTeacherMaxPerDay',
+            t('timetable.settings.defaults.defaultTeacherMaxPerDay'),
+            true
+          )}
+          {numberField(
+            'defaultTeacherMaxPerWeek',
+            t('timetable.settings.defaults.defaultTeacherMaxPerWeek'),
+            true
+          )}
+        </div>
+        <div className="bg-muted/40 mt-4 flex justify-end rounded-md border p-2">
           <Button disabled={save.isPending} type="submit">
             <Save />
             {t('timetable.settings.save')}
@@ -542,7 +646,7 @@ function SettingsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold">
+        <h1 className="text-2xl font-bold tracking-tight">
           {t('timetable.settings.title')}
         </h1>
         <p className="text-muted-foreground text-sm">
