@@ -15,7 +15,7 @@ import type {
   TimeOff,
   Week,
 } from './types';
-import type { WeekMask } from './weeks';
+import { WEEK_MASKS, type WeekMask } from './weeks';
 
 export type ModelInput = {
   cohorts: readonly Cohort[];
@@ -60,42 +60,186 @@ export type TimetableModel = {
   weekIdByMask: Record<WeekMask, Id>;
 };
 
-export function buildModel(_input: ModelInput): TimetableModel {
-  throw new Error('not implemented');
+function indexById<T extends { id: Id }>(items: readonly T[]): Map<Id, T> {
+  return new Map(items.map((item) => [item.id, item]));
 }
 
-export const blocksOf = (_r: Requirement): readonly number[] => _r.blockLengths;
+export function buildModel(input: ModelInput): TimetableModel {
+  const cohorts = indexById(input.cohorts);
+  const divisions = indexById(input.divisions);
+  const groups = indexById(input.groups);
+  const teachers = indexById(input.teachers);
+  const subjects = indexById(input.subjects);
+  const classrooms = indexById(input.classrooms);
+  const classroomTypes = indexById(input.classroomTypes);
+  const requirements = indexById(input.requirements);
+  const weeks = indexById(input.weeks);
+
+  const days = [...input.days].sort((a, b) => a.index - b.index);
+  const periods = [...input.periods].sort((a, b) => a.period - b.period);
+
+  const weekMask = new Map<Id, WeekMask>();
+  const weekIdByMask = {} as Record<WeekMask, Id>;
+  for (const week of input.weeks) {
+    weekMask.set(week.id, week.mask);
+    if (!(week.mask in weekIdByMask)) {
+      weekIdByMask[week.mask] = week.id;
+    }
+  }
+  for (const mask of WEEK_MASKS) {
+    if (weekIdByMask[mask] === undefined) {
+      throw new Error(`buildModel: no week definition for mask "${mask}"`);
+    }
+  }
+
+  const lastPeriodNumber = periods.at(-1)?.period ?? 1;
+  const dayCount = Math.max(days.length, 1);
+
+  const loadByCohort = new Map<Id, number>();
+  for (const requirement of input.requirements) {
+    const total = requirement.blockLengths.reduce((sum, n) => sum + n, 0);
+    for (const cohortId of requirement.cohortIds) {
+      loadByCohort.set(cohortId, (loadByCohort.get(cohortId) ?? 0) + total);
+    }
+  }
+
+  const earliestByCohort = new Map<Id, number>();
+  const latestByCohort = new Map<Id, number>();
+  const periodNumberById = new Map(periods.map((p) => [p.id, p.period]));
+
+  for (const placement of input.placements) {
+    const period = periodNumberById.get(placement.periodId);
+    if (period === undefined) {
+      continue;
+    }
+    const cohortIds = new Set<Id>(placement.cohortIds);
+    for (const groupId of placement.groupIds) {
+      const group = groups.get(groupId);
+      if (group) {
+        cohortIds.add(group.cohortId);
+      }
+    }
+    for (const cohortId of cohortIds) {
+      const earliest = earliestByCohort.get(cohortId);
+      const latest = latestByCohort.get(cohortId);
+      if (earliest === undefined || period < earliest) {
+        earliestByCohort.set(cohortId, period);
+      }
+      if (latest === undefined || period > latest) {
+        latestByCohort.set(cohortId, period);
+      }
+    }
+  }
+
+  const educationBlock = new Map<
+    Id,
+    { earliest: number; latest: number; minPerDay: number; maxPerDay: number }
+  >();
+  for (const cohort of input.cohorts) {
+    const load = loadByCohort.get(cohort.id) ?? 0;
+    educationBlock.set(cohort.id, {
+      earliest: earliestByCohort.get(cohort.id) ?? 1,
+      latest: latestByCohort.get(cohort.id) ?? lastPeriodNumber,
+      minPerDay: Math.floor(load / dayCount),
+      maxPerDay: Math.ceil(load / dayCount),
+    });
+  }
+
+  // An explicit class.educationBlock replaces the derived values for its class.
+  const numericParam = (value: unknown, fallback: number): number =>
+    typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  for (const row of input.constraints) {
+    if (!row.enabled || row.kind !== 'class.educationBlock') {
+      continue;
+    }
+    for (const cohortId of row.scopeIds) {
+      if (!cohorts.has(cohortId)) {
+        continue;
+      }
+      educationBlock.set(cohortId, {
+        earliest: numericParam(row.params.earliest, 1),
+        latest: numericParam(row.params.latest, lastPeriodNumber),
+        minPerDay: numericParam(row.params.minPerDay, 0),
+        maxPerDay: numericParam(row.params.maxPerDay, lastPeriodNumber),
+      });
+    }
+  }
+
+  return {
+    cohorts,
+    divisions,
+    groups,
+    teachers,
+    subjects,
+    classrooms,
+    classroomTypes,
+    days,
+    periods,
+    weeks,
+    requirements,
+    placements: input.placements,
+    timeOff: input.timeOff,
+    constraints: input.constraints,
+    educationBlock,
+    weekMask,
+    weekIdByMask,
+  };
+}
+
+export const blocksOf = (r: Requirement): readonly number[] => r.blockLengths;
 
 export const periodsPerWeek = (r: Requirement): number =>
   r.blockLengths.reduce((sum, n) => sum + n, 0);
 
 export function weekMaskOf(
-  _model: TimetableModel,
-  _weekDefinitionId: Id
+  model: TimetableModel,
+  weekDefinitionId: Id
 ): WeekMask {
-  throw new Error('not implemented');
+  const mask = model.weekMask.get(weekDefinitionId);
+  if (mask === undefined) {
+    throw new Error(
+      `weekMaskOf: unknown week definition "${weekDefinitionId}"`
+    );
+  }
+  return mask;
 }
 
-export function weekIdForMask(_model: TimetableModel, _mask: WeekMask): Id {
-  throw new Error('not implemented');
+export function weekIdForMask(model: TimetableModel, mask: WeekMask): Id {
+  return model.weekIdByMask[mask];
 }
 
-export function periodIndexOf(_model: TimetableModel, _periodId: Id): number {
-  throw new Error('not implemented');
+export function periodIndexOf(model: TimetableModel, periodId: Id): number {
+  const index = model.periods.findIndex((period) => period.id === periodId);
+  if (index < 0) {
+    throw new Error(`periodIndexOf: unknown period "${periodId}"`);
+  }
+  return index;
 }
 
-export function dayIndexOf(_model: TimetableModel, _dayId: Id): number {
-  throw new Error('not implemented');
+export function dayIndexOf(model: TimetableModel, dayId: Id): number {
+  const index = model.days.findIndex((day) => day.id === dayId);
+  if (index < 0) {
+    throw new Error(`dayIndexOf: unknown day "${dayId}"`);
+  }
+  return index;
 }
 
-export function periodNumberOf(_model: TimetableModel, _periodId: Id): number {
-  throw new Error('not implemented');
+export function periodNumberOf(model: TimetableModel, periodId: Id): number {
+  const period = model.periods.find((item) => item.id === periodId);
+  if (!period) {
+    throw new Error(`periodNumberOf: unknown period "${periodId}"`);
+  }
+  return period.period;
 }
 
 /** Students a requirement serves, or null when no group has a count. */
 export function capacityNeed(
-  _model: TimetableModel,
-  _r: Requirement
+  model: TimetableModel,
+  r: Requirement
 ): number | null {
-  throw new Error('not implemented');
+  let total = 0;
+  for (const groupId of r.groupIds) {
+    total += model.groups.get(groupId)?.studentCount ?? 0;
+  }
+  return total === 0 ? null : total;
 }

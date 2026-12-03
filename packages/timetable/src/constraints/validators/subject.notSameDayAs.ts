@@ -1,0 +1,50 @@
+import {
+  cardsInCohort,
+  cardsInWeek,
+  draft,
+  subjectNameOf,
+  WEEK_TOKENS,
+} from '../helpers';
+import type { Validator, ViolationDraft } from '../types';
+
+export const validate: Validator = (ctx, row) => {
+  const out: ViolationDraft[] = [];
+  const otherSubjectId = String(row.params.otherSubjectId);
+  const otherName = subjectNameOf(ctx, otherSubjectId);
+  const otherCards = ctx.cardsBySubject.get(otherSubjectId) ?? [];
+  for (const subjectId of row.scopeIds) {
+    const name = subjectNameOf(ctx, subjectId);
+    const cards = ctx.cardsBySubject.get(subjectId) ?? [];
+    for (const [cohortId, cohort] of ctx.model.cohorts) {
+      const cohortCards = cardsInCohort(ctx, cards, cohortId);
+      const cohortOther = cardsInCohort(ctx, otherCards, cohortId);
+      for (const week of WEEK_TOKENS) {
+        const weekCards = cardsInWeek(ctx, cohortCards, week);
+        const weekOther = cardsInWeek(ctx, cohortOther, week);
+        for (const day of ctx.model.days) {
+          const mine = weekCards.filter(
+            (card) => card.dayDefinitionId === day.id
+          );
+          const theirs = weekOther.filter(
+            (card) => card.dayDefinitionId === day.id
+          );
+          if (mine.length > 0 && theirs.length > 0) {
+            out.push(
+              draft(
+                row.kind,
+                {
+                  cohortName: cohort.name,
+                  subjectName: name,
+                  otherSubjectName: otherName,
+                  day: day.name,
+                },
+                [...mine, ...theirs].map((card) => card.id)
+              )
+            );
+          }
+        }
+      }
+    }
+  }
+  return out;
+};

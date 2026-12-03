@@ -1,3 +1,4 @@
+// oxlint-disable-next-line oxc/no-barrel-file -- package entry point
 export * from './types';
 export * from './weeks';
 export * from './count';

@@ -1,0 +1,37 @@
+import { cardsInWeek, draft, WEEK_TOKENS } from '../helpers';
+import type { Validator, ViolationDraft } from '../types';
+
+export const validate: Validator = (ctx, row) => {
+  const out: ViolationDraft[] = [];
+  const max = Number(row.params.max);
+  for (const cohortId of row.scopeIds) {
+    const cohort = ctx.model.cohorts.get(cohortId);
+    if (!cohort) {
+      continue;
+    }
+    const cards = ctx.cardsByCohort.get(cohortId) ?? [];
+    for (const week of WEEK_TOKENS) {
+      const weekCards = cardsInWeek(ctx, cards, week);
+      for (const day of ctx.model.days) {
+        const dayCards = weekCards.filter(
+          (card) => card.dayDefinitionId === day.id
+        );
+        if (dayCards.length > max) {
+          out.push(
+            draft(
+              row.kind,
+              {
+                cohortName: cohort.name,
+                day: day.name,
+                count: dayCards.length,
+                max,
+              },
+              dayCards.map((card) => card.id)
+            )
+          );
+        }
+      }
+    }
+  }
+  return out;
+};
