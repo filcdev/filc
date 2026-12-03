@@ -40,8 +40,9 @@ import { toast } from 'sonner';
 
 import type { BaseDialogProps } from '@/components/admin/admin.types';
 import { Lazy } from '@/components/lazy';
+import { useBuildings } from '@/hooks/campus';
 import { type KioskRow, useCreateKiosk, useUpdateKiosk } from '@/hooks/kiosks';
-import { useBuildings, useNavigatorGraph } from '@/hooks/navigator';
+import { useNavigatorGraph } from '@/hooks/navigator';
 
 // The canvas pulls in three.js, which the kiosk list must not pay for until
 // the dialog is actually opened.

@@ -77,7 +77,7 @@ export function TimetableImportDialog({
           orpc.timetable.curriculum.grid.key(),
           orpc.timetable.teachers.getAll.key(),
           orpc.timetable.teachers.list.key(),
-          orpc.timetable.classrooms.getAll.key(),
+          orpc.campus.classrooms.list.key(),
         ]) {
           queryClient.invalidateQueries({ queryKey: key });
         }

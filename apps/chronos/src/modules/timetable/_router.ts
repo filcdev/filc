@@ -20,7 +20,7 @@ import {
 } from './index';
 import { getSubjects } from './lesson';
 import { getPeriodsForTimetable } from './period';
-import { getAvailableClassrooms, getClassrooms } from './room';
+import { getAvailableClassrooms } from './room';
 import {
   getMyTeacher,
   getTeachers,
@@ -42,7 +42,6 @@ const timetables = {
 
 const peopleRouter = {
   classrooms: {
-    getAll: getClassrooms,
     getAvailable: getAvailableClassrooms,
   },
   cohorts: {

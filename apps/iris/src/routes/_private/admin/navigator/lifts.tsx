@@ -17,8 +17,8 @@ import { PageHeader } from '@/components/admin/page-header';
 import { Lazy } from '@/components/lazy';
 import { PermissionGuard } from '@/components/util/permission-guard';
 import { QueryBoundary } from '@/components/util/query-boundary';
+import { useBuildings } from '@/hooks/campus';
 import {
-  useBuildings,
   useCreateLift,
   useDeleteLift,
   useLifts,

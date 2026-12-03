@@ -28,12 +28,10 @@ import {
   useCreateClassroomType,
   useDeleteClassroomType,
   useUpdateClassroomType,
-} from '@/hooks/navigator';
+} from '@/hooks/campus';
 import { orpc, prefetch } from '@/utils/orpc';
 
-export const Route = createFileRoute(
-  '/_private/admin/navigator/classroom-types'
-)({
+export const Route = createFileRoute('/_private/admin/campus/classroom-types')({
   component: () => (
     <PermissionGuard permission={permissions.campusManage}>
       <ClassroomTypesPage />

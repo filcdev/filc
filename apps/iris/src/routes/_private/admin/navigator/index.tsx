@@ -14,14 +14,8 @@ import { NavigatorPreview } from '@/components/admin/navigator/navigator-preview
 import { TransferActions } from '@/components/admin/navigator/transfer-actions';
 import { StatCard } from '@/components/admin/stat-card';
 import { PermissionGuard } from '@/components/util/permission-guard';
-import {
-  useBuildings,
-  useClassrooms,
-  useClassroomTypes,
-  useCorridors,
-  useLifts,
-  useStairs,
-} from '@/hooks/navigator';
+import { useBuildings, useClassrooms, useClassroomTypes } from '@/hooks/campus';
+import { useCorridors, useLifts, useStairs } from '@/hooks/navigator';
 import { orpc, prefetch } from '@/utils/orpc';
 
 export const Route = createFileRoute('/_private/admin/navigator/')({

@@ -30,15 +30,15 @@ import { Route as PrivateAdminThemeRouteImport } from './routes/_private/admin/t
 import { Route as PrivateAdminUsersRouteImport } from './routes/_private/admin/users'
 import { Route as PrivateCardsIndexRouteImport } from './routes/_private/cards/index'
 import { Route as PrivateSettingsNotificationsRouteImport } from './routes/_private/settings/notifications'
+import { Route as PrivateAdminCampusBuildingsRouteImport } from './routes/_private/admin/campus/buildings'
+import { Route as PrivateAdminCampusClassroomTypesRouteImport } from './routes/_private/admin/campus/classroom-types'
+import { Route as PrivateAdminCampusClassroomsRouteImport } from './routes/_private/admin/campus/classrooms'
 import { Route as PrivateAdminDevNotificationsRouteImport } from './routes/_private/admin/dev/notifications'
 import { Route as PrivateAdminDoorlockIndexRouteImport } from './routes/_private/admin/doorlock/index'
 import { Route as PrivateAdminDoorlockCardsRouteImport } from './routes/_private/admin/doorlock/cards'
 import { Route as PrivateAdminDoorlockDevicesRouteImport } from './routes/_private/admin/doorlock/devices'
 import { Route as PrivateAdminDoorlockLogsRouteImport } from './routes/_private/admin/doorlock/logs'
 import { Route as PrivateAdminNavigatorIndexRouteImport } from './routes/_private/admin/navigator/index'
-import { Route as PrivateAdminNavigatorBuildingsRouteImport } from './routes/_private/admin/navigator/buildings'
-import { Route as PrivateAdminNavigatorClassroomTypesRouteImport } from './routes/_private/admin/navigator/classroom-types'
-import { Route as PrivateAdminNavigatorClassroomsRouteImport } from './routes/_private/admin/navigator/classrooms'
 import { Route as PrivateAdminNavigatorCorridorsRouteImport } from './routes/_private/admin/navigator/corridors'
 import { Route as PrivateAdminNavigatorLiftsRouteImport } from './routes/_private/admin/navigator/lifts'
 import { Route as PrivateAdminNavigatorPreviewRouteImport } from './routes/_private/admin/navigator/preview'
@@ -164,6 +164,24 @@ const PrivateSettingsNotificationsRoute =
     path: '/settings/notifications',
     getParentRoute: () => PrivateRouteRoute,
   } as any)
+const PrivateAdminCampusBuildingsRoute =
+  PrivateAdminCampusBuildingsRouteImport.update({
+    id: '/campus/buildings',
+    path: '/campus/buildings',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
+const PrivateAdminCampusClassroomTypesRoute =
+  PrivateAdminCampusClassroomTypesRouteImport.update({
+    id: '/campus/classroom-types',
+    path: '/campus/classroom-types',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
+const PrivateAdminCampusClassroomsRoute =
+  PrivateAdminCampusClassroomsRouteImport.update({
+    id: '/campus/classrooms',
+    path: '/campus/classrooms',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
 const PrivateAdminDevNotificationsRoute =
   PrivateAdminDevNotificationsRouteImport.update({
     id: '/dev/notifications',
@@ -198,24 +216,6 @@ const PrivateAdminNavigatorIndexRoute =
   PrivateAdminNavigatorIndexRouteImport.update({
     id: '/navigator/',
     path: '/navigator/',
-    getParentRoute: () => PrivateAdminRouteRoute,
-  } as any)
-const PrivateAdminNavigatorBuildingsRoute =
-  PrivateAdminNavigatorBuildingsRouteImport.update({
-    id: '/navigator/buildings',
-    path: '/navigator/buildings',
-    getParentRoute: () => PrivateAdminRouteRoute,
-  } as any)
-const PrivateAdminNavigatorClassroomTypesRoute =
-  PrivateAdminNavigatorClassroomTypesRouteImport.update({
-    id: '/navigator/classroom-types',
-    path: '/navigator/classroom-types',
-    getParentRoute: () => PrivateAdminRouteRoute,
-  } as any)
-const PrivateAdminNavigatorClassroomsRoute =
-  PrivateAdminNavigatorClassroomsRouteImport.update({
-    id: '/navigator/classrooms',
-    path: '/navigator/classrooms',
     getParentRoute: () => PrivateAdminRouteRoute,
   } as any)
 const PrivateAdminNavigatorCorridorsRoute =
@@ -356,13 +356,13 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof PrivateAdminUsersRoute
   '/settings/notifications': typeof PrivateSettingsNotificationsRoute
   '/cards/': typeof PrivateCardsIndexRoute
+  '/admin/campus/buildings': typeof PrivateAdminCampusBuildingsRoute
+  '/admin/campus/classroom-types': typeof PrivateAdminCampusClassroomTypesRoute
+  '/admin/campus/classrooms': typeof PrivateAdminCampusClassroomsRoute
   '/admin/dev/notifications': typeof PrivateAdminDevNotificationsRoute
   '/admin/doorlock/cards': typeof PrivateAdminDoorlockCardsRoute
   '/admin/doorlock/devices': typeof PrivateAdminDoorlockDevicesRoute
   '/admin/doorlock/logs': typeof PrivateAdminDoorlockLogsRoute
-  '/admin/navigator/buildings': typeof PrivateAdminNavigatorBuildingsRoute
-  '/admin/navigator/classroom-types': typeof PrivateAdminNavigatorClassroomTypesRoute
-  '/admin/navigator/classrooms': typeof PrivateAdminNavigatorClassroomsRoute
   '/admin/navigator/corridors': typeof PrivateAdminNavigatorCorridorsRoute
   '/admin/navigator/lifts': typeof PrivateAdminNavigatorLiftsRoute
   '/admin/navigator/preview': typeof PrivateAdminNavigatorPreviewRoute
@@ -406,13 +406,13 @@ export interface FileRoutesByTo {
   '/admin/users': typeof PrivateAdminUsersRoute
   '/settings/notifications': typeof PrivateSettingsNotificationsRoute
   '/cards': typeof PrivateCardsIndexRoute
+  '/admin/campus/buildings': typeof PrivateAdminCampusBuildingsRoute
+  '/admin/campus/classroom-types': typeof PrivateAdminCampusClassroomTypesRoute
+  '/admin/campus/classrooms': typeof PrivateAdminCampusClassroomsRoute
   '/admin/dev/notifications': typeof PrivateAdminDevNotificationsRoute
   '/admin/doorlock/cards': typeof PrivateAdminDoorlockCardsRoute
   '/admin/doorlock/devices': typeof PrivateAdminDoorlockDevicesRoute
   '/admin/doorlock/logs': typeof PrivateAdminDoorlockLogsRoute
-  '/admin/navigator/buildings': typeof PrivateAdminNavigatorBuildingsRoute
-  '/admin/navigator/classroom-types': typeof PrivateAdminNavigatorClassroomTypesRoute
-  '/admin/navigator/classrooms': typeof PrivateAdminNavigatorClassroomsRoute
   '/admin/navigator/corridors': typeof PrivateAdminNavigatorCorridorsRoute
   '/admin/navigator/lifts': typeof PrivateAdminNavigatorLiftsRoute
   '/admin/navigator/preview': typeof PrivateAdminNavigatorPreviewRoute
@@ -459,13 +459,13 @@ export interface FileRoutesById {
   '/_private/admin/users': typeof PrivateAdminUsersRoute
   '/_private/settings/notifications': typeof PrivateSettingsNotificationsRoute
   '/_private/cards/': typeof PrivateCardsIndexRoute
+  '/_private/admin/campus/buildings': typeof PrivateAdminCampusBuildingsRoute
+  '/_private/admin/campus/classroom-types': typeof PrivateAdminCampusClassroomTypesRoute
+  '/_private/admin/campus/classrooms': typeof PrivateAdminCampusClassroomsRoute
   '/_private/admin/dev/notifications': typeof PrivateAdminDevNotificationsRoute
   '/_private/admin/doorlock/cards': typeof PrivateAdminDoorlockCardsRoute
   '/_private/admin/doorlock/devices': typeof PrivateAdminDoorlockDevicesRoute
   '/_private/admin/doorlock/logs': typeof PrivateAdminDoorlockLogsRoute
-  '/_private/admin/navigator/buildings': typeof PrivateAdminNavigatorBuildingsRoute
-  '/_private/admin/navigator/classroom-types': typeof PrivateAdminNavigatorClassroomTypesRoute
-  '/_private/admin/navigator/classrooms': typeof PrivateAdminNavigatorClassroomsRoute
   '/_private/admin/navigator/corridors': typeof PrivateAdminNavigatorCorridorsRoute
   '/_private/admin/navigator/lifts': typeof PrivateAdminNavigatorLiftsRoute
   '/_private/admin/navigator/preview': typeof PrivateAdminNavigatorPreviewRoute
@@ -511,13 +511,13 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/settings/notifications'
     | '/cards/'
+    | '/admin/campus/buildings'
+    | '/admin/campus/classroom-types'
+    | '/admin/campus/classrooms'
     | '/admin/dev/notifications'
     | '/admin/doorlock/cards'
     | '/admin/doorlock/devices'
     | '/admin/doorlock/logs'
-    | '/admin/navigator/buildings'
-    | '/admin/navigator/classroom-types'
-    | '/admin/navigator/classrooms'
     | '/admin/navigator/corridors'
     | '/admin/navigator/lifts'
     | '/admin/navigator/preview'
@@ -561,13 +561,13 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/settings/notifications'
     | '/cards'
+    | '/admin/campus/buildings'
+    | '/admin/campus/classroom-types'
+    | '/admin/campus/classrooms'
     | '/admin/dev/notifications'
     | '/admin/doorlock/cards'
     | '/admin/doorlock/devices'
     | '/admin/doorlock/logs'
-    | '/admin/navigator/buildings'
-    | '/admin/navigator/classroom-types'
-    | '/admin/navigator/classrooms'
     | '/admin/navigator/corridors'
     | '/admin/navigator/lifts'
     | '/admin/navigator/preview'
@@ -613,13 +613,13 @@ export interface FileRouteTypes {
     | '/_private/admin/users'
     | '/_private/settings/notifications'
     | '/_private/cards/'
+    | '/_private/admin/campus/buildings'
+    | '/_private/admin/campus/classroom-types'
+    | '/_private/admin/campus/classrooms'
     | '/_private/admin/dev/notifications'
     | '/_private/admin/doorlock/cards'
     | '/_private/admin/doorlock/devices'
     | '/_private/admin/doorlock/logs'
-    | '/_private/admin/navigator/buildings'
-    | '/_private/admin/navigator/classroom-types'
-    | '/_private/admin/navigator/classrooms'
     | '/_private/admin/navigator/corridors'
     | '/_private/admin/navigator/lifts'
     | '/_private/admin/navigator/preview'
@@ -801,6 +801,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateSettingsNotificationsRouteImport
       parentRoute: typeof PrivateRouteRoute
     }
+    '/_private/admin/campus/buildings': {
+      id: '/_private/admin/campus/buildings'
+      path: '/campus/buildings'
+      fullPath: '/admin/campus/buildings'
+      preLoaderRoute: typeof PrivateAdminCampusBuildingsRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
+    '/_private/admin/campus/classroom-types': {
+      id: '/_private/admin/campus/classroom-types'
+      path: '/campus/classroom-types'
+      fullPath: '/admin/campus/classroom-types'
+      preLoaderRoute: typeof PrivateAdminCampusClassroomTypesRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
+    '/_private/admin/campus/classrooms': {
+      id: '/_private/admin/campus/classrooms'
+      path: '/campus/classrooms'
+      fullPath: '/admin/campus/classrooms'
+      preLoaderRoute: typeof PrivateAdminCampusClassroomsRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
     '/_private/admin/dev/notifications': {
       id: '/_private/admin/dev/notifications'
       path: '/dev/notifications'
@@ -841,27 +862,6 @@ declare module '@tanstack/react-router' {
       path: '/navigator'
       fullPath: '/admin/navigator/'
       preLoaderRoute: typeof PrivateAdminNavigatorIndexRouteImport
-      parentRoute: typeof PrivateAdminRouteRoute
-    }
-    '/_private/admin/navigator/buildings': {
-      id: '/_private/admin/navigator/buildings'
-      path: '/navigator/buildings'
-      fullPath: '/admin/navigator/buildings'
-      preLoaderRoute: typeof PrivateAdminNavigatorBuildingsRouteImport
-      parentRoute: typeof PrivateAdminRouteRoute
-    }
-    '/_private/admin/navigator/classroom-types': {
-      id: '/_private/admin/navigator/classroom-types'
-      path: '/navigator/classroom-types'
-      fullPath: '/admin/navigator/classroom-types'
-      preLoaderRoute: typeof PrivateAdminNavigatorClassroomTypesRouteImport
-      parentRoute: typeof PrivateAdminRouteRoute
-    }
-    '/_private/admin/navigator/classrooms': {
-      id: '/_private/admin/navigator/classrooms'
-      path: '/navigator/classrooms'
-      fullPath: '/admin/navigator/classrooms'
-      preLoaderRoute: typeof PrivateAdminNavigatorClassroomsRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
     '/_private/admin/navigator/corridors': {
@@ -1015,13 +1015,13 @@ interface PrivateAdminRouteRouteChildren {
   PrivateAdminRolesRoute: typeof PrivateAdminRolesRoute
   PrivateAdminThemeRoute: typeof PrivateAdminThemeRoute
   PrivateAdminUsersRoute: typeof PrivateAdminUsersRoute
+  PrivateAdminCampusBuildingsRoute: typeof PrivateAdminCampusBuildingsRoute
+  PrivateAdminCampusClassroomTypesRoute: typeof PrivateAdminCampusClassroomTypesRoute
+  PrivateAdminCampusClassroomsRoute: typeof PrivateAdminCampusClassroomsRoute
   PrivateAdminDevNotificationsRoute: typeof PrivateAdminDevNotificationsRoute
   PrivateAdminDoorlockCardsRoute: typeof PrivateAdminDoorlockCardsRoute
   PrivateAdminDoorlockDevicesRoute: typeof PrivateAdminDoorlockDevicesRoute
   PrivateAdminDoorlockLogsRoute: typeof PrivateAdminDoorlockLogsRoute
-  PrivateAdminNavigatorBuildingsRoute: typeof PrivateAdminNavigatorBuildingsRoute
-  PrivateAdminNavigatorClassroomTypesRoute: typeof PrivateAdminNavigatorClassroomTypesRoute
-  PrivateAdminNavigatorClassroomsRoute: typeof PrivateAdminNavigatorClassroomsRoute
   PrivateAdminNavigatorCorridorsRoute: typeof PrivateAdminNavigatorCorridorsRoute
   PrivateAdminNavigatorLiftsRoute: typeof PrivateAdminNavigatorLiftsRoute
   PrivateAdminNavigatorPreviewRoute: typeof PrivateAdminNavigatorPreviewRoute
@@ -1054,14 +1054,13 @@ const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
   PrivateAdminRolesRoute: PrivateAdminRolesRoute,
   PrivateAdminThemeRoute: PrivateAdminThemeRoute,
   PrivateAdminUsersRoute: PrivateAdminUsersRoute,
+  PrivateAdminCampusBuildingsRoute: PrivateAdminCampusBuildingsRoute,
+  PrivateAdminCampusClassroomTypesRoute: PrivateAdminCampusClassroomTypesRoute,
+  PrivateAdminCampusClassroomsRoute: PrivateAdminCampusClassroomsRoute,
   PrivateAdminDevNotificationsRoute: PrivateAdminDevNotificationsRoute,
   PrivateAdminDoorlockCardsRoute: PrivateAdminDoorlockCardsRoute,
   PrivateAdminDoorlockDevicesRoute: PrivateAdminDoorlockDevicesRoute,
   PrivateAdminDoorlockLogsRoute: PrivateAdminDoorlockLogsRoute,
-  PrivateAdminNavigatorBuildingsRoute: PrivateAdminNavigatorBuildingsRoute,
-  PrivateAdminNavigatorClassroomTypesRoute:
-    PrivateAdminNavigatorClassroomTypesRoute,
-  PrivateAdminNavigatorClassroomsRoute: PrivateAdminNavigatorClassroomsRoute,
   PrivateAdminNavigatorCorridorsRoute: PrivateAdminNavigatorCorridorsRoute,
   PrivateAdminNavigatorLiftsRoute: PrivateAdminNavigatorLiftsRoute,
   PrivateAdminNavigatorPreviewRoute: PrivateAdminNavigatorPreviewRoute,

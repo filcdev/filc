@@ -93,15 +93,28 @@ function TranslationDialog({
         (lang) =>
           (value.translations[lang] ?? '') !== (group.values[lang] ?? '')
       );
-      Promise.all(
-        changed.map((lang) =>
-          updateTranslation.mutateAsync({
+      if (changed.length === 0) {
+        onOpenChange(false);
+        return;
+      }
+      let pending = changed.length;
+      for (const lang of changed) {
+        updateTranslation.mutate(
+          {
             key: group.key,
             lang,
             text: value.translations[lang] ?? '',
-          })
-        )
-      ).then(() => onOpenChange(false));
+          },
+          {
+            onSuccess: () => {
+              pending -= 1;
+              if (pending === 0) {
+                onOpenChange(false);
+              }
+            },
+          }
+        );
+      }
     },
   });
 

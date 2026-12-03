@@ -109,6 +109,18 @@ function useAdminMenuCategories(): MenuCategory[] {
             url: '/admin/timetable/lessons',
           },
           {
+            icon: Settings,
+            permission: permissions.timetableSettings,
+            title: t('timetable.settings.title'),
+            url: '/admin/timetable/settings',
+          },
+        ],
+        label: t('admin.timetable'),
+      },
+      {
+        id: 'rules',
+        items: [
+          {
             icon: CalendarOff,
             permission: permissions.timetableEdit,
             title: t('timetable.timeOff.title'),
@@ -120,6 +132,12 @@ function useAdminMenuCategories(): MenuCategory[] {
             title: t('timetable.relations.title'),
             url: '/admin/timetable/relations',
           },
+        ],
+        label: t('admin.rules'),
+      },
+      {
+        id: 'changes',
+        items: [
           {
             icon: RefreshCw,
             permission: permissions.substitutionCreate,
@@ -132,6 +150,12 @@ function useAdminMenuCategories(): MenuCategory[] {
             title: t('movedLesson.title'),
             url: '/admin/timetable/moved-lessons',
           },
+        ],
+        label: t('admin.changes'),
+      },
+      {
+        id: 'campus',
+        items: [
           {
             icon: UserRound,
             permission: permissions.teacherManage,
@@ -139,13 +163,25 @@ function useAdminMenuCategories(): MenuCategory[] {
             url: '/admin/timetable/teachers',
           },
           {
-            icon: Settings,
-            permission: permissions.timetableSettings,
-            title: t('timetable.settings.title'),
-            url: '/admin/timetable/settings',
+            icon: Building2,
+            permission: permissions.campusManage,
+            title: t('navigator.buildings.title'),
+            url: '/admin/campus/buildings',
+          },
+          {
+            icon: Palette,
+            permission: permissions.campusManage,
+            title: t('navigator.classroomTypes.title'),
+            url: '/admin/campus/classroom-types',
+          },
+          {
+            icon: DoorOpen,
+            permission: permissions.campusManage,
+            title: t('navigator.classrooms.title'),
+            url: '/admin/campus/classrooms',
           },
         ],
-        label: t('admin.timetable'),
+        label: t('admin.coreData'),
       },
       {
         id: 'communications',
@@ -251,24 +287,6 @@ function useAdminMenuCategories(): MenuCategory[] {
             permission: permissions.navigatorManage,
             title: t('navigator.overview.title'),
             url: '/admin/navigator',
-          },
-          {
-            icon: Building2,
-            permission: permissions.campusManage,
-            title: t('navigator.buildings.title'),
-            url: '/admin/navigator/buildings',
-          },
-          {
-            icon: Palette,
-            permission: permissions.campusManage,
-            title: t('navigator.classroomTypes.title'),
-            url: '/admin/navigator/classroom-types',
-          },
-          {
-            icon: DoorOpen,
-            permission: permissions.campusManage,
-            title: t('navigator.classrooms.title'),
-            url: '/admin/navigator/classrooms',
           },
           {
             icon: Route,

@@ -36,17 +36,6 @@ import { filcRoute } from '../route';
 /** The people and rooms that hang off a timetable: rooms, cohorts, groups, periods, subjects and teachers. */
 export const peopleContract = {
   classrooms: {
-    getAll: oc
-      .route(
-        filcRoute({
-          description: 'Get all classrooms from the database.',
-          method: 'GET',
-          operationId: 'getTimetableClassroomsGetAll',
-          path: '/timetable/classrooms/getAll',
-          tags: ['Classroom'],
-        })
-      )
-      .output(listResponse(classroomSelectSchema)),
     getAvailable: oc
       .route(
         filcRoute({

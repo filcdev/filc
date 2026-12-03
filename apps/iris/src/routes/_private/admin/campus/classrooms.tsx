@@ -29,16 +29,16 @@ import {
   useClassroomTypes,
   useCreateClassroom,
   useDeleteClassroom,
-  useNavigatorGraph,
   useUpdateClassroom,
-} from '@/hooks/navigator';
+} from '@/hooks/campus';
+import { useNavigatorGraph } from '@/hooks/navigator';
 import { orpc, prefetch } from '@/utils/orpc';
 
 // The 3D editor is three.js (~560 kB). It is the bulk of this page, so it
 // loads into its own chunk instead of with the route that hosts the preview.
 const loadEditorView3D = () => import('@filcdev/navigator-3d/editor-view');
 
-export const Route = createFileRoute('/_private/admin/navigator/classrooms')({
+export const Route = createFileRoute('/_private/admin/campus/classrooms')({
   component: () => (
     <PermissionGuard permission={permissions.campusManage}>
       <ClassroomsPage />

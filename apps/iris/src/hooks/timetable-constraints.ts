@@ -78,7 +78,7 @@ export function useTimeOffEntities(scope: TimeOffScope) {
       data.items.map((item) => ({ id: item.id, name: item.name })),
   });
   const rooms = useQuery({
-    ...orpc.timetable.classrooms.getAll.queryOptions(),
+    ...orpc.campus.classrooms.list.queryOptions(),
     select: (data): TimeOffEntity[] =>
       data.items.map((item) => ({ id: item.id, name: item.name })),
   });

@@ -48,13 +48,6 @@ function removeLegacyRoomDuplicates(
     });
 }
 
-export const getClassrooms = base.timetable.classrooms.getAll.handler(
-  async () => {
-    const classrooms = await db.select().from(classroom);
-    return { items: classrooms, total: classrooms.length };
-  }
-);
-
 export const getAvailableClassrooms =
   base.timetable.classrooms.getAvailable.handler(async ({ input }) => {
     const { date, startingDay, startingPeriod, timetableId } = input;
