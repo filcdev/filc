@@ -1,10 +1,10 @@
 import type { TimetableModel, Violation } from '@filcdev/timetable';
-import { Button } from '@filcdev/ui/components/button';
 import { cn } from '@filcdev/ui/lib/utils';
 import { ChevronDown, ChevronUp, Filter, X } from 'lucide-react';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { IconButton } from '../icon-button';
 import type { UnplacedBlock } from './editor-store';
 import { VerificationList } from './verification-list';
 
@@ -180,7 +180,7 @@ export function BottomPanel({
     );
   } else {
     content = (
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap gap-2">
         {filtered.map((chip) => {
           const teacher = chip.noTeacher
             ? t('timetable.timetable.panel.noTeacher')
@@ -189,7 +189,7 @@ export function BottomPanel({
             <button
               aria-pressed={selectedRequirementId === chip.requirementId}
               className={cn(
-                'flex min-w-0 items-center gap-1.5 rounded-md border border-l-4 px-2 py-1 text-left text-xs shadow-sm',
+                'flex max-w-full min-w-0 items-start gap-2 rounded-md border border-l-4 py-1.5 pr-2 pl-2.5 text-left text-xs shadow-sm',
                 selectedRequirementId === chip.requirementId
                   ? 'ring-primary ring-2'
                   : '',
@@ -208,12 +208,27 @@ export function BottomPanel({
               title={`${chip.cohortLabel} · ${chip.subjectLabel} · ${chip.blockLength}`}
               type="button"
             >
-              <span className="font-semibold">{chip.cohortLabel}</span>
-              <span className="truncate">{chip.subjectLabel}</span>
-              <span className="bg-muted rounded px-1 font-mono">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="flex min-w-0 items-baseline gap-1.5">
+                  <span className="shrink-0 font-semibold">
+                    {chip.cohortLabel}
+                  </span>
+                  <span className="truncate">{chip.subjectLabel}</span>
+                </span>
+                <span
+                  className={cn(
+                    'truncate text-[11px]',
+                    chip.noTeacher
+                      ? 'text-pink-800/80 dark:text-pink-100/80'
+                      : 'text-muted-foreground'
+                  )}
+                >
+                  {teacher}
+                </span>
+              </span>
+              <span className="bg-muted text-foreground mt-0.5 shrink-0 rounded px-1.5 font-mono text-[11px] leading-4 tabular-nums">
                 {chip.blockLength}
               </span>
-              <span className="text-muted-foreground truncate">{teacher}</span>
             </button>
           );
         })}
@@ -226,7 +241,7 @@ export function BottomPanel({
       className="bg-card relative flex shrink-0 flex-col rounded-md border"
       data-unplace-zone=""
     >
-      <div className="flex items-center gap-2 border-b px-2 py-1">
+      <div className="flex items-center gap-2 border-b px-3 py-1.5">
         <div
           aria-label={t('timetable.timetable.panel.tabs')}
           className="flex min-w-0 items-center gap-1"
@@ -256,31 +271,31 @@ export function BottomPanel({
             </button>
           ))}
         </div>
-        <span className="text-muted-foreground ml-auto text-xs">
+        <span className="text-muted-foreground ml-auto text-xs font-medium whitespace-nowrap tabular-nums">
           {headerCount}
         </span>
         {tab === 'unplaced' && filterActive ? (
-          <Button
-            aria-label={t('timetable.timetable.panel.clearFilter')}
+          <IconButton
+            label={t('timetable.timetable.panel.clearFilter')}
             onClick={() => setFilter(EMPTY_FILTER)}
             size="icon-xs"
             variant="ghost"
           >
             <X />
-          </Button>
+          </IconButton>
         ) : null}
         {tab === 'unplaced' ? (
-          <Button
-            aria-label={t('timetable.timetable.panel.filter')}
+          <IconButton
+            label={t('timetable.timetable.panel.filter')}
             onClick={(event) => setMenu({ x: event.clientX, y: event.clientY })}
             size="icon-xs"
             variant="ghost"
           >
             <Filter />
-          </Button>
+          </IconButton>
         ) : null}
-        <Button
-          aria-label={t(
+        <IconButton
+          label={t(
             collapsed
               ? 'timetable.timetable.panel.expand'
               : 'timetable.timetable.panel.collapse'
@@ -290,11 +305,11 @@ export function BottomPanel({
           variant="ghost"
         >
           {collapsed ? <ChevronUp /> : <ChevronDown />}
-        </Button>
+        </IconButton>
       </div>
 
       {collapsed ? null : (
-        <div className="max-h-48 min-h-32 overflow-auto p-2">{content}</div>
+        <div className="max-h-48 min-h-32 overflow-auto p-3">{content}</div>
       )}
 
       {menu ? (

@@ -56,6 +56,21 @@ describe('timetable card', () => {
     ).toBe('border-b-destructive');
   });
 
+  test('a card without a teacher turns pink and keeps a pink stripe', () => {
+    expect(stripeClass(card({ noTeacher: true }))).toBe('border-b-pink-400');
+    const markup = renderToStaticMarkup(
+      <I18nextProvider i18n={i18next}>
+        <Card
+          card={card({ noTeacher: true, teacher: '' })}
+          onHover={() => {}}
+          view="class"
+        />
+      </I18nextProvider>
+    );
+    expect(markup).toContain('bg-pink-100');
+    expect(markup).toContain('border-t-pink-400');
+  });
+
   test('week badges use the A/B palette and compare outlines differ', () => {
     expect(weekClass('A')).toContain('bg-blue-500/15');
     expect(weekClass('B')).toContain('bg-violet-500/15');

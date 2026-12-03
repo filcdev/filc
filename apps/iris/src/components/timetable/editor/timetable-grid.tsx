@@ -3,7 +3,12 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Card } from './card';
-import type { EditorCard, EditorLayout, EditorView } from './editor-store';
+import type {
+  EditorCard,
+  EditorLayout,
+  EditorView,
+  EditorWeek,
+} from './editor-store';
 import type { SlotFeedback } from './use-card-dnd';
 
 type TimetableGridProps = {
@@ -22,6 +27,7 @@ type TimetableGridProps = {
   onHover: (card: EditorCard | null) => void;
   selectedPlacementIds?: readonly string[];
   view: EditorView;
+  week: EditorWeek;
 };
 
 type CardGroup = {
@@ -41,6 +47,41 @@ const feedbackClass = {
   grey: 'bg-muted-foreground/30',
   red: 'bg-destructive/30',
 } as const;
+
+const weekABadge =
+  'rounded bg-blue-500/20 px-1 text-[9px] leading-4 font-bold text-blue-700 dark:text-blue-300';
+const weekBBadge =
+  'rounded bg-violet-500/20 px-1 text-[9px] leading-4 font-bold text-violet-700 dark:text-violet-300';
+
+/** The header's A/B marker: one badge per week the current view shows. */
+function WeekPair({ week }: { week: EditorWeek }) {
+  if (week !== '0') {
+    return (
+      <span className={cn('shrink-0', week === 'A' ? weekABadge : weekBBadge)}>
+        {week}
+      </span>
+    );
+  }
+  return (
+    <span className="flex shrink-0 items-center gap-0.5">
+      <span className={weekABadge}>A</span>
+      <span className={weekBBadge}>B</span>
+    </span>
+  );
+}
+
+/** A thin A/B rule under a period header, so every slot names its week pair. */
+function WeekBar({ week }: { week: EditorWeek }) {
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-x-0 bottom-0 flex h-0.5 gap-px"
+    >
+      {week !== 'B' ? <span className="flex-1 bg-blue-500/60" /> : null}
+      {week !== 'A' ? <span className="flex-1 bg-violet-500/60" /> : null}
+    </span>
+  );
+}
 
 function feedbackTone(
   feedback: SlotFeedback | null | undefined,
@@ -106,6 +147,7 @@ export function TimetableGrid({
   onHover,
   selectedPlacementIds,
   view,
+  week,
 }: TimetableGridProps) {
   const { t } = useTranslation();
   const highlighted = new Set(highlightPlacementIds ?? []);
@@ -115,7 +157,7 @@ export function TimetableGrid({
   const columns =
     layout.mode === 'class'
       ? `4rem repeat(${layout.days.length}, minmax(7rem, 1fr))`
-      : `4rem repeat(${layout.days.length * periodCount}, minmax(3rem, 1fr))`;
+      : `4rem repeat(${layout.days.length * periodCount}, minmax(3.5rem, 1fr))`;
   const rows =
     layout.mode === 'class'
       ? `2rem repeat(${layout.periods.length}, 3.25rem)`
@@ -134,7 +176,7 @@ export function TimetableGrid({
     >
       <div
         className={cn(
-          'bg-muted/80 sticky top-0 left-0 z-30 border-r border-b',
+          'bg-muted sticky top-0 left-0 z-30 border-r border-b',
           dimmed ? 'opacity-35' : ''
         )}
         style={{ gridColumn: 1, gridRow: 1 }}
@@ -147,14 +189,16 @@ export function TimetableGrid({
         return (
           <div
             className={cn(
-              'bg-muted/80 sticky top-0 z-20 flex items-center justify-center border-r border-b px-1 text-center text-xs font-bold',
+              'bg-muted sticky top-0 z-20 flex items-center gap-1.5 overflow-hidden border-r border-b px-2 text-xs font-bold',
               dimmed ? 'opacity-35' : ''
             )}
             key={day.id}
             role="columnheader"
             style={{ gridColumn: `${column} / span ${span}`, gridRow: 1 }}
+            title={`${day.label} · ${week === '0' ? 'A/B' : week}`}
           >
-            <span className="truncate">{day.label}</span>
+            <span className="min-w-0 truncate">{day.label}</span>
+            <WeekPair week={week} />
           </div>
         );
       })}
@@ -164,7 +208,7 @@ export function TimetableGrid({
             layout.periods.map((period, periodIndex) => (
               <div
                 className={cn(
-                  'bg-muted/80 sticky top-8 z-20 flex flex-col items-center justify-center border-r border-b text-[10px] leading-tight',
+                  'bg-muted sticky top-8 z-20 flex flex-col items-center justify-center overflow-hidden border-r border-b text-[10px] leading-tight',
                   dimmed ? 'opacity-35' : ''
                 )}
                 key={`${day.id}:${period.id}`}
@@ -173,12 +217,13 @@ export function TimetableGrid({
                   gridColumn: 2 + dayIndex * periodCount + periodIndex,
                   gridRow: 2,
                 }}
-                title={`${period.period}. ${period.startTime}–${period.endTime}`}
+                title={`${day.label} · ${period.period}. ${period.startTime}–${period.endTime} · ${week === '0' ? 'A/B' : week}`}
               >
                 <span className="font-semibold">{period.period}.</span>
                 <span className="text-muted-foreground">
                   {period.startTime.slice(0, 5)}
                 </span>
+                <WeekBar week={week} />
               </div>
             ))
           )
@@ -199,7 +244,7 @@ export function TimetableGrid({
               <span className="truncate text-xs font-semibold">
                 {row.label}
               </span>
-              {row.sublabel ? (
+              {row.sublabel && row.sublabel !== row.label ? (
                 <span className="text-muted-foreground truncate text-[10px]">
                   {row.sublabel}
                 </span>
@@ -209,17 +254,19 @@ export function TimetableGrid({
         : layout.periods.map((period, periodIndex) => (
             <div
               className={cn(
-                'bg-card sticky left-0 z-10 flex flex-col justify-center border-r border-b px-2',
+                'bg-card sticky left-0 z-10 flex flex-col justify-center overflow-hidden border-r border-b px-2',
                 dimmed ? 'opacity-35' : ''
               )}
               key={period.id}
               role="rowheader"
               style={{ gridColumn: 1, gridRow: 2 + periodIndex }}
+              title={`${period.period}. ${period.startTime.slice(0, 5)}–${period.endTime.slice(0, 5)} · ${week === '0' ? 'A/B' : week}`}
             >
               <span className="text-xs font-semibold">{period.period}.</span>
               <span className="text-muted-foreground text-[10px]">
-                {period.startTime.slice(0, 5)}
+                {period.startTime.slice(0, 5)}–{period.endTime.slice(0, 5)}
               </span>
+              <WeekBar week={week} />
             </div>
           ))}
 

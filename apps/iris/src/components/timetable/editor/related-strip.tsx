@@ -1,8 +1,8 @@
 import type { Placement, TimetableModel } from '@filcdev/timetable';
-import { Button } from '@filcdev/ui/components/button';
 import { Pin, PinOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+import { IconButton } from '../icon-button';
 import type { EditorCard } from './editor-store';
 
 type RelatedStripProps = {
@@ -114,8 +114,13 @@ export function RelatedStrip({
         <span className="text-muted-foreground text-xs font-semibold">
           {t('timetable.timetable.related.title')}
         </span>
-        <Button
-          aria-label={t(
+        <IconButton
+          hint={`${t(
+            pinned
+              ? 'timetable.timetable.related.unpin'
+              : 'timetable.timetable.related.pin'
+          )} · Ctrl+R`}
+          label={t(
             pinned
               ? 'timetable.timetable.related.unpin'
               : 'timetable.timetable.related.pin'
@@ -125,7 +130,7 @@ export function RelatedStrip({
           variant="ghost"
         >
           {pinned ? <PinOff /> : <Pin />}
-        </Button>
+        </IconButton>
       </div>
       <div className="flex gap-2 overflow-x-auto">
         {shown.map((relation) => (

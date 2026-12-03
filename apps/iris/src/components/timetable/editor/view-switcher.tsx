@@ -2,6 +2,11 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@filcdev/ui/components/toggle-group';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@filcdev/ui/components/tooltip';
 import { useTranslation } from 'react-i18next';
 
 import type { EditorView } from './editor-store';
@@ -27,16 +32,25 @@ export function ViewSwitcher({ value, onChange }: ViewSwitcherProps) {
       }}
       value={[value]}
     >
-      {EDITOR_VIEWS.map((view) => (
-        <ToggleGroupItem
-          aria-label={t(`timetable.timetable.view.${view}`)}
-          key={view}
-          title={t(`timetable.timetable.view.${view}`)}
-          value={view}
-        >
-          {t(`timetable.timetable.view.${view}`)}
-        </ToggleGroupItem>
-      ))}
+      {EDITOR_VIEWS.map((view) => {
+        const label = t(`timetable.timetable.view.${view}`);
+        return (
+          <Tooltip key={view}>
+            <TooltipTrigger
+              render={
+                <ToggleGroupItem
+                  aria-label={label}
+                  title={label}
+                  value={view}
+                />
+              }
+            >
+              {label}
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        );
+      })}
     </ToggleGroup>
   );
 }

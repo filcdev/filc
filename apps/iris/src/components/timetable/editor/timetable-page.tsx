@@ -25,6 +25,12 @@ import {
 } from '@filcdev/ui/components/select';
 import { Skeleton } from '@filcdev/ui/components/skeleton';
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@filcdev/ui/components/tooltip';
+import { cn } from '@filcdev/ui/lib/utils';
+import {
   ChartNoAxesColumn,
   GitCompare,
   Printer,
@@ -47,6 +53,7 @@ import { useUnsavedChangesBlocker } from '@/hooks/use-blocker';
 import { useHasPermission } from '@/hooks/use-has-permission';
 import { sortCohorts } from '@/utils/cohort';
 
+import { IconButton } from '../icon-button';
 import { StatisticsDialog } from '../statistics-dialog';
 import { BottomPanel } from './bottom-panel';
 import { CardMenu } from './card-menu';
@@ -781,10 +788,16 @@ function TimetableEditor({
     label: cohort.name,
     value: cohort.id,
   }));
+  const saveLabel =
+    pendingChanges.length === 0
+      ? t('timetable.timetable.toolbar.save')
+      : t('timetable.timetable.toolbar.saveWithCount', {
+          count: pendingChanges.length,
+        });
 
   if (lock.status === 'blocked') {
     return (
-      <div className="flex h-[calc(100vh-7rem)] min-h-[32rem] flex-col items-center justify-center gap-3 rounded-md border p-6 text-center">
+      <div className="flex h-[calc(100dvh-6.5rem)] min-h-[32rem] flex-col items-center justify-center gap-3 rounded-md border p-6 text-center">
         <h1 className="text-lg font-semibold">
           {t('timetable.timetable.lock.title')}
         </h1>
@@ -815,7 +828,7 @@ function TimetableEditor({
   }
 
   return (
-    <div className="flex h-[calc(100vh-7rem)] min-h-[32rem] flex-col gap-2">
+    <div className="flex h-[calc(100dvh-6.5rem)] min-h-[32rem] flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <div className="mr-2 min-w-0">
           <h1 className="truncate text-lg font-semibold">
@@ -845,44 +858,50 @@ function TimetableEditor({
         <WeekSelector onChange={setWeek} value={week} />
         <ColorBySelector onChange={setColorBy} value={colorBy} />
         <div className="ml-auto flex items-center gap-1">
-          <Button
-            aria-label={t('timetable.timetable.toolbar.undo')}
+          <IconButton
             disabled={!canUndo}
+            hint={`${t('timetable.timetable.toolbar.undo')} · Ctrl+Z`}
+            label={t('timetable.timetable.toolbar.undo')}
             onClick={undo}
             size="icon-sm"
             variant="ghost"
           >
             <Undo2 />
-          </Button>
-          <Button
-            aria-label={t('timetable.timetable.toolbar.redo')}
+          </IconButton>
+          <IconButton
             disabled={!canRedo}
+            hint={`${t('timetable.timetable.toolbar.redo')} · Ctrl+Shift+Z`}
+            label={t('timetable.timetable.toolbar.redo')}
             onClick={redo}
             size="icon-sm"
             variant="ghost"
           >
             <Redo2 />
-          </Button>
-          <Button
-            aria-label={t('timetable.timetable.toolbar.save')}
-            disabled={
-              pendingChanges.length === 0 ||
-              lock.status !== 'held' ||
-              saveMutation.isPending
-            }
-            onClick={save}
-            size="sm"
-          >
-            <Save />
-            {pendingChanges.length === 0
-              ? t('timetable.timetable.toolbar.save')
-              : t('timetable.timetable.toolbar.saveWithCount', {
-                  count: pendingChanges.length,
-                })}
-          </Button>
-          <Button
-            aria-label={t('timetable.timetable.toolbar.compare')}
+          </IconButton>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  aria-label={saveLabel}
+                  disabled={
+                    pendingChanges.length === 0 ||
+                    lock.status !== 'held' ||
+                    saveMutation.isPending
+                  }
+                  onClick={save}
+                  size="sm"
+                  title={saveLabel}
+                >
+                  <Save />
+                  {saveLabel}
+                </Button>
+              }
+            />
+            <TooltipContent>{`${saveLabel} · Ctrl+S`}</TooltipContent>
+          </Tooltip>
+          <IconButton
             aria-pressed={compareOn}
+            label={t('timetable.timetable.toolbar.compare')}
             onClick={() => {
               setCompareOn((value) => {
                 const next = !value;
@@ -894,23 +913,23 @@ function TimetableEditor({
             variant={compareOn ? 'secondary' : 'ghost'}
           >
             <GitCompare />
-          </Button>
-          <Button
-            aria-label={t('timetable.statistics.title')}
+          </IconButton>
+          <IconButton
+            label={t('timetable.statistics.title')}
             onClick={() => setStatisticsOpen(true)}
             size="icon-sm"
             variant="ghost"
           >
             <ChartNoAxesColumn />
-          </Button>
-          <Button
-            aria-label={t('timetable.timetable.toolbar.print')}
+          </IconButton>
+          <IconButton
+            label={t('timetable.timetable.toolbar.print')}
             onClick={() => setPrintOpen(true)}
             size="icon-sm"
             variant="ghost"
           >
             <Printer />
-          </Button>
+          </IconButton>
         </div>
       </div>
 
@@ -987,6 +1006,7 @@ function TimetableEditor({
           }
           selectedPlacementIds={selection}
           view={view}
+          week={week}
         />
       )}
 
@@ -1002,20 +1022,34 @@ function TimetableEditor({
         violations={violations}
       />
 
-      <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
-        <span>
+      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs tabular-nums">
+        <span className="text-foreground font-medium">
           {t('timetable.timetable.status.cards', {
             count: layout.cards.length,
           })}
         </span>
-        <span>{t('timetable.timetable.status.hard', { count: hard })}</span>
-        <span>{t('timetable.timetable.status.soft', { count: soft })}</span>
-        <span>
+        <span
+          className={cn(
+            'font-medium whitespace-nowrap',
+            hard > 0 ? 'text-destructive' : ''
+          )}
+        >
+          {t('timetable.timetable.status.hard', { count: hard })}
+        </span>
+        <span
+          className={cn(
+            'font-medium whitespace-nowrap',
+            soft > 0 ? 'text-amber-600 dark:text-amber-400' : ''
+          )}
+        >
+          {t('timetable.timetable.status.soft', { count: soft })}
+        </span>
+        <span className="whitespace-nowrap">
           {t('timetable.timetable.status.version', {
             version,
           })}
         </span>
-        <span>
+        <span className="whitespace-nowrap">
           {pendingChanges.length === 0
             ? t('timetable.timetable.toolbar.clean')
             : t('timetable.timetable.toolbar.saveWithCount', {

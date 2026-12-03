@@ -2,6 +2,11 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@filcdev/ui/components/toggle-group';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@filcdev/ui/components/tooltip';
 import { useTranslation } from 'react-i18next';
 
 import type { EditorWeek } from './editor-store';
@@ -15,12 +20,18 @@ export function WeekSelector({ value, onChange }: WeekSelectorProps) {
   const { t } = useTranslation();
   const items: {
     label: string;
+    short: string;
     tone: 'default' | 'weekA' | 'weekB';
     value: EditorWeek;
   }[] = [
-    { label: t('timetable.weekAll'), tone: 'default', value: '0' },
-    { label: t('timetable.weekA'), tone: 'weekA', value: 'A' },
-    { label: t('timetable.weekB'), tone: 'weekB', value: 'B' },
+    {
+      label: t('timetable.weekAll'),
+      short: 'A+B',
+      tone: 'default',
+      value: '0',
+    },
+    { label: t('timetable.weekA'), short: 'A', tone: 'weekA', value: 'A' },
+    { label: t('timetable.weekB'), short: 'B', tone: 'weekB', value: 'B' },
   ];
 
   return (
@@ -35,15 +46,21 @@ export function WeekSelector({ value, onChange }: WeekSelectorProps) {
       value={[value]}
     >
       {items.map((item) => (
-        <ToggleGroupItem
-          aria-label={item.label}
-          key={item.value}
-          title={item.label}
-          tone={item.tone}
-          value={item.value}
-        >
-          {item.value === '0' ? '0' : item.value}
-        </ToggleGroupItem>
+        <Tooltip key={item.value}>
+          <TooltipTrigger
+            render={
+              <ToggleGroupItem
+                aria-label={item.label}
+                title={item.label}
+                tone={item.tone}
+                value={item.value}
+              />
+            }
+          >
+            {item.short}
+          </TooltipTrigger>
+          <TooltipContent>{item.label}</TooltipContent>
+        </Tooltip>
       ))}
     </ToggleGroup>
   );

@@ -16,17 +16,33 @@ type CardProps = {
   view: EditorView;
 };
 
-function detailLines(card: EditorCard, view: EditorView): string[] {
+function detailLines(
+  card: EditorCard,
+  view: EditorView
+): { key: 'cohort' | 'room' | 'teacher'; value: string }[] {
   if (view === 'teacher') {
-    return [card.cohort, card.room];
+    return [
+      { key: 'cohort', value: card.cohort },
+      { key: 'room', value: card.room },
+    ];
   }
   if (view === 'room') {
-    return [card.cohort, card.teacher];
+    return [
+      { key: 'cohort', value: card.cohort },
+      { key: 'teacher', value: card.teacher },
+    ];
   }
   if (view === 'subject') {
-    return [card.cohort, card.teacher, card.room];
+    return [
+      { key: 'cohort', value: card.cohort },
+      { key: 'teacher', value: card.teacher },
+      { key: 'room', value: card.room },
+    ];
   }
-  return [card.teacher, card.room];
+  return [
+    { key: 'teacher', value: card.teacher },
+    { key: 'room', value: card.room },
+  ];
 }
 
 export function stripeClass(card: EditorCard): string {
@@ -38,6 +54,9 @@ export function stripeClass(card: EditorCard): string {
   }
   if (card.noRoom) {
     return 'border-b-white';
+  }
+  if (card.noTeacher) {
+    return 'border-b-pink-400';
   }
   return 'border-b-transparent';
 }
@@ -93,7 +112,7 @@ export function Card({
   view,
 }: CardProps) {
   const { t } = useTranslation();
-  const lines = detailLines(card, view);
+  const lines = detailLines(card, view).filter((line) => line.value);
   const stripe = stripeClass(card);
 
   return (
@@ -105,16 +124,21 @@ export function Card({
         card.periodLabel,
         card.teacher,
         card.room,
+        card.noTeacher ? t('timetable.timetable.panel.noTeacher') : '',
+        card.noRoom ? t('timetable.timetable.panel.noRoom') : '',
       ]
         .filter(Boolean)
         .join(', ')}
       aria-pressed={selected}
       className={cn(
-        'relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-md border-b-2 px-1.5 py-1 text-left shadow-sm',
+        'relative flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden rounded-md border-b-2 px-1.5 py-1 text-left shadow-sm',
         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none',
         dragging ? 'opacity-40' : '',
         card.ghost
           ? 'pointer-events-none border-2 border-dashed bg-transparent opacity-60'
+          : '',
+        card.noTeacher && !card.ghost
+          ? 'border-t-2 border-t-pink-400 bg-pink-100 text-pink-900 dark:bg-pink-950 dark:text-pink-100'
           : '',
         stripe,
         ringClass(card, selected ?? false, highlighted ?? false),
@@ -135,14 +159,21 @@ export function Card({
       onMouseLeave={() => onHover(null)}
       onPointerDown={(event) => onPointerDown?.(event, card)}
       style={{
-        backgroundColor: `color-mix(in srgb, ${card.color} 18%, transparent)`,
+        backgroundColor: card.noTeacher
+          ? undefined
+          : `color-mix(in srgb, ${card.color} 16%, transparent)`,
         borderLeft: `3px solid ${card.color}`,
       }}
       title={card.title}
       type="button"
     >
       <span className="flex min-w-0 items-start gap-1">
-        <span className="min-w-0 flex-1 truncate text-[11px] leading-tight font-bold">
+        <span
+          className={cn(
+            'min-w-0 flex-1 text-[11px] leading-[1.2] font-semibold',
+            view === 'class' ? 'line-clamp-3' : 'line-clamp-2'
+          )}
+        >
           {card.subject || '—'}
         </span>
         {card.week === 'all' ? null : (
@@ -162,19 +193,24 @@ export function Card({
           />
         ) : null}
       </span>
-      {lines.filter(Boolean).map((line) => (
-        <span
-          className="text-muted-foreground truncate text-[10px] leading-tight"
-          key={line}
-        >
-          {line}
-        </span>
-      ))}
       {card.noTeacher ? (
-        <span className="sr-only">
+        <span className="line-clamp-1 text-[10px] leading-[1.25] font-medium">
           {t('timetable.timetable.panel.noTeacher')}
         </span>
       ) : null}
+      {lines.map((line) => (
+        <span
+          className={cn(
+            'line-clamp-1 text-[10px] leading-[1.25]',
+            card.noTeacher
+              ? 'text-pink-800/80 dark:text-pink-100/80'
+              : 'text-muted-foreground'
+          )}
+          key={line.key}
+        >
+          {line.value}
+        </span>
+      ))}
       {card.noRoom ? (
         <span className="sr-only">{t('timetable.timetable.panel.noRoom')}</span>
       ) : null}
