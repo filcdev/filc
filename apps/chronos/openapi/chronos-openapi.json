@@ -6108,8 +6108,7 @@
                             ]
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "name": {
                             "type": "string"
@@ -6120,8 +6119,7 @@
                           "teacherId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -6131,8 +6129,7 @@
                           "timetableId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -42528,8 +42525,7 @@
                             ]
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "name": {
                             "type": "string"
@@ -42540,8 +42536,7 @@
                           "teacherId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -42551,8 +42546,7 @@
                           "timetableId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"

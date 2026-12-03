@@ -9,6 +9,7 @@ import {
   count,
   eq,
   inArray,
+  max,
   notInArray,
 } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -36,7 +37,11 @@ const logger = getLogger(['chronos', 'timetable', 'curriculum']);
 type RequirementRow = typeof lessonRequirement.$inferSelect;
 type RequirementWrite = z.infer<typeof requirementWriteSchema>;
 
-const currentSchoolYear = () => new Date().getFullYear();
+/** The newest year that has cohorts; the calendar year only on a fresh school. */
+const defaultSchoolYear = async (): Promise<number> => {
+  const [row] = await db.select({ year: max(cohort.schoolYear) }).from(cohort);
+  return row?.year ?? new Date().getFullYear();
+};
 
 const sorted = (ids: readonly string[]) => [...new Set(ids)].sort();
 const unique = (ids: readonly string[]) => [...new Set(ids)];
@@ -227,7 +232,7 @@ function writeValues(input: RequirementWrite) {
 export const getCurriculumGrid = base.timetable.curriculum.grid
   .use(requireAuthorization(permissions.timetableEdit))
   .handler(async ({ input }) => {
-    const schoolYear = input.schoolYear ?? currentSchoolYear();
+    const schoolYear = input.schoolYear ?? (await defaultSchoolYear());
 
     const cohorts = await db
       .select()
@@ -285,7 +290,7 @@ export const getCurriculumGrid = base.timetable.curriculum.grid
 export const listRequirements = base.timetable.curriculum.list
   .use(requireAuthorization(permissions.timetableEdit))
   .handler(async ({ input }) => {
-    const schoolYear = input.schoolYear ?? currentSchoolYear();
+    const schoolYear = input.schoolYear ?? (await defaultSchoolYear());
     const conditions = [eq(lessonRequirement.schoolYear, schoolYear)];
     if (input.cohortId) {
       conditions.push(
@@ -322,7 +327,7 @@ export const listRequirements = base.timetable.curriculum.list
 export const upsertCell = base.timetable.curriculum.upsertCell
   .use(requireAuthorization(permissions.timetableEdit))
   .handler(async ({ context, input }) => {
-    const schoolYear = input.schoolYear ?? currentSchoolYear();
+    const schoolYear = input.schoolYear ?? (await defaultSchoolYear());
     const cohortIds = sorted(input.cohortIds);
     const groupIds = sorted(input.groupIds);
 
@@ -1001,7 +1006,7 @@ export const unjoinRequirement = base.timetable.curriculum.unjoin
 export const getTeacherContracts = base.timetable.curriculum.contracts
   .use(requireAuthorization(permissions.timetableEdit))
   .handler(async ({ input }) => {
-    const schoolYear = input.schoolYear ?? currentSchoolYear();
+    const schoolYear = input.schoolYear ?? (await defaultSchoolYear());
     const rows = await db
       .select()
       .from(lessonRequirement)
@@ -1022,7 +1027,7 @@ export const getTeacherContracts = base.timetable.curriculum.contracts
 export const removeCell = base.timetable.curriculum.removeCell
   .use(requireAuthorization(permissions.timetableEdit))
   .handler(async ({ context, input }) => {
-    const schoolYear = input.schoolYear ?? currentSchoolYear();
+    const schoolYear = input.schoolYear ?? (await defaultSchoolYear());
     const conditions = [
       eq(lessonRequirement.schoolYear, schoolYear),
       eq(lessonRequirement.subjectId, input.subjectId),

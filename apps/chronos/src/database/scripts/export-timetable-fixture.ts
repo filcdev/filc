@@ -274,7 +274,9 @@ async function main() {
   // The reader already collapsed co-taught rows into one card per class set,
   // subject, day and period, so a card is one placement.
   const cards = [...data.cards]
-    .filter((card) => card.subjectId !== null)
+    // Student-group lessons in the 2012 export carry no class; nothing can be
+    // placed for them, and a requirement with no cohort violates the contract.
+    .filter((card) => card.subjectId !== null && card.classIds.length > 0)
     .sort(
       (a, b) =>
         a.day - b.day ||
