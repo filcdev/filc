@@ -454,6 +454,164 @@
     "weekA": "Week A",
     "weekB": "Week B",
     "weekAll": "All weeks",
+    "timetable": {
+      "title": "Timetable editor",
+      "loadError": "Could not load the timetable.",
+      "retry": "Try again",
+      "empty": "This timetable has no cards yet.",
+      "view": {
+        "label": "View",
+        "entity": "Class",
+        "whole": "Whole school",
+        "class": "Class",
+        "teacher": "Teacher",
+        "room": "Room",
+        "subject": "Subject"
+      },
+      "colorBy": {
+        "label": "Colour by",
+        "teacher": "Teacher",
+        "class": "Class",
+        "room": "Room",
+        "building": "Building"
+      },
+      "card": {
+        "locked": "Locked",
+        "menu": "Card actions",
+        "closeMenu": "Close menu",
+        "info": "Info",
+        "infoTitle": "{{subject}}",
+        "suggest": "Where can it go?",
+        "remove": "Remove card",
+        "subject": "Subject",
+        "class": "Class",
+        "teacher": "Teacher",
+        "room": "Room",
+        "day": "Day",
+        "period": "Period",
+        "time": "Time",
+        "week": "Week",
+        "status": "Status",
+        "ok": "OK"
+      },
+      "panel": {
+        "hoverHint": "Hover a card to see its details.",
+        "noRoom": "No room",
+        "noTeacher": "No teacher",
+        "hard": "Conflict",
+        "soft": "Warning",
+        "tabs": "Bottom panel",
+        "unplaced": "Unplaced cards",
+        "verification": "Verification",
+        "generation": "Generation",
+        "unplacedTotal": "{{count}} unplaced periods",
+        "clearFilter": "Clear filter",
+        "filter": {
+          "class": "Class",
+          "teacher": "Teacher",
+          "subject": "Subject",
+          "room": "Room"
+        },
+        "expand": "Expand panel",
+        "collapse": "Collapse panel",
+        "verificationEmpty": "Violations will appear here.",
+        "generationEmpty": "Generation progress will appear here.",
+        "allPlaced": "Every card is placed.",
+        "noFilterMatch": "No unplaced card matches this filter.",
+        "closeMenu": "Close menu",
+        "filterAll": "All",
+        "onlyDouble": "Only doubles",
+        "onlySingle": "Only singles",
+        "onlyNoTeacher": "Only without a teacher"
+      },
+      "status": {
+        "cards": "{{count}} cards",
+        "hard": "{{count}} conflicts",
+        "soft": "{{count}} warnings",
+        "version": "Version {{version}}"
+      },
+      "toolbar": {
+        "undo": "Undo",
+        "redo": "Redo",
+        "save": "Save",
+        "saveWithCount": "Save ({{count}})",
+        "saved": "Timetable saved.",
+        "saveError": "Could not save the timetable.",
+        "compare": "Compare",
+        "print": "Print",
+        "clean": "No unsaved changes"
+      },
+      "lock": {
+        "title": "Editing locked",
+        "acquiring": "Acquiring the edit lock…",
+        "blocked": "Another user is editing this timetable.",
+        "error": "The editing connection was lost.",
+        "retry": "Retry",
+        "take": "Take over",
+        "readonly": "This timetable is read-only."
+      },
+      "conflict": {
+        "title": "The timetable changed in the meantime",
+        "description": "Reload the latest version to continue.",
+        "reload": "Reload"
+      },
+      "blocker": {
+        "title": "Unsaved changes",
+        "description": "You have unsaved changes. Leave the editor anyway?",
+        "leave": "Leave",
+        "stay": "Stay"
+      },
+      "compare": {
+        "title": "Compare with last saved",
+        "summary": "{{added}} added, {{moved}} moved, {{removed}} removed",
+        "empty": "No changes since the last save.",
+        "added": "Added ({{count}})",
+        "moved": "Moved ({{count}})",
+        "removed": "Removed ({{count}})"
+      },
+      "print": {
+        "title": "Print timetable",
+        "scope": "Sheet",
+        "whole": "Whole school",
+        "class": "Classes",
+        "teacher": "Teachers",
+        "room": "Rooms",
+        "subject": "Subjects",
+        "week": "Week",
+        "showTeacher": "Show teacher",
+        "showRoom": "Show room",
+        "showBells": "Show bells",
+        "color": "Colour",
+        "print": "Print",
+        "footer": "Filc — {{name}}"
+      },
+      "dnd": {
+        "swapTitle": "Occupied slot",
+        "swapDescription": "The target slot already has a card. Swap the two blocks?",
+        "swapConfirm": "Swap",
+        "occupiedDescription": "The target slot is occupied. Place the card anyway?",
+        "removed": "Card removed to the unplaced panel.",
+        "placed": "{{subject}} placed."
+      },
+      "whatFits": {
+        "title": "What fits here?",
+        "slotTitle": "What fits here?",
+        "suggestTitle": "Where can this card go?",
+        "search": "Search…",
+        "close": "Close",
+        "loading": "Loading…",
+        "error": "Could not load the suggestions.",
+        "empty": "Nothing fits here."
+      },
+      "related": {
+        "title": "Related timetables",
+        "teacher": "Teacher",
+        "class": "Class",
+        "room": "Room",
+        "pin": "Pin related strip",
+        "unpin": "Unpin related strip"
+      }
+    },
     "filterLabel": "Filter by",
     "viewBy": "View as",
     "weekFilterLabel": "Week",

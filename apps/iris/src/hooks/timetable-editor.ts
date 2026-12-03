@@ -1,0 +1,230 @@
+import { ERROR_CODE } from '@filcdev/api/errors';
+import type { Placement } from '@filcdev/timetable';
+import { isDefinedError } from '@orpc/client';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+
+import type {
+  PlacementHistoryState,
+  SaveChange,
+} from '@/components/timetable/editor/editor-store';
+import {
+  createPlacementHistory,
+  markPlacementHistorySaved,
+  redoPlacementHistory,
+  undoPlacementHistory,
+  updatePlacementHistory,
+} from '@/components/timetable/editor/editor-store';
+import type { api } from '@/utils/orpc';
+import { api as rpc, orpc } from '@/utils/orpc';
+
+/** The complete read payload of one timetable draft. */
+export type EditorPayload = Awaited<
+  ReturnType<typeof api.timetable.placements.getForTimetable>
+>;
+
+/** The editor payload; `prefetch` runs the same query during the route load. */
+export function useEditorPayload(timetableId: string) {
+  return useQuery({
+    ...orpc.timetable.placements.getForTimetable.queryOptions({
+      input: { timetableId },
+    }),
+    enabled: Boolean(timetableId),
+    refetchOnWindowFocus: false,
+  });
+}
+
+type HistoryAction =
+  | { type: 'load'; placements: readonly Placement[] }
+  | {
+      type: 'update';
+      updater: (current: readonly Placement[]) => readonly Placement[];
+    }
+  | { type: 'undo' }
+  | { type: 'redo' }
+  | { type: 'saved' };
+
+function historyReducer(
+  state: PlacementHistoryState,
+  action: HistoryAction
+): PlacementHistoryState {
+  if (action.type === 'load') {
+    return createPlacementHistory(action.placements);
+  }
+  if (action.type === 'update') {
+    return updatePlacementHistory(state, action.updater);
+  }
+  if (action.type === 'undo') {
+    return undoPlacementHistory(state);
+  }
+  if (action.type === 'redo') {
+    return redoPlacementHistory(state);
+  }
+  return markPlacementHistorySaved(state);
+}
+
+/**
+ * The editor's placement map with undo/redo. The baseline is the last saved or
+ * opened snapshot, so the pending diff and compare both read from it.
+ */
+export function usePlacementHistory(initial: readonly Placement[]) {
+  const [state, dispatch] = useReducer(
+    historyReducer,
+    initial,
+    createPlacementHistory
+  );
+
+  const update = useCallback(
+    (updater: (current: readonly Placement[]) => readonly Placement[]) =>
+      dispatch({ type: 'update', updater }),
+    []
+  );
+  const load = useCallback(
+    (placements: readonly Placement[]) =>
+      dispatch({ placements, type: 'load' }),
+    []
+  );
+  const undo = useCallback(() => dispatch({ type: 'undo' }), []);
+  const redo = useCallback(() => dispatch({ type: 'redo' }), []);
+  const markSaved = useCallback(() => dispatch({ type: 'saved' }), []);
+
+  return {
+    baseline: state.baseline,
+    canRedo: state.future.length > 0,
+    canUndo: state.past.length > 0,
+    load,
+    markSaved,
+    placements: state.current,
+    redo,
+    undo,
+    update,
+  };
+}
+
+type SaveCallbacks = {
+  onConflict: () => void;
+  onSaved: (result: { version: number; timetableId: string }) => void;
+};
+
+/** Save the pending changes; a CONFLICT opens the reload flow, not a retry. */
+export function useSavePlacements(callbacks: SaveCallbacks) {
+  const { t } = useTranslation();
+
+  return useMutation(
+    orpc.timetable.placements.save.mutationOptions({
+      onError: (error) => {
+        if (isDefinedError(error) && error.code === ERROR_CODE.CONFLICT) {
+          callbacks.onConflict();
+          return;
+        }
+        toast.error(t('timetable.timetable.toolbar.saveError'));
+      },
+      onSuccess: (result) => callbacks.onSaved(result),
+    })
+  );
+}
+
+type LockState = Awaited<ReturnType<typeof api.timetable.timetables.lock>>;
+
+export type EditorLockStatus =
+  'readonly' | 'acquiring' | 'held' | 'blocked' | 'error';
+
+/**
+ * The draft's edit lock (`editor.md` §3.5): acquire on mount, heartbeat every
+ * 30 s while the tab is visible, release on unmount. A failure leaves the save
+ * disabled and the banner offers a retry.
+ */
+export function useEditorLock(timetableId: string, enabled: boolean) {
+  const [lock, setLock] = useState<LockState | null>(null);
+  const [status, setStatus] = useState<EditorLockStatus>(
+    enabled ? 'acquiring' : 'readonly'
+  );
+  const [message, setMessage] = useState<string | null>(null);
+  const alive = useRef(true);
+  const heartbeatTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const acquire = useCallback(async () => {
+    if (!enabled) {
+      setStatus('readonly');
+      return;
+    }
+    setStatus('acquiring');
+    setMessage(null);
+    try {
+      const state = await rpc.timetable.timetables.lock({ id: timetableId });
+      if (!alive.current) {
+        return;
+      }
+      setLock(state);
+      setStatus('held');
+    } catch (error) {
+      if (!alive.current) {
+        return;
+      }
+      const conflict =
+        isDefinedError(error as Error) &&
+        (error as { code?: string }).code === ERROR_CODE.CONFLICT;
+      setStatus(conflict ? 'blocked' : 'error');
+      setMessage(error instanceof Error ? error.message : null);
+    }
+  }, [enabled, timetableId]);
+
+  const forceTake = useCallback(async () => {
+    try {
+      await rpc.timetable.timetables.forceUnlock({ id: timetableId });
+      await acquire();
+    } catch (error) {
+      setStatus('error');
+      setMessage(error instanceof Error ? error.message : null);
+    }
+  }, [acquire, timetableId]);
+
+  useEffect(() => {
+    alive.current = true;
+    void acquire();
+    return () => {
+      alive.current = false;
+      void rpc.timetable.timetables
+        .unlock({ id: timetableId })
+        .catch(() => undefined);
+    };
+  }, [acquire, timetableId]);
+
+  useEffect(() => {
+    if (status !== 'held') {
+      return;
+    }
+    const beat = () => {
+      if (document.visibilityState !== 'visible') {
+        return;
+      }
+      void rpc.timetable.timetables
+        .heartbeat({ id: timetableId })
+        .then((state) => {
+          if (alive.current) {
+            setLock(state);
+          }
+        })
+        .catch((error: unknown) => {
+          if (!alive.current) {
+            return;
+          }
+          setStatus('error');
+          setMessage(error instanceof Error ? error.message : null);
+        });
+    };
+    heartbeatTimer.current = setInterval(beat, 30_000);
+    return () => {
+      if (heartbeatTimer.current) {
+        clearInterval(heartbeatTimer.current);
+        heartbeatTimer.current = null;
+      }
+    };
+  }, [status, timetableId]);
+
+  return { forceTake, lock, message, retry: acquire, status };
+}
+
+export type { SaveChange };

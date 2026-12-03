@@ -55,6 +55,7 @@ import { Route as PrivateAdminWifiIndexRouteImport } from './routes/_private/adm
 import { Route as PrivateAdminWifiNasRouteImport } from './routes/_private/admin/wifi/nas'
 import { Route as PrivateAdminWifiSpeedProfilesRouteImport } from './routes/_private/admin/wifi/speed-profiles'
 import { Route as PrivateAdminWifiUsersRouteImport } from './routes/_private/admin/wifi/users'
+import { Route as PrivateAdminTimetableEditorTimetableIdRouteImport } from './routes/_private/admin/timetable/editor.$timetableId'
 
 const PrivateRouteRoute = PrivateRouteRouteImport.update({
   id: '/_private',
@@ -307,6 +308,12 @@ const PrivateAdminWifiUsersRoute = PrivateAdminWifiUsersRouteImport.update({
   path: '/wifi/users',
   getParentRoute: () => PrivateAdminRouteRoute,
 } as any)
+const PrivateAdminTimetableEditorTimetableIdRoute =
+  PrivateAdminTimetableEditorTimetableIdRouteImport.update({
+    id: '/timetable/editor/$timetableId',
+    path: '/timetable/editor/$timetableId',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
@@ -353,6 +360,7 @@ export interface FileRoutesByFullPath {
   '/admin/doorlock/': typeof PrivateAdminDoorlockIndexRoute
   '/admin/navigator/': typeof PrivateAdminNavigatorIndexRoute
   '/admin/wifi/': typeof PrivateAdminWifiIndexRoute
+  '/admin/timetable/editor/$timetableId': typeof PrivateAdminTimetableEditorTimetableIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
@@ -399,6 +407,7 @@ export interface FileRoutesByTo {
   '/admin/doorlock': typeof PrivateAdminDoorlockIndexRoute
   '/admin/navigator': typeof PrivateAdminNavigatorIndexRoute
   '/admin/wifi': typeof PrivateAdminWifiIndexRoute
+  '/admin/timetable/editor/$timetableId': typeof PrivateAdminTimetableEditorTimetableIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -448,6 +457,7 @@ export interface FileRoutesById {
   '/_private/admin/doorlock/': typeof PrivateAdminDoorlockIndexRoute
   '/_private/admin/navigator/': typeof PrivateAdminNavigatorIndexRoute
   '/_private/admin/wifi/': typeof PrivateAdminWifiIndexRoute
+  '/_private/admin/timetable/editor/$timetableId': typeof PrivateAdminTimetableEditorTimetableIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -496,6 +506,7 @@ export interface FileRouteTypes {
     | '/admin/doorlock/'
     | '/admin/navigator/'
     | '/admin/wifi/'
+    | '/admin/timetable/editor/$timetableId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -542,6 +553,7 @@ export interface FileRouteTypes {
     | '/admin/doorlock'
     | '/admin/navigator'
     | '/admin/wifi'
+    | '/admin/timetable/editor/$timetableId'
   id:
     | '__root__'
     | '/_private'
@@ -590,6 +602,7 @@ export interface FileRouteTypes {
     | '/_private/admin/doorlock/'
     | '/_private/admin/navigator/'
     | '/_private/admin/wifi/'
+    | '/_private/admin/timetable/editor/$timetableId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -924,6 +937,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateAdminWifiUsersRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
+    '/_private/admin/timetable/editor/$timetableId': {
+      id: '/_private/admin/timetable/editor/$timetableId'
+      path: '/timetable/editor/$timetableId'
+      fullPath: '/admin/timetable/editor/$timetableId'
+      preLoaderRoute: typeof PrivateAdminTimetableEditorTimetableIdRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
   }
 }
 
@@ -960,6 +980,7 @@ interface PrivateAdminRouteRouteChildren {
   PrivateAdminDoorlockIndexRoute: typeof PrivateAdminDoorlockIndexRoute
   PrivateAdminNavigatorIndexRoute: typeof PrivateAdminNavigatorIndexRoute
   PrivateAdminWifiIndexRoute: typeof PrivateAdminWifiIndexRoute
+  PrivateAdminTimetableEditorTimetableIdRoute: typeof PrivateAdminTimetableEditorTimetableIdRoute
 }
 
 const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
@@ -999,6 +1020,8 @@ const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
   PrivateAdminDoorlockIndexRoute: PrivateAdminDoorlockIndexRoute,
   PrivateAdminNavigatorIndexRoute: PrivateAdminNavigatorIndexRoute,
   PrivateAdminWifiIndexRoute: PrivateAdminWifiIndexRoute,
+  PrivateAdminTimetableEditorTimetableIdRoute:
+    PrivateAdminTimetableEditorTimetableIdRoute,
 }
 
 const PrivateAdminRouteRouteWithChildren =

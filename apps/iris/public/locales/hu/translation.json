@@ -436,6 +436,164 @@
     "weekA": "A hét",
     "weekB": "B hét",
     "weekAll": "Mindkettő",
+    "timetable": {
+      "title": "Órarendszerkesztő",
+      "loadError": "Nem sikerült betölteni az órarendet.",
+      "retry": "Újrapróbálás",
+      "empty": "Ebben az órarendben még nincsenek kártyák.",
+      "view": {
+        "label": "Nézet",
+        "entity": "Osztály",
+        "whole": "Egész iskola",
+        "class": "Osztály",
+        "teacher": "Tanár",
+        "room": "Terem",
+        "subject": "Tantárgy"
+      },
+      "colorBy": {
+        "label": "Színezés",
+        "teacher": "Tanár",
+        "class": "Osztály",
+        "room": "Terem",
+        "building": "Épület"
+      },
+      "card": {
+        "locked": "Rögzített",
+        "menu": "Kártyaműveletek",
+        "closeMenu": "Menü bezárása",
+        "info": "Infó",
+        "infoTitle": "{{subject}}",
+        "suggest": "Hová tehetem?",
+        "remove": "Kártya eltávolítása",
+        "subject": "Tantárgy",
+        "class": "Osztály",
+        "teacher": "Tanár",
+        "room": "Terem",
+        "day": "Nap",
+        "period": "Óra",
+        "time": "Idő",
+        "week": "Hét",
+        "status": "Állapot",
+        "ok": "Rendben"
+      },
+      "panel": {
+        "hoverHint": "Vidd az egeret egy kártyára a részletekhez.",
+        "noRoom": "Nincs terem",
+        "noTeacher": "Nincs tanár",
+        "hard": "Ütközés",
+        "soft": "Figyelmeztetés",
+        "tabs": "Alsó panel",
+        "unplaced": "Elhelyezetlen kártyák",
+        "verification": "Ellenőrzés",
+        "generation": "Generálás",
+        "unplacedTotal": "{{count}} elhelyezetlen óra",
+        "clearFilter": "Szűrő törlése",
+        "filter": {
+          "class": "Osztály",
+          "teacher": "Tanár",
+          "subject": "Tantárgy",
+          "room": "Terem"
+        },
+        "expand": "Panel kinyitása",
+        "collapse": "Panel összecsukása",
+        "verificationEmpty": "A hibák itt jelennek meg.",
+        "generationEmpty": "A generálás állapota itt jelenik meg.",
+        "allPlaced": "Minden kártya el van helyezve.",
+        "noFilterMatch": "Nincs a szűrőnek megfelelő elhelyezetlen kártya.",
+        "closeMenu": "Menü bezárása",
+        "filterAll": "Összes",
+        "onlyDouble": "Csak dupla",
+        "onlySingle": "Csak egyes",
+        "onlyNoTeacher": "Csak tanár nélküli"
+      },
+      "status": {
+        "cards": "{{count}} kártya",
+        "hard": "{{count}} ütközés",
+        "soft": "{{count}} figyelmeztetés",
+        "version": "Verzió: {{version}}"
+      },
+      "toolbar": {
+        "undo": "Visszavonás",
+        "redo": "Mégis",
+        "save": "Mentés",
+        "saveWithCount": "Mentés ({{count}})",
+        "saved": "Az órarend elmentve.",
+        "saveError": "Nem sikerült elmenteni az órarendet.",
+        "compare": "Összehasonlítás",
+        "print": "Nyomtatás",
+        "clean": "Nincs mentetlen változás"
+      },
+      "lock": {
+        "title": "Szerkesztés zárolva",
+        "acquiring": "Szerkesztési zár megszerzése…",
+        "blocked": "Egy másik felhasználó szerkeszti ezt az órarendet.",
+        "error": "A szerkesztési kapcsolat megszakadt.",
+        "retry": "Újrapróbálás",
+        "take": "Átvétel",
+        "readonly": "Ez az órarend csak olvasható."
+      },
+      "conflict": {
+        "title": "Az órarend időközben módosult",
+        "description": "Töltsd újra a legfrissebb verziót a folytatáshoz.",
+        "reload": "Újratöltés"
+      },
+      "blocker": {
+        "title": "Mentetlen változások",
+        "description": "Mentetlen változásaid vannak. Mégis elhagyod a szerkesztőt?",
+        "leave": "Elhagyás",
+        "stay": "Maradás"
+      },
+      "compare": {
+        "title": "Összehasonlítás az utolsó mentéssel",
+        "summary": "{{added}} hozzáadva, {{moved}} áthelyezve, {{removed}} törölve",
+        "empty": "Nincs változás az utolsó mentés óta.",
+        "added": "Hozzáadva ({{count}})",
+        "moved": "Áthelyezve ({{count}})",
+        "removed": "Törölve ({{count}})"
+      },
+      "print": {
+        "title": "Órarend nyomtatása",
+        "scope": "Ív",
+        "whole": "Egész iskola",
+        "class": "Osztályok",
+        "teacher": "Tanárok",
+        "room": "Termek",
+        "subject": "Tantárgyak",
+        "week": "Hét",
+        "showTeacher": "Tanár mutatása",
+        "showRoom": "Terem mutatása",
+        "showBells": "Csengetés mutatása",
+        "color": "Színezés",
+        "print": "Nyomtatás",
+        "footer": "Filc — {{name}}"
+      },
+      "dnd": {
+        "swapTitle": "Foglalt hely",
+        "swapDescription": "A célhelyen már van kártya. Kicseréled a két blokkot?",
+        "swapConfirm": "Csere",
+        "occupiedDescription": "A célhely foglalt. Mégis ide teszed a kártyát?",
+        "removed": "A kártya az elhelyezetlen panele került.",
+        "placed": "{{subject}} elhelyezve."
+      },
+      "whatFits": {
+        "title": "Mi fér ide?",
+        "slotTitle": "Mi fér ide?",
+        "suggestTitle": "Hová tehetem ezt a kártyát?",
+        "search": "Keresés…",
+        "close": "Bezárás",
+        "loading": "Betöltés…",
+        "error": "Nem sikerült betölteni a javaslatokat.",
+        "empty": "Semmi sem fér ide."
+      },
+      "related": {
+        "title": "Kapcsolódó órarendek",
+        "teacher": "Tanár",
+        "class": "Osztály",
+        "room": "Terem",
+        "pin": "Kapcsolódó sáv rögzítése",
+        "unpin": "Kapcsolódó sáv feloldása"
+      }
+    },
     "filterLabel": "Szűrés",
     "viewBy": "Nézet",
     "weekFilterLabel": "Hét",
