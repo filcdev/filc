@@ -1,5 +1,5 @@
 import { cn } from '@filcdev/ui/lib/utils';
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { GridCard } from './card';
@@ -647,61 +647,8 @@ export function TimetableGrid({
   const groups = useMemo(() => groupCards(layout.cards), [layout.cards]);
   const dimmed = highlightPlacementIds != null;
   const gridRef = useRef<HTMLDivElement>(null);
-  const [viewport, setViewport] = useState({
-    contentWidth: 3400,
-    height: 600,
-    left: 0,
-    top: 0,
-    width: 1200,
-  });
-  const updateViewport = useCallback(() => {
-    const element = gridRef.current;
-    if (!element) {
-      return;
-    }
-    const next = {
-      contentWidth: element.scrollWidth,
-      height: element.clientHeight,
-      left: element.scrollLeft,
-      top: element.scrollTop,
-      width: element.clientWidth,
-    };
-    setViewport((current) =>
-      current.contentWidth === next.contentWidth &&
-      current.height === next.height &&
-      current.left === next.left &&
-      current.top === next.top &&
-      current.width === next.width
-        ? current
-        : next
-    );
-  }, []);
-  useEffect(() => {
-    const element = gridRef.current;
-    if (!element) {
-      return;
-    }
-    let frame = 0;
-    const onScroll = () => {
-      if (frame !== 0) {
-        return;
-      }
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        updateViewport();
-      });
-    };
-    updateViewport();
-    element.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', updateViewport);
-    return () => {
-      element.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', updateViewport);
-      if (frame !== 0) {
-        cancelAnimationFrame(frame);
-      }
-    };
-  }, [updateViewport]);
+  // Render the whole grid once. Scroll-driven windowing re-rendered the card
+  // layer every frame; 1625 memoized cards scroll on the compositor instead.
   const gridWindow = useMemo<GridWindow>(() => {
     if (layout.mode === 'class') {
       return {
@@ -711,35 +658,18 @@ export function TimetableGrid({
         rowStart: 0,
       };
     }
-    const headerHeight = 64;
-    const rowStart = Math.max(
-      0,
-      Math.floor(Math.max(0, viewport.top - headerHeight) / 44) - 1
-    );
-    const rowEnd = Math.min(
-      layout.rows.length,
-      Math.ceil(
-        Math.max(0, viewport.top + viewport.height - headerHeight) / 44
-      ) + 1
-    );
-    // Fixed period width, matching the grid template; the shell scrolls.
-    const colWidth = 104;
-    const colStart = Math.max(0, Math.floor(viewport.left / colWidth) - 1);
-    const colEnd = Math.min(
-      colCount,
-      Math.ceil((viewport.left + viewport.width) / colWidth) + 1
-    );
-    return { colEnd, colStart, rowEnd, rowStart };
+    return {
+      colEnd: colCount,
+      colStart: 0,
+      rowEnd: layout.rows.length,
+      rowStart: 0,
+    };
   }, [
     colCount,
     layout.days.length,
     layout.mode,
     layout.periods.length,
     layout.rows.length,
-    viewport.height,
-    viewport.left,
-    viewport.top,
-    viewport.width,
   ]);
 
   const handleContextMenu = useCallback(
