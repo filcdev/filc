@@ -7,7 +7,6 @@ import {
   masksOverlap,
   type Placement,
   type Requirement,
-  type TimetableModel,
 } from '@filcdev/timetable';
 import { Button } from '@filcdev/ui/components/button';
 import {
@@ -38,10 +37,11 @@ import {
   Save,
   Undo2,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useConfirm } from '@/components/confirm-provider';
+import { Lazy } from '@/components/lazy';
 import type { EditorPayload } from '@/hooks/timetable-editor';
 import {
   useEditorLock,
@@ -54,26 +54,25 @@ import { useHasPermission } from '@/hooks/use-has-permission';
 import { sortCohorts } from '@/utils/cohort';
 
 import { IconButton } from '../icon-button';
-import { StatisticsDialog } from '../statistics-dialog';
 import { BottomPanel } from './bottom-panel';
 import { CardMenu } from './card-menu';
 import { ColorBySelector } from './color-by-selector';
-import { CompareDialog } from './compare-dialog';
-import { ControlPanel } from './control-panel';
 import {
   blockPlacements,
   buildEditorLayout,
+  buildViolationIndexes,
   chooseRoomIds,
+  createEditorSelectionStore,
   type EditorCard,
+  type EditorWeek,
   nextMissingBlock,
   pendingPlacementChanges,
   placementDiff,
   unplacedBlocks,
   useEditorViewState,
 } from './editor-store';
-import { PrintDialog } from './print-dialog';
 import { RelatedStrip } from './related-strip';
-import { TimetableGrid } from './timetable-grid';
+import { type GridFocus, TimetableGrid } from './timetable-grid';
 import { type ActiveDrag, type DropResult, useCardDnd } from './use-card-dnd';
 import { ViewSwitcher } from './view-switcher';
 import { WeekSelector } from './week-selector';
@@ -83,16 +82,55 @@ type TimetablePageProps = {
   timetableId: string;
 };
 
+const arrowSteps: Record<string, [number, number]> = {
+  ArrowDown: [0, 1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+};
+
+const weekShortcuts: Record<string, EditorWeek> = {
+  '0': '0',
+  a: 'A',
+  b: 'B',
+};
+
+const loadCompareDialog = () =>
+  import('./compare-dialog').then((module) => ({
+    default: module.CompareDialog,
+  }));
+const loadPrintDialog = () =>
+  import('./print-dialog').then((module) => ({
+    default: module.PrintDialog,
+  }));
+const loadStatisticsDialog = () =>
+  import('../statistics-dialog').then((module) => ({
+    default: module.StatisticsDialog,
+  }));
+
 export function TimetablePage({ timetableId }: TimetablePageProps) {
   const { t } = useTranslation();
   const payloadQuery = useEditorPayload(timetableId);
+  // Mount the grid after the shell's first requests have gone out: its model
+  // build is long enough to hold their responses back.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
+  // Acquired before the grid mounts, so this request is not held behind the
+  // editor's first model build.
+  const lock = useEditorLock(
+    timetableId,
+    payloadQuery.data?.timetable.status === 'draft'
+  );
 
-  if (payloadQuery.isLoading) {
+  if (!ready || payloadQuery.isLoading) {
     return (
-      <div className="space-y-2">
+      <div className="flex h-full min-h-0 flex-col gap-px overflow-hidden">
         {Array.from({ length: 8 }).map((_, index) => (
           // oxlint-disable-next-line react/no-array-index-key -- skeleton list
-          <Skeleton className="h-12 w-full" key={index} />
+          <Skeleton className="h-12 w-full rounded-none" key={index} />
         ))}
       </div>
     );
@@ -100,7 +138,7 @@ export function TimetablePage({ timetableId }: TimetablePageProps) {
 
   if (payloadQuery.isError || !payloadQuery.data) {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-md border p-4">
+      <div className="flex h-full flex-col items-start justify-center gap-3 px-4">
         <p className="text-destructive text-sm">
           {t('timetable.timetable.loadError')}
         </p>
@@ -113,6 +151,7 @@ export function TimetablePage({ timetableId }: TimetablePageProps) {
 
   return (
     <TimetableEditor
+      lock={lock}
       onReload={async () => {
         await payloadQuery.refetch();
       }}
@@ -122,9 +161,11 @@ export function TimetablePage({ timetableId }: TimetablePageProps) {
 }
 
 function TimetableEditor({
+  lock,
   onReload,
   payload,
 }: {
+  lock: ReturnType<typeof useEditorLock>;
   onReload: () => Promise<void>;
   payload: EditorPayload;
 }) {
@@ -151,13 +192,22 @@ function TimetableEditor({
     update: updatePlacements,
   } = history;
   const [version, setVersion] = useState(payload.version);
-  const [selection, setSelection] = useState<string[]>([]);
+  const selectionRef = useRef<string[]>([]);
+  const [selectionStore] = useState(createEditorSelectionStore);
+  const applySelection = useCallback(
+    (ids: string[]) => {
+      selectionRef.current = ids;
+      selectionStore.set(ids);
+    },
+    [selectionStore]
+  );
   const [hovered, setHovered] = useState<EditorCard | null>(null);
   const [relatedCard, setRelatedCard] = useState<EditorCard | null>(null);
   const [relatedPinned, setRelatedPinned] = useState(false);
   const [selectedRequirementId, setSelectedRequirementId] = useState<
     string | null
   >(null);
+  const [focus, setFocus] = useState<GridFocus | null>(null);
   const [cardMenu, setCardMenu] = useState<{
     card: EditorCard;
     x: number;
@@ -170,6 +220,8 @@ function TimetableEditor({
   const [compareOn, setCompareOn] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [statisticsOpen, setStatisticsOpen] = useState(false);
+  const [panelHeight, setPanelHeight] = useState(200);
+  const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [activeViolation, setActiveViolation] = useState<{
     key: string;
     placementIds: string[];
@@ -179,15 +231,20 @@ function TimetableEditor({
   useEffect(() => {
     loadHistory(payload.placements);
     setVersion(payload.version);
-    setSelection([]);
-  }, [loadHistory, payload]);
+    applySelection([]);
+    setFocus(null);
+  }, [applySelection, loadHistory, payload]);
 
-  const model = useMemo<TimetableModel>(
-    () => buildModel({ ...payload, placements }),
-    [payload, placements]
-  );
-  const violations = useMemo(() => evaluate(model), [model]);
-  const diagnostics = useMemo(() => diagnose(model), [model]);
+  // One pass per placements change: model, violations and both indexes.
+  const derived = useMemo(() => {
+    const model = buildModel({ ...payload, placements });
+    const violations = evaluate(model);
+    const diagnostics = diagnose(model);
+    const indexes = buildViolationIndexes(model, violations);
+    return { diagnostics, indexes, model, violations };
+  }, [payload, placements]);
+  const { diagnostics, indexes, model, violations } = derived;
+
   const cohorts = useMemo(
     () => sortCohorts(payload.cohorts),
     [payload.cohorts]
@@ -200,6 +257,7 @@ function TimetableEditor({
         colorBy,
         compare: compareOn,
         entityId: selectedCohortId,
+        indexes,
         model,
         view,
         violations,
@@ -209,6 +267,7 @@ function TimetableEditor({
       colorBy,
       compareOn,
       historyBaseline,
+      indexes,
       model,
       selectedCohortId,
       view,
@@ -217,8 +276,6 @@ function TimetableEditor({
     ]
   );
   const chips = useMemo(() => unplacedBlocks(model, colorBy), [colorBy, model]);
-  const selectedCard =
-    layout.cards.find((card) => selection.includes(card.placementId)) ?? null;
   const pendingChanges = useMemo(
     () => pendingPlacementChanges(historyBaseline, placements),
     [historyBaseline, placements]
@@ -227,22 +284,35 @@ function TimetableEditor({
     () => placementDiff(historyBaseline, placements),
     [historyBaseline, placements]
   );
-  const focusPlacement = useCallback((placementId: string) => {
-    setSelection([placementId]);
-    setCompareOpen(false);
-    requestAnimationFrame(() => {
-      const element = document.querySelector<HTMLElement>(
-        `[data-placement-id="${CSS.escape(placementId)}"]`
-      );
-      element?.scrollIntoView({ block: 'center', inline: 'center' });
-      element?.focus();
-    });
-  }, []);
-  const lock = useEditorLock(
-    payload.timetable.id,
-    payload.timetable.status === 'draft'
+  const placementById = useMemo(
+    () =>
+      new Map(model.placements.map((placement) => [placement.id, placement])),
+    [model]
   );
-  useUnsavedChangesBlocker(pendingChanges.length > 0);
+  const cardByPlacement = useMemo(() => {
+    const map = new Map<string, EditorCard>();
+    for (const card of layout.cards) {
+      if (!map.has(card.placementId)) {
+        map.set(card.placementId, card);
+      }
+    }
+    return map;
+  }, [layout.cards]);
+  const periodIndex = useMemo(
+    () => new Map(model.periods.map((period, index) => [period.id, index])),
+    [model.periods]
+  );
+  const targetWeekId = useMemo(() => {
+    const weekIds = model.weekIdByMask;
+    if (week === 'A') {
+      return weekIds['10'];
+    }
+    if (week === 'B') {
+      return weekIds['01'];
+    }
+    return weekIds['11'];
+  }, [model.weekIdByMask, week]);
+
   const saveMutation = useSavePlacements({
     onConflict: () => setConflictOpen(true),
     onSaved: (result) => {
@@ -251,6 +321,30 @@ function TimetableEditor({
       setAnnouncement(t('timetable.timetable.toolbar.saved'));
     },
   });
+  useUnsavedChangesBlocker(pendingChanges.length > 0);
+
+  const focusPlacement = useCallback(
+    (placementId: string) => {
+      applySelection([placementId]);
+      setCompareOpen(false);
+      const card = cardByPlacement.get(placementId);
+      if (card) {
+        setFocus({
+          dayIndex: card.dayIndex,
+          periodIndex: card.start,
+          rowIndex: card.rowIndex,
+        });
+      }
+      requestAnimationFrame(() => {
+        const element = document.querySelector<HTMLElement>(
+          `[data-placement-id="${CSS.escape(placementId)}"]`
+        );
+        element?.scrollIntoView({ block: 'center', inline: 'center' });
+        element?.focus();
+      });
+    },
+    [applySelection, cardByPlacement]
+  );
 
   const save = useCallback(() => {
     if (
@@ -274,26 +368,14 @@ function TimetableEditor({
   ]);
   const undo = useCallback(() => {
     undoHistory();
-    setSelection([]);
+    applySelection([]);
     setAnnouncement(t('timetable.timetable.toolbar.undo'));
-  }, [undoHistory, t]);
+  }, [applySelection, undoHistory, t]);
   const redo = useCallback(() => {
     redoHistory();
-    setSelection([]);
+    applySelection([]);
     setAnnouncement(t('timetable.timetable.toolbar.redo'));
-  }, [redoHistory, t]);
-
-  const periodIndex = useMemo(
-    () => new Map(model.periods.map((period, index) => [period.id, index])),
-    [model.periods]
-  );
-  const weekIds = model.weekIdByMask;
-  let targetWeekId = weekIds['11'];
-  if (week === 'A') {
-    targetWeekId = weekIds['10'];
-  } else if (week === 'B') {
-    targetWeekId = weekIds['01'];
-  }
+  }, [applySelection, redoHistory, t]);
 
   const removePlacements = useCallback(
     (ids: readonly string[]) => {
@@ -303,10 +385,10 @@ function TimetableEditor({
       updatePlacements((current) =>
         current.filter((placement) => !ids.includes(placement.id))
       );
-      setSelection([]);
+      applySelection([]);
       setAnnouncement(t('timetable.timetable.dnd.removed'));
     },
-    [updatePlacements, t]
+    [applySelection, updatePlacements, t]
   );
 
   const applyDrop = useCallback(
@@ -506,7 +588,7 @@ function TimetableEditor({
         }
         return next;
       });
-      setSelection([...movedIds]);
+      applySelection([...movedIds]);
       setAnnouncement(
         t('timetable.timetable.dnd.placed', {
           subject:
@@ -517,6 +599,7 @@ function TimetableEditor({
       );
     },
     [
+      applySelection,
       confirm,
       updatePlacements,
       model,
@@ -531,19 +614,20 @@ function TimetableEditor({
   );
 
   const dnd = useCardDnd({ model, onDrop: applyDrop, view });
+  const beginDrag = dnd.begin;
 
   const beginCardDrag = useCallback(
-    (event: React.PointerEvent, card: EditorCard) => {
+    (event: React.PointerEvent, placementId: string) => {
       if (readOnly) {
         return;
       }
-      const members = blockPlacements(model, card.placementId);
+      const card = cardByPlacement.get(placementId);
+      const members = blockPlacements(model, placementId);
       const first = members[0];
-      if (!first) {
+      if (!card || !first) {
         return;
       }
-      setRelatedCard(card);
-      dnd.begin(event, {
+      beginDrag(event, {
         blockLength: members.length,
         cohortIds: first.cohortIds,
         color: card.color,
@@ -554,7 +638,7 @@ function TimetableEditor({
         sourceStartIndex: periodIndex.get(first.periodId) ?? null,
       });
     },
-    [dnd, model, periodIndex, readOnly]
+    [beginDrag, cardByPlacement, model, periodIndex, readOnly]
   );
 
   const beginChipDrag = useCallback(
@@ -563,7 +647,7 @@ function TimetableEditor({
         return;
       }
       setSelectedRequirementId(chip.requirementId);
-      dnd.begin(event, {
+      beginDrag(event, {
         blockLength: chip.blockLength,
         cohortIds: chip.cohortIds,
         color: chip.color,
@@ -574,25 +658,71 @@ function TimetableEditor({
         sourceStartIndex: null,
       });
     },
-    [dnd, readOnly]
+    [beginDrag, readOnly]
   );
 
   const selectCard = useCallback(
-    (card: EditorCard) => {
-      const members = blockPlacements(model, card.placementId);
-      setSelection(members.map((placement) => placement.id));
-      setSelectedRequirementId(card.requirementId);
-      setRelatedCard(card);
+    (placementId: string) => {
+      const card = cardByPlacement.get(placementId);
+      const members = blockPlacements(model, placementId);
+      applySelection(members.map((placement) => placement.id));
+      setSelectedRequirementId(card?.requirementId ?? null);
+      setRelatedCard(card ?? null);
     },
-    [model]
+    [applySelection, cardByPlacement, model]
+  );
+
+  const toggleRelatedPin = useCallback(() => {
+    if (!relatedPinned) {
+      setRelatedCard(
+        cardByPlacement.get(selectionRef.current[0] ?? '') ?? null
+      );
+    }
+    setRelatedPinned(!relatedPinned);
+  }, [cardByPlacement, relatedPinned]);
+
+  const hoverCard = useCallback(
+    (placementId: string | null) => {
+      setHovered(
+        placementId ? (cardByPlacement.get(placementId) ?? null) : null
+      );
+    },
+    [cardByPlacement]
+  );
+
+  const openCardMenu = useCallback(
+    (event: React.MouseEvent, placementId: string) => {
+      if (readOnly) {
+        return;
+      }
+      const card = cardByPlacement.get(placementId);
+      if (card) {
+        setCardMenu({ card, x: event.clientX, y: event.clientY });
+      }
+    },
+    [cardByPlacement, readOnly]
+  );
+
+  const openCellMenu = useCallback(
+    (event: React.MouseEvent, dayId: string, periodId: string) => {
+      if (readOnly) {
+        return;
+      }
+      event.preventDefault();
+      setWhatFits({
+        mode: 'slot',
+        slot: { dayId, periodId, weekId: targetWeekId },
+        x: event.clientX,
+        y: event.clientY,
+      });
+    },
+    [readOnly, targetWeekId]
   );
 
   const moveSelection = useCallback(
     async (dx: number, dy: number) => {
-      const selectedId = selection[0];
-      const selected = selectedId
-        ? model.placements.find((placement) => placement.id === selectedId)
-        : undefined;
+      const selectedId = selectionRef.current[0];
+      const selected = selectedId ? placementById.get(selectedId) : undefined;
       if (!selected) {
         return;
       }
@@ -619,9 +749,7 @@ function TimetableEditor({
       ) {
         return;
       }
-      const card = layout.cards.find(
-        (item) => item.placementId === selected.id
-      );
+      const card = cardByPlacement.get(selected.id);
       let entity: string | null = selectedCohortId;
       if (view === 'whole') {
         entity =
@@ -659,11 +787,59 @@ function TimetableEditor({
     },
     [
       applyDrop,
-      layout.cards,
+      cardByPlacement,
       model,
       periodIndex,
+      placementById,
       selectedCohortId,
-      selection,
+      view,
+    ]
+  );
+
+  const moveFocus = useCallback(
+    (dx: number, dy: number) => {
+      setFocus((current) => {
+        const selected = cardByPlacement.get(selectionRef.current[0] ?? '');
+        const base =
+          current ??
+          (selected
+            ? {
+                dayIndex: selected.dayIndex,
+                periodIndex: selected.start,
+                rowIndex: selected.rowIndex,
+              }
+            : { dayIndex: 0, periodIndex: 0, rowIndex: 0 });
+        if (view === 'class') {
+          return {
+            ...base,
+            dayIndex: Math.min(
+              Math.max(base.dayIndex + dx, 0),
+              model.days.length - 1
+            ),
+            periodIndex: Math.min(
+              Math.max(base.periodIndex + dy, 0),
+              model.periods.length - 1
+            ),
+          };
+        }
+        return {
+          ...base,
+          periodIndex: Math.min(
+            Math.max(base.periodIndex + dx, 0),
+            model.periods.length - 1
+          ),
+          rowIndex: Math.min(
+            Math.max(base.rowIndex + dy, 0),
+            layout.rows.length - 1
+          ),
+        };
+      });
+    },
+    [
+      cardByPlacement,
+      layout.rows.length,
+      model.days.length,
+      model.periods.length,
       view,
     ]
   );
@@ -679,12 +855,27 @@ function TimetableEditor({
         return;
       }
       if (event.key === 'Escape') {
-        setSelection([]);
+        applySelection([]);
         setSelectedRequirementId(null);
         setActiveViolation(null);
         setCardMenu(null);
         setWhatFits(null);
         return;
+      }
+      if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+        const shortcut = weekShortcuts[event.key.toLowerCase()];
+        if (shortcut) {
+          setWeek(shortcut);
+          return;
+        }
+      }
+      if (!event.shiftKey && event.key.startsWith('Arrow')) {
+        const step = arrowSteps[event.key];
+        if (step) {
+          event.preventDefault();
+          moveFocus(step[0], step[1]);
+          return;
+        }
       }
       if (readOnly) {
         return;
@@ -705,27 +896,21 @@ function TimetableEditor({
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'r') {
         event.preventDefault();
-        setRelatedPinned((value) => !value);
+        toggleRelatedPin();
         return;
       }
       if (
         (event.key === 'Delete' || event.key === 'Backspace') &&
-        selection.length > 0
+        selectionRef.current.length > 0
       ) {
         event.preventDefault();
-        removePlacements(selection);
+        removePlacements(selectionRef.current);
         return;
       }
       if (!event.shiftKey || !event.key.startsWith('Arrow')) {
         return;
       }
-      const steps: Record<string, [number, number]> = {
-        ArrowDown: [0, 1],
-        ArrowLeft: [-1, 0],
-        ArrowRight: [1, 0],
-        ArrowUp: [0, -1],
-      };
-      const step = steps[event.key];
+      const step = arrowSteps[event.key];
       if (!step) {
         return;
       }
@@ -734,7 +919,18 @@ function TimetableEditor({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [moveSelection, readOnly, redo, removePlacements, save, selection, undo]);
+  }, [
+    applySelection,
+    moveFocus,
+    moveSelection,
+    readOnly,
+    redo,
+    removePlacements,
+    save,
+    setWeek,
+    toggleRelatedPin,
+    undo,
+  ]);
 
   const placeRequirementAt = useCallback(
     (
@@ -770,24 +966,42 @@ function TimetableEditor({
     [applyDrop, periodIndex]
   );
 
-  const dragCard =
-    dnd.drag && dnd.drag.placementIds.length > 0
-      ? (layout.cards.find((card) =>
-          dnd.drag?.placementIds.includes(card.placementId)
-        ) ?? null)
-      : null;
-  const related = dragCard ?? hovered ?? selectedCard ?? relatedCard;
+  const startPanelResize = useCallback(
+    (event: React.PointerEvent) => {
+      event.preventDefault();
+      const startY = event.clientY;
+      const startHeight = panelCollapsed ? 200 : panelHeight;
+      setPanelCollapsed(false);
+      const move = (pointer: PointerEvent) => {
+        setPanelHeight(
+          Math.min(520, Math.max(120, startHeight + startY - pointer.clientY))
+        );
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        document.body.style.cursor = '';
+      };
+      document.body.style.cursor = 'row-resize';
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+    },
+    [panelCollapsed, panelHeight]
+  );
 
-  const hard = violations.filter(
-    (violation) => violation.severity === 'hard'
-  ).length;
-  const soft = violations.filter(
-    (violation) => violation.severity === 'soft'
-  ).length;
-  const cohortItems = cohorts.map((cohort) => ({
-    label: cohort.name,
-    value: cohort.id,
-  }));
+  const dragCard = useMemo(
+    () =>
+      dnd.drag && dnd.drag.placementIds.length > 0
+        ? (cardByPlacement.get(dnd.drag.placementIds[0] ?? '') ?? null)
+        : null,
+    [cardByPlacement, dnd.drag]
+  );
+  const related = dragCard ?? hovered ?? relatedCard;
+
+  const cohortItems = useMemo(
+    () => cohorts.map((cohort) => ({ label: cohort.name, value: cohort.id })),
+    [cohorts]
+  );
   const saveLabel =
     pendingChanges.length === 0
       ? t('timetable.timetable.toolbar.save')
@@ -797,7 +1011,7 @@ function TimetableEditor({
 
   if (lock.status === 'blocked') {
     return (
-      <div className="flex h-[calc(100dvh-6.5rem)] min-h-[32rem] flex-col items-center justify-center gap-3 rounded-md border p-6 text-center">
+      <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
         <h1 className="text-lg font-semibold">
           {t('timetable.timetable.lock.title')}
         </h1>
@@ -828,17 +1042,21 @@ function TimetableEditor({
   }
 
   return (
-    <div className="flex h-[calc(100dvh-6.5rem)] min-h-[32rem] flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="mr-2 min-w-0">
-          <h1 className="truncate text-lg font-semibold">
+    <div className="bg-background relative flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="border-border flex h-9 shrink-0 items-center gap-1.5 border-b px-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <h1 className="max-w-56 truncate text-sm font-semibold">
             {payload.timetable.name}
           </h1>
-          <p className="text-muted-foreground text-xs">
+          <span className="text-muted-foreground hidden text-[11px] xl:inline">
             {t('timetable.timetable.title')}
-          </p>
+          </span>
         </div>
+
+        <div className="bg-border mx-1 h-5 w-px" />
+
         <ViewSwitcher onChange={setView} value={view} />
+
         {view === 'class' ? (
           <Select
             aria-label={t('timetable.timetable.view.entity')}
@@ -850,15 +1068,28 @@ function TimetableEditor({
             }}
             value={selectedCohortId}
           >
-            <SelectTrigger size="sm">
+            <SelectTrigger
+              aria-label={t('timetable.timetable.view.entity')}
+              className="border-border h-7 rounded-none text-xs"
+              size="sm"
+              title={t('timetable.timetable.view.entity')}
+            >
               <SelectValue />
             </SelectTrigger>
           </Select>
         ) : null}
+
+        <div className="bg-border mx-1 h-4 w-px" />
+
         <WeekSelector onChange={setWeek} value={week} />
+
+        <div className="bg-border mx-1 h-4 w-px" />
+
         <ColorBySelector onChange={setColorBy} value={colorBy} />
+
         <div className="ml-auto flex items-center gap-1">
           <IconButton
+            className="h-7 w-7 rounded-none"
             disabled={!canUndo}
             hint={`${t('timetable.timetable.toolbar.undo')} · Ctrl+Z`}
             label={t('timetable.timetable.toolbar.undo')}
@@ -869,6 +1100,7 @@ function TimetableEditor({
             <Undo2 />
           </IconButton>
           <IconButton
+            className="h-7 w-7 rounded-none"
             disabled={!canRedo}
             hint={`${t('timetable.timetable.toolbar.redo')} · Ctrl+Shift+Z`}
             label={t('timetable.timetable.toolbar.redo')}
@@ -883,6 +1115,7 @@ function TimetableEditor({
               render={
                 <Button
                   aria-label={saveLabel}
+                  className="h-7 rounded-none px-2 text-xs"
                   disabled={
                     pendingChanges.length === 0 ||
                     lock.status !== 'held' ||
@@ -901,6 +1134,7 @@ function TimetableEditor({
           </Tooltip>
           <IconButton
             aria-pressed={compareOn}
+            className="h-7 w-7 rounded-none"
             label={t('timetable.timetable.toolbar.compare')}
             onClick={() => {
               setCompareOn((value) => {
@@ -915,6 +1149,7 @@ function TimetableEditor({
             <GitCompare />
           </IconButton>
           <IconButton
+            className="h-7 w-7 rounded-none"
             label={t('timetable.statistics.title')}
             onClick={() => setStatisticsOpen(true)}
             size="icon-sm"
@@ -923,6 +1158,7 @@ function TimetableEditor({
             <ChartNoAxesColumn />
           </IconButton>
           <IconButton
+            className="h-7 w-7 rounded-none"
             label={t('timetable.timetable.toolbar.print')}
             onClick={() => setPrintOpen(true)}
             size="icon-sm"
@@ -933,24 +1169,27 @@ function TimetableEditor({
         </div>
       </div>
 
-      <ControlPanel card={hovered ?? selectedCard} />
-
       {readOnly ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
+        <div className="border-border flex shrink-0 items-center gap-2 border-b px-2 py-1 text-xs">
           <span className="font-medium">
             {t('timetable.timetable.lock.readonly')}
           </span>
         </div>
       ) : null}
       {!readOnly && lock.status === 'error' ? (
-        <div className="border-destructive/40 bg-destructive/10 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
+        <div className="border-destructive/40 bg-destructive/10 flex shrink-0 items-center gap-2 border-b px-2 py-1 text-xs">
           <span className="font-medium">
             {t('timetable.timetable.lock.error')}
           </span>
           {lock.message ? (
             <span className="text-muted-foreground">{lock.message}</span>
           ) : null}
-          <Button onClick={() => void lock.retry()} size="sm" variant="outline">
+          <Button
+            className="h-7 rounded-none px-2 text-xs"
+            onClick={() => void lock.retry()}
+            size="sm"
+            variant="outline"
+          >
             {t('timetable.timetable.lock.retry')}
           </Button>
         </div>
@@ -959,71 +1198,82 @@ function TimetableEditor({
       <RelatedStrip
         card={related}
         model={model}
-        onTogglePin={() => setRelatedPinned((value) => !value)}
+        onTogglePin={toggleRelatedPin}
         pinned={relatedPinned}
         visible={relatedPinned || dnd.drag !== null}
       />
 
       {layout.cards.length === 0 && chips.length === 0 ? (
-        <div className="text-muted-foreground flex flex-1 items-center justify-center rounded-md border border-dashed p-6 text-sm">
+        <div className="text-muted-foreground flex flex-1 items-center justify-center text-sm">
           {t('timetable.timetable.empty')}
         </div>
       ) : (
         <TimetableGrid
           draggingPlacementIds={dnd.drag?.placementIds}
           feedback={dnd.feedback}
-          layout={layout}
-          onCardClick={selectCard}
-          onCardContextMenu={
-            readOnly
-              ? undefined
-              : (event, card) =>
-                  setCardMenu({
-                    card,
-                    x: event.clientX,
-                    y: event.clientY,
-                  })
-          }
-          onCardPointerDown={beginCardDrag}
-          onCellContextMenu={
-            readOnly
-              ? undefined
-              : (event, dayId, periodId) => {
-                  event.preventDefault();
-                  setWhatFits({
-                    mode: 'slot',
-                    slot: { dayId, periodId, weekId: targetWeekId },
-                    x: event.clientX,
-                    y: event.clientY,
-                  });
-                }
-          }
-          onHover={setHovered}
+          focus={focus}
           highlightPlacementIds={
             activeViolation && activeViolation.placementIds.length > 0
               ? activeViolation.placementIds
               : null
           }
-          selectedPlacementIds={selection}
+          layout={layout}
+          onCardClick={selectCard}
+          onCardContextMenu={openCardMenu}
+          onCardPointerDown={beginCardDrag}
+          onCellContextMenu={openCellMenu}
+          onHover={hoverCard}
+          selectionStore={selectionStore}
           view={view}
           week={week}
         />
       )}
 
-      <BottomPanel
-        activeViolationKey={activeViolation?.key ?? null}
-        chips={chips}
-        diagnostics={diagnostics}
-        model={model}
-        onChipClick={(chip) => setSelectedRequirementId(chip.requirementId)}
-        onChipPointerDown={beginChipDrag}
-        onSelectViolation={setActiveViolation}
-        selectedRequirementId={selectedRequirementId}
-        violations={violations}
-      />
+      <div
+        className="border-border relative flex shrink-0 flex-col overflow-hidden border-t"
+        style={{ height: panelCollapsed ? 32 : panelHeight }}
+      >
+        <div
+          aria-label={t('timetable.timetable.panel.resize')}
+          aria-orientation="horizontal"
+          aria-valuemax={520}
+          aria-valuemin={120}
+          aria-valuenow={panelHeight}
+          className="absolute inset-x-0 -top-1 z-20 h-2 cursor-row-resize"
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+              return;
+            }
+            event.preventDefault();
+            setPanelCollapsed(false);
+            setPanelHeight((height) =>
+              Math.min(
+                520,
+                Math.max(120, height + (event.key === 'ArrowUp' ? 16 : -16))
+              )
+            );
+          }}
+          onPointerDown={startPanelResize}
+          role="separator"
+          tabIndex={0}
+        />
+        <BottomPanel
+          activeViolationKey={activeViolation?.key ?? null}
+          chips={chips}
+          collapsed={panelCollapsed}
+          diagnostics={diagnostics}
+          model={model}
+          onChipClick={(chip) => setSelectedRequirementId(chip.requirementId)}
+          onChipPointerDown={beginChipDrag}
+          onSelectViolation={setActiveViolation}
+          onToggleCollapsed={() => setPanelCollapsed((value) => !value)}
+          selectedRequirementId={selectedRequirementId}
+          violations={violations}
+        />
+      </div>
 
-      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs tabular-nums">
-        <span className="text-foreground font-medium">
+      <footer className="border-border bg-background flex h-6 shrink-0 items-center gap-3 border-t px-2 text-[11px] tabular-nums">
+        <span className="font-medium">
           {t('timetable.timetable.status.cards', {
             count: layout.cards.length,
           })}
@@ -1031,23 +1281,21 @@ function TimetableEditor({
         <span
           className={cn(
             'font-medium whitespace-nowrap',
-            hard > 0 ? 'text-destructive' : ''
+            indexes.hard > 0 ? 'text-destructive' : 'text-muted-foreground'
           )}
         >
-          {t('timetable.timetable.status.hard', { count: hard })}
+          {t('timetable.timetable.status.hard', { count: indexes.hard })}
         </span>
         <span
           className={cn(
             'font-medium whitespace-nowrap',
-            soft > 0 ? 'text-amber-600 dark:text-amber-400' : ''
+            indexes.soft > 0 ? 'text-warning' : 'text-muted-foreground'
           )}
         >
-          {t('timetable.timetable.status.soft', { count: soft })}
+          {t('timetable.timetable.status.soft', { count: indexes.soft })}
         </span>
-        <span className="whitespace-nowrap">
-          {t('timetable.timetable.status.version', {
-            version,
-          })}
+        <span className="text-muted-foreground ml-auto whitespace-nowrap">
+          {t('timetable.timetable.status.version', { version })}
         </span>
         <span className="whitespace-nowrap">
           {pendingChanges.length === 0
@@ -1065,7 +1313,7 @@ function TimetableEditor({
             {t('timetable.timetable.compare.title')}
           </button>
         ) : null}
-      </div>
+      </footer>
 
       <div aria-live="polite" className="sr-only">
         {announcement}
@@ -1073,7 +1321,7 @@ function TimetableEditor({
 
       {dnd.drag ? (
         <div
-          className="bg-card pointer-events-none fixed z-50 max-w-40 truncate rounded-md border-l-4 px-2 py-1 text-xs shadow-lg"
+          className="bg-card pointer-events-none fixed z-50 max-w-40 truncate rounded-none border-l-2 px-2 py-1 text-[11px]"
           style={{
             backgroundColor: `color-mix(in srgb, ${dnd.drag.color} 18%, var(--card))`,
             borderLeftColor: dnd.drag.color,
@@ -1171,28 +1419,37 @@ function TimetableEditor({
         timetableId={payload.timetable.id}
       />
 
-      <CompareDialog
-        diff={diff}
-        model={model}
-        onFocusPlacement={focusPlacement}
-        onOpenChange={setCompareOpen}
-        open={compareOpen}
-      />
+      {compareOpen ? (
+        <Lazy
+          diff={diff}
+          load={loadCompareDialog}
+          model={model}
+          onFocusPlacement={focusPlacement}
+          onOpenChange={setCompareOpen}
+          open
+        />
+      ) : null}
 
-      <PrintDialog
-        key={`${printOpen ? 'open' : 'closed'}:${week}`}
-        model={model}
-        onOpenChange={setPrintOpen}
-        open={printOpen}
-        timetableName={payload.timetable.name}
-        week={week}
-      />
+      {printOpen ? (
+        <Lazy
+          key={`open:${week}`}
+          load={loadPrintDialog}
+          model={model}
+          onOpenChange={setPrintOpen}
+          open
+          timetableName={payload.timetable.name}
+          week={week}
+        />
+      ) : null}
 
-      <StatisticsDialog
-        onOpenChange={setStatisticsOpen}
-        open={statisticsOpen}
-        timetableId={payload.timetable.id}
-      />
+      {statisticsOpen ? (
+        <Lazy
+          load={loadStatisticsDialog}
+          onOpenChange={setStatisticsOpen}
+          open
+          timetableId={payload.timetable.id}
+        />
+      ) : null}
 
       <Dialog onOpenChange={setConflictOpen} open={conflictOpen}>
         <DialogContent showCloseButton={false}>

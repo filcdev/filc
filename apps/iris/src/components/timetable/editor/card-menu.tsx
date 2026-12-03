@@ -20,7 +20,10 @@ type CardMenuProps = {
   violations: readonly Violation[];
 };
 
-/** A card's right-click menu and its info dialog. */
+const MENU_ROW =
+  'hover:bg-muted flex h-7 w-full items-center gap-2 rounded-none px-2 text-left text-xs';
+
+/** A card's flat right-click menu and its info dialog. */
 export function CardMenu({
   menu,
   onClose,
@@ -67,7 +70,7 @@ export function CardMenu({
           />
           <div
             aria-label={t('timetable.timetable.card.menu')}
-            className="bg-popover text-popover-foreground ring-foreground/5 absolute min-w-48 rounded-xl p-1 shadow-2xl ring-1"
+            className="bg-popover text-popover-foreground border-border absolute min-w-44 border p-1"
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 onClose();
@@ -78,36 +81,36 @@ export function CardMenu({
             tabIndex={-1}
           >
             <button
-              className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm"
+              className={MENU_ROW}
               onClick={() => {
                 setInfo(menu.card);
                 onClose();
               }}
               type="button"
             >
-              <Info className="size-4" />
+              <Info className="size-3.5" />
               {t('timetable.timetable.card.info')}
             </button>
             <button
-              className="hover:bg-accent flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm"
+              className={MENU_ROW}
               onClick={() => {
                 onSuggest(menu.card);
                 onClose();
               }}
               type="button"
             >
-              <MapPin className="size-4" />
+              <MapPin className="size-3.5" />
               {t('timetable.timetable.card.suggest')}
             </button>
             <button
-              className="hover:bg-accent text-destructive flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm"
+              className={`${MENU_ROW} text-destructive`}
               onClick={() => {
                 onRemove(menu.card);
                 onClose();
               }}
               type="button"
             >
-              <Trash2 className="size-4" />
+              <Trash2 className="size-3.5" />
               {t('timetable.timetable.card.remove')}
             </button>
           </div>

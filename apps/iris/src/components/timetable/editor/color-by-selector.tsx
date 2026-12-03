@@ -3,11 +3,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@filcdev/ui/components/select';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@filcdev/ui/components/tooltip';
 import { useTranslation } from 'react-i18next';
 
 import type { EditorColorBy } from './editor-store';
@@ -37,16 +32,14 @@ export function ColorBySelector({ value, onChange }: ColorBySelectorProps) {
       }}
       value={value}
     >
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <SelectTrigger aria-label={label} size="sm" title={label}>
-              <SelectValue />
-            </SelectTrigger>
-          }
-        />
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+      <SelectTrigger
+        aria-label={label}
+        className="border-border h-7 shrink-0 rounded-none text-xs"
+        size="sm"
+        title={label}
+      >
+        <SelectValue />
+      </SelectTrigger>
     </Select>
   );
 }

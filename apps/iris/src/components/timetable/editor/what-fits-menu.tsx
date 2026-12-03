@@ -185,7 +185,7 @@ export function WhatFitsMenu({
             </div>
             {items.map((requirement) => (
               <button
-                className="hover:bg-accent flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-sm"
+                className="hover:bg-muted flex h-7 w-full items-center justify-between gap-2 rounded-none px-2 text-left text-xs"
                 key={requirement.id}
                 onClick={() => {
                   if (target.mode === 'slot') {
@@ -212,7 +212,7 @@ export function WhatFitsMenu({
   } else {
     body = slots.map((slot) => (
       <button
-        className="hover:bg-accent flex w-full rounded-lg px-2 py-1.5 text-left text-sm"
+        className="hover:bg-muted flex h-7 w-full items-center rounded-none px-2 text-left text-xs"
         key={`${slot.dayDefinitionId}:${slot.periodId}:${slot.weekDefinitionId}`}
         onClick={() => {
           if (target.mode === 'requirement') {
@@ -241,7 +241,7 @@ export function WhatFitsMenu({
       />
       <div
         aria-label={t('timetable.timetable.whatFits.title')}
-        className="bg-popover text-popover-foreground ring-foreground/5 absolute flex max-h-96 w-80 flex-col gap-2 rounded-xl p-2 shadow-2xl ring-1"
+        className="bg-popover text-popover-foreground border-border absolute flex max-h-96 w-80 flex-col gap-1 border"
         role="dialog"
         style={{
           left: Math.max(
@@ -255,17 +255,21 @@ export function WhatFitsMenu({
         }}
         tabIndex={-1}
       >
-        <div className="px-1 text-sm font-semibold">
+        <div className="border-border border-b px-2 py-1.5 text-xs font-semibold">
           {slotMode
             ? t('timetable.timetable.whatFits.slotTitle')
             : t('timetable.timetable.whatFits.suggestTitle')}
         </div>
-        <Input
-          autoFocus
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('timetable.timetable.whatFits.search')}
-          value={search}
-        />
+        <div className="px-1">
+          <Input
+            aria-label={t('timetable.timetable.whatFits.search')}
+            autoFocus
+            className="h-7 rounded-none text-xs"
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('timetable.timetable.whatFits.search')}
+            value={search}
+          />
+        </div>
         <div className="min-h-0 overflow-auto">{body}</div>
       </div>
     </div>

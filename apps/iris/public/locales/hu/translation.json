@@ -831,6 +831,7 @@
         "hard": "Ütközés",
         "soft": "Figyelmeztetés",
         "tabs": "Alsó panel",
+        "resize": "Alsó panel átméretezése",
         "unplaced": "Elhelyezetlen kártyák",
         "verification": "Ellenőrzés",
         "generation": "Generálás",

@@ -34,6 +34,7 @@ export type ActiveDrag = DragInput & {
 export type SlotFeedback = {
   dayId: string;
   periodId: string;
+  entity: string | null;
   length: number;
   tone: SlotTone;
   cohortIds: readonly string[];
@@ -205,6 +206,7 @@ export function useCardDnd({
     setFeedback({
       cohortIds: input.cohortIds,
       dayId: target.dayId,
+      entity: target.entity,
       length: input.blockLength,
       periodId: target.periodId,
       tone: target.tone,

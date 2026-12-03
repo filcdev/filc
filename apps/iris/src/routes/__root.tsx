@@ -6,6 +6,8 @@ import {
   DEFAULT_COLOR_SCHEME,
 } from '@filcdev/ui/lib/color-scheme';
 import { applySiteTheme, DEFAULT_SITE_THEME } from '@filcdev/ui/lib/site-theme';
+import outfitLatinExt from '@fontsource-variable/outfit/files/outfit-latin-ext-wght-normal.woff2?url';
+import outfitLatin from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
@@ -73,6 +75,20 @@ export const Route = createRootRouteWithContext<{
   component: RootComponent,
   head: () => ({
     links: [
+      {
+        as: 'font',
+        crossOrigin: 'anonymous',
+        href: outfitLatin,
+        rel: 'preload',
+        type: 'font/woff2',
+      },
+      {
+        as: 'font',
+        crossOrigin: 'anonymous',
+        href: outfitLatinExt,
+        rel: 'preload',
+        type: 'font/woff2',
+      },
       { href: '/assets/favicon-light.png', rel: 'icon', type: 'image/png' },
       {
         href: '/assets/favicon-dark.png',

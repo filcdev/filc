@@ -109,12 +109,13 @@ export function RelatedStrip({
   }
 
   return (
-    <section className="bg-muted/20 flex shrink-0 flex-col gap-1 rounded-md border p-1">
-      <div className="flex items-center justify-between px-1">
-        <span className="text-muted-foreground text-xs font-semibold">
+    <section className="bg-background border-border absolute top-11 right-2 z-30 flex max-w-[calc(100vw-1rem)] flex-col border">
+      <div className="border-border flex h-6 items-center justify-between border-b pl-2">
+        <span className="text-muted-foreground text-[11px] font-semibold">
           {t('timetable.timetable.related.title')}
         </span>
         <IconButton
+          className="h-6 w-6 rounded-none"
           hint={`${t(
             pinned
               ? 'timetable.timetable.related.unpin'
@@ -132,13 +133,13 @@ export function RelatedStrip({
           {pinned ? <PinOff /> : <Pin />}
         </IconButton>
       </div>
-      <div className="flex gap-2 overflow-x-auto">
+      <div className="flex overflow-x-auto">
         {shown.map((relation) => (
           <div
-            className="bg-background/60 min-w-56 flex-1 rounded-md border"
+            className="border-border w-52 min-w-52 border-r last:border-r-0"
             key={`${relation.key}:${relation.id}`}
           >
-            <div className="flex items-center gap-1 border-b px-2 py-0.5 text-[10px] font-semibold">
+            <div className="border-border flex h-5 items-center gap-1 border-b px-2 text-[10px] font-semibold">
               <span className="text-muted-foreground">
                 {t(`timetable.timetable.related.${relation.key}`)}
               </span>
@@ -150,7 +151,7 @@ export function RelatedStrip({
                 gridTemplateColumns: `repeat(${
                   model.days.length * model.periods.length
                 }, minmax(0, 1fr))`,
-                height: '3rem',
+                height: '2.25rem',
               }}
             >
               {model.days.flatMap((day) =>
@@ -171,7 +172,7 @@ export function RelatedStrip({
                     : undefined;
                   return (
                     <div
-                      className="truncate rounded-[1px] px-0.5 text-[8px] leading-3"
+                      className="truncate px-0.5 text-[8px] leading-3"
                       key={`${day.id}:${period.id}`}
                       style={{
                         backgroundColor: cell

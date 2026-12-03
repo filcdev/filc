@@ -1,12 +1,4 @@
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@filcdev/ui/components/toggle-group';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@filcdev/ui/components/tooltip';
+import { cn } from '@filcdev/ui/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 import type { EditorWeek } from './editor-store';
@@ -16,52 +8,43 @@ type WeekSelectorProps = {
   onChange: (value: EditorWeek) => void;
 };
 
+const WEEKS: { short: string; key: string; value: EditorWeek }[] = [
+  { key: 'timetable.weekAll', short: 'A+B', value: '0' },
+  { key: 'timetable.weekA', short: 'A', value: 'A' },
+  { key: 'timetable.weekB', short: 'B', value: 'B' },
+];
+
+/** Flat segmented week switch: 28px tall, square, selected by background. */
 export function WeekSelector({ value, onChange }: WeekSelectorProps) {
   const { t } = useTranslation();
-  const items: {
-    label: string;
-    short: string;
-    tone: 'default' | 'weekA' | 'weekB';
-    value: EditorWeek;
-  }[] = [
-    {
-      label: t('timetable.weekAll'),
-      short: 'A+B',
-      tone: 'default',
-      value: '0',
-    },
-    { label: t('timetable.weekA'), short: 'A', tone: 'weekA', value: 'A' },
-    { label: t('timetable.weekB'), short: 'B', tone: 'weekB', value: 'B' },
-  ];
 
   return (
-    <ToggleGroup
+    <div
       aria-label={t('timetable.weekFilterLabel')}
-      onValueChange={(next) => {
-        const selected = next[0];
-        if (selected) {
-          onChange(selected as EditorWeek);
-        }
-      }}
-      value={[value]}
+      className="border-border bg-background flex h-7 shrink-0 items-stretch border"
+      role="group"
     >
-      {items.map((item) => (
-        <Tooltip key={item.value}>
-          <TooltipTrigger
-            render={
-              <ToggleGroupItem
-                aria-label={item.label}
-                title={item.label}
-                tone={item.tone}
-                value={item.value}
-              />
-            }
+      {WEEKS.map((week) => {
+        const label = t(week.key);
+        return (
+          <button
+            aria-label={label}
+            aria-pressed={value === week.value}
+            className={cn(
+              'border-border h-full w-8 rounded-none border-l px-0 text-xs tabular-nums first:border-l-0',
+              value === week.value
+                ? 'bg-secondary text-secondary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+            key={week.value}
+            onClick={() => onChange(week.value)}
+            title={label}
+            type="button"
           >
-            {item.short}
-          </TooltipTrigger>
-          <TooltipContent>{item.label}</TooltipContent>
-        </Tooltip>
-      ))}
-    </ToggleGroup>
+            {week.short}
+          </button>
+        );
+      })}
+    </div>
   );
 }

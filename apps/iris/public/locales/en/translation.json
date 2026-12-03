@@ -849,6 +849,7 @@
         "hard": "Conflict",
         "soft": "Warning",
         "tabs": "Bottom panel",
+        "resize": "Resize bottom panel",
         "unplaced": "Unplaced cards",
         "verification": "Verification",
         "generation": "Generation",

@@ -1,12 +1,4 @@
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from '@filcdev/ui/components/toggle-group';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@filcdev/ui/components/tooltip';
+import { cn } from '@filcdev/ui/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 import type { EditorView } from './editor-store';
@@ -17,40 +9,36 @@ type ViewSwitcherProps = {
   onChange: (value: EditorView) => void;
 };
 
+/** Flat segmented view switch: 28px tall, square, selected by background. */
 export function ViewSwitcher({ value, onChange }: ViewSwitcherProps) {
   const { t } = useTranslation();
 
   return (
-    <ToggleGroup
+    <div
       aria-label={t('timetable.timetable.view.label')}
-      className="flex-wrap"
-      onValueChange={(next) => {
-        const selected = next[0];
-        if (selected) {
-          onChange(selected as EditorView);
-        }
-      }}
-      value={[value]}
+      className="border-border bg-background flex h-7 shrink-0 items-stretch border"
+      role="group"
     >
       {EDITOR_VIEWS.map((view) => {
         const label = t(`timetable.timetable.view.${view}`);
         return (
-          <Tooltip key={view}>
-            <TooltipTrigger
-              render={
-                <ToggleGroupItem
-                  aria-label={label}
-                  title={label}
-                  value={view}
-                />
-              }
-            >
-              {label}
-            </TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
-          </Tooltip>
+          <button
+            aria-pressed={value === view}
+            className={cn(
+              'border-border h-full rounded-none border-l px-2 text-xs whitespace-nowrap first:border-l-0',
+              value === view
+                ? 'bg-secondary text-secondary-foreground'
+                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+            )}
+            key={view}
+            onClick={() => onChange(view)}
+            title={label}
+            type="button"
+          >
+            {label}
+          </button>
         );
       })}
-    </ToggleGroup>
+    </div>
   );
 }

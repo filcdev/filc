@@ -190,6 +190,78 @@ export type EditorCard = {
   title: string;
 };
 
+/**
+ * Selection lives outside React state for the cards: the store writes the
+ * selected flag onto the matching card nodes, so a click never re-renders the
+ * card layer.
+ */
+export type EditorSelectionStore = {
+  get: () => readonly Id[];
+  isSelected: (placementId: Id) => boolean;
+  set: (placementIds: readonly Id[]) => void;
+};
+
+/**
+ * Selection is written straight onto the matching card nodes. A click then
+ * repaints two cards instead of re-rendering the whole card layer; a card
+ * mounted later (scroll, view change) reads the current set on render.
+ */
+export function createEditorSelectionStore(): EditorSelectionStore {
+  let selected = new Set<Id>();
+  return {
+    get: () => [...selected],
+    isSelected: (placementId) => selected.has(placementId),
+    set: (placementIds) => {
+      const next = new Set(placementIds);
+      const changed: Id[] = [];
+      for (const id of selected) {
+        if (!next.has(id)) {
+          changed.push(id);
+        }
+      }
+      for (const id of next) {
+        if (!selected.has(id)) {
+          changed.push(id);
+        }
+      }
+      if (changed.length === 0) {
+        return;
+      }
+      selected = next;
+      if (typeof document === 'undefined') {
+        return;
+      }
+      for (const id of changed) {
+        const state = next.has(id);
+        for (const element of document.querySelectorAll<HTMLElement>(
+          `[data-placement-id="${CSS.escape(id)}"]`
+        )) {
+          element.dataset.selected = String(state);
+          element.setAttribute('aria-pressed', String(state));
+        }
+      }
+    },
+  };
+}
+
+export type ViolationFlags = {
+  hard: boolean;
+  soft: boolean;
+  info: boolean;
+  capacity: boolean;
+};
+
+/**
+ * The two lookups the grid needs, built in the same pass as `evaluate`:
+ * cards read their own placement, cells read the day/period/week slot.
+ */
+export type EditorIndexes = {
+  byPlacement: Map<Id, ViolationFlags>;
+  bySlot: Map<string, ViolationFlags>;
+  hard: number;
+  soft: number;
+};
+
 export type EditorLayout = {
   mode: 'entity' | 'class';
   entityId: Id | null;
@@ -197,7 +269,89 @@ export type EditorLayout = {
   periods: EditorPeriod[];
   rows: EditorRow[];
   cards: EditorCard[];
+  slotViolations: Map<string, ViolationFlags>;
 };
+
+export function slotKey(dayId: Id, periodId: Id, week: EditorWeek): string {
+  return `${dayId}|${periodId}|${week}`;
+}
+
+const emptyFlags = (): ViolationFlags => ({
+  capacity: false,
+  hard: false,
+  info: false,
+  soft: false,
+});
+
+function addFlags(
+  flags: ViolationFlags,
+  violation: { code: string; severity: Violation['severity'] }
+): void {
+  flags.hard ||= violation.severity === 'hard';
+  flags.soft ||= violation.severity === 'soft';
+  flags.info ||= violation.severity === 'info';
+  flags.capacity ||=
+    violation.code.includes('capacity') || violation.code.includes('too-small');
+}
+
+const weekKeys = (mask: string): EditorWeek[] => {
+  const keys: EditorWeek[] = ['0'];
+  if (mask[0] === '1') {
+    keys.push('A');
+  }
+  if (mask[1] === '1') {
+    keys.push('B');
+  }
+  return keys;
+};
+
+/**
+ * One pass over the violations, then one per affected placement. The same
+ * flags feed both card rings and cell tints, so no component re-derives them.
+ */
+export function buildViolationIndexes(
+  model: TimetableModel,
+  violations: readonly Violation[]
+): EditorIndexes {
+  const byPlacement = new Map<Id, ViolationFlags>();
+  const bySlot = new Map<string, ViolationFlags>();
+  const placementById = new Map(
+    model.placements.map((placement) => [placement.id, placement])
+  );
+  let hard = 0;
+  let soft = 0;
+
+  for (const violation of violations) {
+    if (violation.severity === 'hard') {
+      hard += 1;
+    } else if (violation.severity === 'soft') {
+      soft += 1;
+    }
+    for (const placementId of violation.placementIds) {
+      const current = byPlacement.get(placementId) ?? emptyFlags();
+      addFlags(current, violation);
+      byPlacement.set(placementId, current);
+
+      const placement = placementById.get(placementId);
+      if (!placement) {
+        continue;
+      }
+      const mask = model.weekMask.get(placement.weekDefinitionId) ?? '11';
+      for (const week of weekKeys(mask)) {
+        const key = slotKey(
+          placement.dayDefinitionId,
+          placement.periodId,
+          week
+        );
+        const slot = bySlot.get(key) ?? emptyFlags();
+        addFlags(slot, violation);
+        bySlot.set(key, slot);
+      }
+    }
+  }
+
+  return { byPlacement, bySlot, hard, soft };
+}
 
 const weekIncludes = (mask: string, week: EditorWeek): boolean => {
   if (week === '0') {
@@ -244,11 +398,29 @@ function blockKey(placement: Placement): string {
   ].join('|');
 }
 
-function buildSpans(
-  model: TimetableModel
-): Map<Id, { start: number; span: number }> {
+type ModelCache = {
+  periodIndex: Map<Id, number>;
+  placementsById: Map<Id, Placement>;
+  runs: Map<string, { index: number; placement: Placement }[]>;
+  spans: Map<Id, { start: number; span: number }>;
+};
+
+const modelCaches = new WeakMap<TimetableModel, ModelCache>();
+
+/**
+ * Spans and the placement runs they came from are rebuilt once per model, not
+ * per render, drag start or keyboard move.
+ */
+function modelCache(model: TimetableModel): ModelCache {
+  const cached = modelCaches.get(model);
+  if (cached) {
+    return cached;
+  }
   const periodIndex = new Map(
     model.periods.map((period, index) => [period.id, index])
+  );
+  const placementsById = new Map(
+    model.placements.map((placement) => [placement.id, placement])
   );
   const runs = new Map<string, { index: number; placement: Placement }[]>();
 
@@ -311,7 +483,9 @@ function buildSpans(
     flush();
   }
 
-  return spans;
+  const cache = { periodIndex, placementsById, runs, spans };
+  modelCaches.set(model, cache);
+  return cache;
 }
 
 function rowKeysFor(
@@ -416,6 +590,7 @@ export function buildEditorLayout(input: {
   entityId: Id | null;
   colorBy: EditorColorBy;
   violations: readonly Violation[];
+  indexes?: EditorIndexes;
   baseline?: readonly Placement[];
   compare?: boolean;
 }): EditorLayout {
@@ -424,6 +599,7 @@ export function buildEditorLayout(input: {
     colorBy,
     compare,
     entityId,
+    indexes,
     model,
     view,
     violations,
@@ -443,11 +619,10 @@ export function buildEditorLayout(input: {
       ghostIds.add(placement.id);
     }
   }
-  const spans = buildSpans(model);
+  const cache = modelCache(model);
+  const spans = cache.spans;
   const allPeriods = model.periods;
-  const periodIndex = new Map(
-    allPeriods.map((period, index) => [period.id, index])
-  );
+  const periodIndex = cache.periodIndex;
   const days = model.days.map((day) => ({
     id: day.id,
     label: day.name,
@@ -509,26 +684,8 @@ export function buildEditorLayout(input: {
       : entityRows(model, view);
   const rowIndex = new Map(rows.map((row, index) => [row.key, index]));
 
-  const violationsByPlacement = new Map<
-    Id,
-    { capacity: boolean; hard: boolean; soft: boolean }
-  >();
-  for (const violation of violations) {
-    const capacity =
-      violation.code.includes('capacity') ||
-      violation.code.includes('too-small');
-    for (const id of violation.placementIds) {
-      const current = violationsByPlacement.get(id) ?? {
-        capacity: false,
-        hard: false,
-        soft: false,
-      };
-      current.hard ||= violation.severity === 'hard';
-      current.soft ||= violation.severity === 'soft';
-      current.capacity ||= capacity;
-      violationsByPlacement.set(id, current);
-    }
-  }
+  const built = indexes ?? buildViolationIndexes(model, violations);
+  const violationsByPlacement = built.byPlacement;
 
   const cards: EditorCard[] = [];
   for (const placement of [...visible, ...ghostVisible]) {
@@ -647,6 +804,7 @@ export function buildEditorLayout(input: {
     mode: view === 'class' ? 'class' : 'entity',
     periods,
     rows,
+    slotViolations: built.bySlot,
   };
 }
 
@@ -658,48 +816,20 @@ export function blockPlacements(
   model: TimetableModel,
   placementId: Id
 ): Placement[] {
-  const span = buildSpans(model).get(placementId);
-  if (!span) {
+  const cache = modelCache(model);
+  const span = cache.spans.get(placementId);
+  const target = cache.placementsById.get(placementId);
+  if (!span || !target) {
     return [];
   }
-  const target = model.placements.find((item) => item.id === placementId);
-  if (!target) {
-    return [];
-  }
-  const periodIndex = new Map(
-    model.periods.map((period, index) => [period.id, index])
-  );
-  const key = blockKey(target);
-  const items: { index: number; placement: Placement }[] = [];
-  for (const placement of model.placements) {
-    const index = periodIndex.get(placement.periodId);
-    if (index !== undefined && blockKey(placement) === key) {
-      items.push({ index, placement });
-    }
-  }
-  items.sort((a, b) => a.index - b.index);
-
-  let chunk: typeof items = [];
-  const chunks: (typeof items)[] = [];
-  for (const item of items) {
-    const previous = chunk.at(-1);
-    if (previous && item.index > previous.index + 1) {
-      chunks.push(chunk);
-      chunk = [];
-    }
-    chunk.push(item);
-  }
-  if (chunk.length > 0) {
-    chunks.push(chunk);
-  }
-
-  const run = chunks.find((part) =>
-    part.some((item) => item.placement.id === placementId)
-  );
+  const run = cache.runs.get(blockKey(target));
   if (!run) {
     return [];
   }
   const position = run.findIndex((item) => item.placement.id === placementId);
+  if (position < 0) {
+    return [];
+  }
   return run
     .slice(position, position + span.span)
     .map((item) => item.placement);

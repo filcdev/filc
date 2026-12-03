@@ -20,6 +20,8 @@ type Filter = {
 type BottomPanelProps = {
   model: TimetableModel;
   chips: UnplacedBlock[];
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
   onChipClick: (chip: UnplacedBlock) => void;
   onChipPointerDown: (event: React.PointerEvent, chip: UnplacedBlock) => void;
   selectedRequirementId: string | null;
@@ -84,15 +86,20 @@ function labelOf(
   );
 }
 
-/** The editor's bottom panel; W2.3 owns the unplaced tab (`editor.md` §2.9). */
+const MENU_ROW =
+  'hover:bg-muted flex h-7 w-full items-center rounded-none px-2 text-left text-xs';
+
+/** The editor's flat bottom panel: unplaced cards, verification, generation. */
 export function BottomPanel({
   activeViolationKey,
   chips,
+  collapsed,
   diagnostics,
   model,
   onChipClick,
   onChipPointerDown,
   onSelectViolation,
+  onToggleCollapsed,
   selectedRequirementId,
   violations,
 }: BottomPanelProps) {
@@ -100,7 +107,6 @@ export function BottomPanel({
   const [tab, setTab] = useState<'unplaced' | 'verification' | 'generation'>(
     'unplaced'
   );
-  const [collapsed, setCollapsed] = useState(false);
   const [filter, setFilter] = useState<Filter>(EMPTY_FILTER);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
@@ -180,7 +186,7 @@ export function BottomPanel({
     );
   } else {
     content = (
-      <div className="flex flex-wrap gap-2">
+      <div className="divide-border flex flex-col divide-y">
         {filtered.map((chip) => {
           const teacher = chip.noTeacher
             ? t('timetable.timetable.panel.noTeacher')
@@ -189,13 +195,13 @@ export function BottomPanel({
             <button
               aria-pressed={selectedRequirementId === chip.requirementId}
               className={cn(
-                'flex max-w-full min-w-0 items-start gap-2 rounded-md border border-l-4 py-1.5 pr-2 pl-2.5 text-left text-xs shadow-sm',
+                'hover:bg-muted flex min-h-8 w-full min-w-0 items-center gap-2 border-l-2 px-2 py-1 text-left text-[11px]',
                 selectedRequirementId === chip.requirementId
-                  ? 'ring-primary ring-2'
+                  ? 'ring-primary ring-2 ring-inset'
                   : '',
                 chip.noTeacher
                   ? 'bg-pink-100 text-pink-900 dark:bg-pink-950 dark:text-pink-100'
-                  : 'bg-background hover:bg-muted'
+                  : 'bg-background'
               )}
               key={chip.id}
               onClick={() => onChipClick(chip)}
@@ -208,25 +214,16 @@ export function BottomPanel({
               title={`${chip.cohortLabel} · ${chip.subjectLabel} · ${chip.blockLength}`}
               type="button"
             >
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="flex min-w-0 items-baseline gap-1.5">
-                  <span className="shrink-0 font-semibold">
-                    {chip.cohortLabel}
-                  </span>
-                  <span className="truncate">{chip.subjectLabel}</span>
+              <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+                <span className="shrink-0 font-semibold">
+                  {chip.cohortLabel}
                 </span>
-                <span
-                  className={cn(
-                    'truncate text-[11px]',
-                    chip.noTeacher
-                      ? 'text-pink-800/80 dark:text-pink-100/80'
-                      : 'text-muted-foreground'
-                  )}
-                >
+                <span className="truncate">{chip.subjectLabel}</span>
+                <span className="text-muted-foreground truncate">
                   {teacher}
                 </span>
               </span>
-              <span className="bg-muted text-foreground mt-0.5 shrink-0 rounded px-1.5 font-mono text-[11px] leading-4 tabular-nums">
+              <span className="bg-muted shrink-0 px-1 font-mono text-[10px] leading-4 tabular-nums">
                 {chip.blockLength}
               </span>
             </button>
@@ -238,13 +235,13 @@ export function BottomPanel({
 
   return (
     <section
-      className="bg-card relative flex shrink-0 flex-col rounded-md border"
+      className="bg-background relative flex h-full min-h-0 flex-col"
       data-unplace-zone=""
     >
-      <div className="flex items-center gap-2 border-b px-3 py-1.5">
+      <div className="border-border flex h-8 shrink-0 items-center gap-1 border-b px-1">
         <div
           aria-label={t('timetable.timetable.panel.tabs')}
-          className="flex min-w-0 items-center gap-1"
+          className="flex h-full min-w-0 items-stretch"
           role="tablist"
         >
           {(
@@ -257,10 +254,10 @@ export function BottomPanel({
             <button
               aria-selected={tab === value}
               className={cn(
-                'rounded-full px-3 py-1 text-xs font-medium',
+                'h-full rounded-none border-b-2 px-2 text-[11px] font-medium whitespace-nowrap',
                 tab === value
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-muted'
+                  ? 'border-primary bg-muted text-foreground'
+                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground border-transparent'
               )}
               key={value}
               onClick={() => setTab(value)}
@@ -271,11 +268,12 @@ export function BottomPanel({
             </button>
           ))}
         </div>
-        <span className="text-muted-foreground ml-auto text-xs font-medium whitespace-nowrap tabular-nums">
+        <span className="text-muted-foreground ml-auto truncate text-[11px] font-medium tabular-nums">
           {headerCount}
         </span>
         {tab === 'unplaced' && filterActive ? (
           <IconButton
+            className="h-6 w-6 rounded-none"
             label={t('timetable.timetable.panel.clearFilter')}
             onClick={() => setFilter(EMPTY_FILTER)}
             size="icon-xs"
@@ -286,6 +284,7 @@ export function BottomPanel({
         ) : null}
         {tab === 'unplaced' ? (
           <IconButton
+            className="h-6 w-6 rounded-none"
             label={t('timetable.timetable.panel.filter')}
             onClick={(event) => setMenu({ x: event.clientX, y: event.clientY })}
             size="icon-xs"
@@ -295,12 +294,13 @@ export function BottomPanel({
           </IconButton>
         ) : null}
         <IconButton
+          className="h-6 w-6 rounded-none"
           label={t(
             collapsed
               ? 'timetable.timetable.panel.expand'
               : 'timetable.timetable.panel.collapse'
           )}
-          onClick={() => setCollapsed((value) => !value)}
+          onClick={onToggleCollapsed}
           size="icon-xs"
           variant="ghost"
         >
@@ -309,7 +309,7 @@ export function BottomPanel({
       </div>
 
       {collapsed ? null : (
-        <div className="max-h-48 min-h-32 overflow-auto p-3">{content}</div>
+        <div className="min-h-0 flex-1 overflow-auto">{content}</div>
       )}
 
       {menu ? (
@@ -322,7 +322,7 @@ export function BottomPanel({
           />
           <div
             aria-label={t('timetable.timetable.panel.filter')}
-            className="bg-popover text-popover-foreground ring-foreground/5 absolute max-h-80 min-w-48 overflow-auto rounded-xl p-1 shadow-2xl ring-1"
+            className="bg-popover text-popover-foreground border-border absolute max-h-80 min-w-48 overflow-auto border p-1"
             onKeyDown={(event) => {
               if (event.key === 'Escape') {
                 setMenu(null);
@@ -333,7 +333,7 @@ export function BottomPanel({
             tabIndex={-1}
           >
             <button
-              className="hover:bg-accent flex w-full rounded-lg px-3 py-2 text-left text-sm"
+              className={MENU_ROW}
               onClick={() => {
                 setFilter(EMPTY_FILTER);
                 setMenu(null);
@@ -350,7 +350,7 @@ export function BottomPanel({
               ] as const
             ).map(([only, key]) => (
               <button
-                className="hover:bg-accent flex w-full rounded-lg px-3 py-2 text-left text-sm"
+                className={MENU_ROW}
                 key={only}
                 onClick={() => {
                   setFilter({ ...EMPTY_FILTER, only });
@@ -364,12 +364,12 @@ export function BottomPanel({
             {options.map((group) =>
               group.values.length === 0 ? null : (
                 <div key={group.kind}>
-                  <div className="text-muted-foreground px-3 pt-2 pb-1 text-[10px] font-bold uppercase">
+                  <div className="text-muted-foreground px-2 pt-2 pb-1 text-[10px] font-bold uppercase">
                     {t(`timetable.timetable.panel.filter.${group.kind}`)}
                   </div>
                   {group.values.map((option) => (
                     <button
-                      className="hover:bg-accent flex w-full rounded-lg px-3 py-1.5 text-left text-sm"
+                      className={MENU_ROW}
                       key={`${group.kind}:${option.value}`}
                       onClick={() => {
                         setFilter({
