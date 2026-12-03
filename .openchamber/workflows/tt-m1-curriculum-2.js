@@ -90,7 +90,9 @@ async function writer(id, title, phase, findings, label) {
       phase,
       schema: WRITER_SCHEMA,
     });
-    if (result) {return result;}
+    if (result) {
+      return result;
+    }
     log(`${id}: ${model} failed, next model`);
   }
   return await agent(prompt, {
@@ -120,7 +122,9 @@ Do not edit anything. Report only what you verified in the code, with file:line.
       phase: 'Review',
       schema: REVIEW_SCHEMA,
     });
-    if (result) {return result;}
+    if (result) {
+      return result;
+    }
   }
   return await agent(prompt, {
     id: `review:${name}:paid`,
@@ -166,7 +170,9 @@ Return the JSON schema with status done only when every gate is green.`;
       phase: 'Integrate',
       schema: WRITER_SCHEMA,
     });
-    if (result) {return result;}
+    if (result) {
+      return result;
+    }
   }
   return await agent(prompt, {
     id: `integrator:${name}:paid`,

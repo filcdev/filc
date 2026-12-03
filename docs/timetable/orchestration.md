@@ -240,6 +240,10 @@ Set by the user, not negotiable:
 The workflow helper retries a failed agent (`null`) down the free ladder and only then on
 the paid model; a `blocked` result is not retried, it is reported.
 
+The free quota is a daily allowance that runs out. When it does, the ladder collapses to
+the single paid model above at variant `low`, and every agent in the run uses it. Read
+`openchamber_usage` before dispatching to know which ladder applies.
+
 Tiers in the tables are labels. **strong** means "start on the free deepseek at `low`,
 escalate to `high` if needed, then the paid model"; **mid** and **cheap** mean the same
 ladder without escalation unless the gate fails.
