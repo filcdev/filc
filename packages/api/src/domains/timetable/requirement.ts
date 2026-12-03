@@ -60,6 +60,7 @@ export const upsertCellSchema = z.object({
   allowedClassroomIds: z.array(z.string()).optional(),
   requiredRoomTypeId: z.string().nullable().optional(),
   minCapacity: z.number().int().nullable().optional(),
+  schoolYear: z.number().int().optional(),
 });
 
 export const requirementIdParamsSchema = z.object({
@@ -89,6 +90,7 @@ export const removeCellSchema = z.object({
   subjectId: z.string(),
   cohortId: z.string(),
   weekDefinitionId: z.string().optional(),
+  schoolYear: z.number().int().optional(),
 });
 
 export const requirementContractsParamsSchema = z.object({

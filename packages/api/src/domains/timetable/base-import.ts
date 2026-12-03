@@ -27,3 +27,16 @@ export const importCommitSchema = z.object({
   kind: z.enum(['subjects', 'classes', 'teachers', 'rooms']),
   rows: importRowSchema.array(),
 });
+
+/** What one commit changed, by row: skipped covers conflict and invalid rows. */
+export const importCommitResultSchema = z.object({
+  created: z.number().int(),
+  skipped: z.number().int(),
+  updated: z.number().int(),
+});
+
+export type ImportKind = z.infer<typeof importPreviewSchema>['kind'];
+export type ImportFormat = z.infer<typeof importPreviewSchema>['format'];
+export type ImportRow = z.infer<typeof importRowSchema>;
+export type ImportPreviewResult = z.infer<typeof importPreviewResultSchema>;
+export type ImportCommitResult = z.infer<typeof importCommitResultSchema>;

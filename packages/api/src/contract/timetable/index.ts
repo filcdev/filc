@@ -2,6 +2,7 @@ import { constraintsContract } from './constraints';
 import { curriculumContract } from './curriculum';
 import { divisionsContract } from './divisions';
 import { generationContract } from './generation';
+import { importContract } from './import';
 import { lessonsContract } from './lessons';
 import { movedLessonsContract } from './moved-lessons';
 import { peopleContract } from './people';
@@ -29,4 +30,5 @@ export const timetableContract = {
   ...constraintsContract,
   ...generationContract,
   ...settingsContract,
+  ...importContract,
 };
