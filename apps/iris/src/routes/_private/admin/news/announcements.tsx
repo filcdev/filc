@@ -128,7 +128,7 @@ function AnnouncementsPage() {
 
   const confirmDelete = () => {
     if (itemToDelete.current) {
-      deleteMutation.mutateAsync({ id: itemToDelete.current.id });
+      deleteMutation.mutate({ id: itemToDelete.current.id });
     }
   };
 

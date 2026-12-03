@@ -82,7 +82,7 @@ function useInvalidateTimetableGraph() {
 
 /** Update a timetable's name or validity window. */
 export function useUpdateTimetable({ onSaved }: MutationCallbacks = {}) {
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateTimetableGraph();
   const { t } = useTranslation();
   return useMutation(
     orpc.timetable.timetables.update.mutationOptions({
@@ -91,9 +91,7 @@ export function useUpdateTimetable({ onSaved }: MutationCallbacks = {}) {
       },
       onSuccess: () => {
         toast.success(t('timetable.updateSuccess'));
-        queryClient.invalidateQueries({
-          queryKey: orpc.timetable.timetables.list.key(),
-        });
+        invalidate();
         onSaved?.();
       },
     })
