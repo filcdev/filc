@@ -87,7 +87,9 @@ async function writer(id, title, phase, findings, label) {
       phase,
       schema: WRITER_SCHEMA,
     });
-    if (result) {return result;}
+    if (result) {
+      return result;
+    }
     log(`${id}: ${model} failed, next model`);
   }
   return await agent(prompt, {
@@ -115,7 +117,9 @@ Do not edit anything. Report only what you verified in the code, with file:line.
       phase: 'Review',
       schema: REVIEW_SCHEMA,
     });
-    if (result) {return result;}
+    if (result) {
+      return result;
+    }
   }
   return await agent(prompt, {
     id: `review:${name}:paid`,
@@ -158,7 +162,9 @@ Return the JSON schema with status done only when every gate is green.`;
       phase: 'Integrate',
       schema: WRITER_SCHEMA,
     });
-    if (result) {return result;}
+    if (result) {
+      return result;
+    }
   }
   return await agent(prompt, {
     id: `integrator:${name}:paid`,
@@ -209,13 +215,9 @@ ${JSON.stringify({ w01, w02, w03, w04 })}
 Verify: bun typecheck; a fresh database migrates; db:seed runs; openapi:check; the app boots; no import:timetable or timetable-import remains.`
 );
 
-if (
-  w01?.status === 'blocked' ||
-  w02?.status === 'blocked' ||
-  w03?.status === 'blocked' ||
-  w04?.status === 'blocked'
-) {
-  return { stop: 'foundation blocked', w01, w02, w03, w04, gate0 };
+// A writer can report blocked on something the integrator resolves; only a red gate stops the run.
+if (gate0?.status !== 'done') {
+  return { stop: 'foundation gate red', w01, w02, w03, w04, gate0 };
 }
 
 // --------------------------------------------------------------------- core
