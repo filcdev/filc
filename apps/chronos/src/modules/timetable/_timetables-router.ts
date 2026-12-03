@@ -5,6 +5,7 @@ import { base } from '@/orpc';
 import { createDraft, duplicate } from './draft';
 import { forceUnlock, heartbeat, lock, unlock } from './edit-lock';
 import { publish } from './publish';
+import { statistics } from './statistics';
 
 const notImplemented = (): never => {
   throw new ORPCError('INTERNAL', { message: 'not implemented' });
@@ -22,7 +23,7 @@ export const timetablesRouter = {
     lock,
     nameReport: base.timetable.timetables.nameReport.handler(notImplemented),
     publish,
-    statistics: base.timetable.timetables.statistics.handler(notImplemented),
+    statistics,
     unlock,
   },
 };
