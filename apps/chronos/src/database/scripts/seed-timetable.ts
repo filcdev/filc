@@ -352,6 +352,39 @@ async function seed() {
         },
       });
 
+    // Requirements left behind by an older fixture: same school year, no cards
+    // in any timetable, and not part of this model. Harmless to drop, and it
+    // keeps the editor payload free of impossible unplaced blocks.
+    const modelRequirementIds = model.requirements.map(
+      (row) => requirementIdByFixture.get(row.id) as string
+    );
+    const seededSchoolYear = model.requirements[0]?.schoolYear;
+    const usedRequirementIds = await tx
+      .selectDistinct({ id: lesson.requirementId })
+      .from(lesson);
+    const used = new Set(
+      usedRequirementIds
+        .map((row) => row.id)
+        .filter((id): id is string => id !== null)
+    );
+    const stale = (
+      await tx
+        .select({ id: lessonRequirement.id })
+        .from(lessonRequirement)
+        .where(
+          seededSchoolYear === undefined
+            ? sql`false`
+            : eq(lessonRequirement.schoolYear, seededSchoolYear)
+        )
+    )
+      .map((row) => row.id)
+      .filter((id) => !used.has(id) && !modelRequirementIds.includes(id));
+    if (stale.length > 0) {
+      await tx
+        .delete(lessonRequirement)
+        .where(inArray(lessonRequirement.id, stale));
+    }
+
     await tx.insert(lessonRequirement).values(
       model.requirements.map((row) => ({
         allowedClassroomIds: [...row.allowedClassroomIds],

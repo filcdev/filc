@@ -306,7 +306,7 @@ export function LessonGrid({
     const selected = selection.has(key);
     return (
       <td
-        className={`group relative border-r border-b p-0 align-top ${
+        className={`group relative overflow-hidden border-r border-b p-0 align-top ${
           selected ? 'bg-primary/10 ring-primary ring-2 ring-inset' : ''
         }`}
         key={key}
@@ -355,13 +355,13 @@ export function LessonGrid({
             </span>
           </div>
         ) : null}
-        <div className="flex min-h-7 flex-wrap items-start gap-x-1.5 px-1 py-0.5">
+        <div className="flex max-h-20 min-h-7 flex-wrap items-start gap-x-1.5 overflow-hidden px-1 py-0.5">
           {(cell?.parts ?? []).map((part) => {
             const { group, teacher } = partLabel(part, grid, teacherById);
             const strip = teacher ? teacherColor(teacher.short) : null;
             return (
               <div
-                className={`flex items-center gap-1 text-xs leading-tight ${
+                className={`flex max-w-full min-w-0 items-center gap-1 overflow-hidden text-xs leading-tight ${
                   teacher ? '' : 'bg-pink-100 text-pink-900 dark:bg-pink-950'
                 }`}
                 key={partKey(part)}
