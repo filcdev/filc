@@ -40,7 +40,9 @@ async function run(id, label, phase, prompt) {
       phase,
       schema: WRITER_SCHEMA,
     });
-    if (result) {return result;}
+    if (result) {
+      return result;
+    }
     log(`${id}: ${model} failed, next model`);
   }
   return await agent(prompt, {
@@ -154,7 +156,9 @@ for (const model of [PAID]) {
     phase: 'Integrate',
     schema: WRITER_SCHEMA,
   });
-  if (gate) {break;}
+  if (gate) {
+    break;
+  }
 }
 if (!gate) {
   gate = await agent(gatePrompt, {
