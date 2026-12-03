@@ -1,0 +1,102 @@
+import { Button } from '@filcdev/ui/components/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@filcdev/ui/components/dialog';
+import { Label } from '@filcdev/ui/components/label';
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+} from '@filcdev/ui/components/select';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useDivisions, useSplitLesson } from '@/hooks/timetable-curriculum';
+
+import type { Requirement } from './helpers';
+
+type SplitDialogProps = {
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+  requirement: Requirement | null;
+  onOpenManager: () => void;
+};
+
+/** Pick the division a whole-class lesson splits into (`editor.md` §1.7). */
+export function SplitDialog({
+  onOpenChange,
+  open,
+  requirement,
+  onOpenManager,
+}: SplitDialogProps) {
+  const { t } = useTranslation();
+  const cohortId = requirement?.cohortIds[0] ?? null;
+  const divisions = useDivisions(cohortId);
+  const [divisionId, setDivisionId] = useState('');
+  const split = useSplitLesson({ onSaved: () => onOpenChange(false) });
+  const items = (divisions.data ?? []).map((division) => ({
+    label: division.name,
+    value: division.id,
+  }));
+  const activeId = items.some((item) => item.value === divisionId)
+    ? divisionId
+    : (items[0]?.value ?? '');
+
+  return (
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {t('timetable.lessons.divideTitle', 'Divide class')}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-2">
+          <Label>{t('timetable.lessons.division', 'Division')}</Label>
+          {items.length > 0 ? (
+            <Select
+              items={items}
+              onValueChange={(value) => value && setDivisionId(value)}
+              value={activeId}
+            >
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+            </Select>
+          ) : (
+            <p className="text-muted-foreground text-sm">
+              {t(
+                'timetable.lessons.noDivisions',
+                'No divisions for this class yet.'
+              )}
+            </p>
+          )}
+        </div>
+        <DialogFooter>
+          <Button
+            onClick={() => {
+              onOpenChange(false);
+              onOpenManager();
+            }}
+            variant="outline"
+          >
+            {t('timetable.lessons.manageDivisions', 'Manage divisions')}
+          </Button>
+          <Button
+            disabled={!requirement || !activeId}
+            onClick={() => {
+              if (requirement && activeId) {
+                split.mutate({ divisionId: activeId, id: requirement.id });
+              }
+            }}
+          >
+            {t('timetable.lessons.divide', 'Divide class…')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

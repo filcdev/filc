@@ -21,6 +21,7 @@ import {
   Bell,
   Bug,
   Building2,
+  CalendarDays,
   ChevronDown,
   DoorOpen,
   Eye,
@@ -97,6 +98,12 @@ function useAdminMenuCategories(): MenuCategory[] {
             permission: permissions.timetableEdit,
             title: t('timetable.manage'),
             url: '/admin/timetable/manage',
+          },
+          {
+            icon: CalendarDays,
+            permission: permissions.timetableEdit,
+            title: t('timetable.lessons.title'),
+            url: '/admin/timetable/lessons',
           },
           {
             icon: RefreshCw,

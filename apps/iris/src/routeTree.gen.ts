@@ -46,6 +46,7 @@ import { Route as PrivateAdminNavigatorStairsRouteImport } from './routes/_priva
 import { Route as PrivateAdminNavigatorTranslationsRouteImport } from './routes/_private/admin/navigator/translations'
 import { Route as PrivateAdminNewsAnnouncementsRouteImport } from './routes/_private/admin/news/announcements'
 import { Route as PrivateAdminNewsSystemMessagesRouteImport } from './routes/_private/admin/news/system-messages'
+import { Route as PrivateAdminTimetableLessonsRouteImport } from './routes/_private/admin/timetable/lessons'
 import { Route as PrivateAdminTimetableManageRouteImport } from './routes/_private/admin/timetable/manage'
 import { Route as PrivateAdminTimetableMovedLessonsRouteImport } from './routes/_private/admin/timetable/moved-lessons'
 import { Route as PrivateAdminTimetableSubstitutionsRouteImport } from './routes/_private/admin/timetable/substitutions'
@@ -255,6 +256,12 @@ const PrivateAdminNewsSystemMessagesRoute =
     path: '/news/system-messages',
     getParentRoute: () => PrivateAdminRouteRoute,
   } as any)
+const PrivateAdminTimetableLessonsRoute =
+  PrivateAdminTimetableLessonsRouteImport.update({
+    id: '/timetable/lessons',
+    path: '/timetable/lessons',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
 const PrivateAdminTimetableManageRoute =
   PrivateAdminTimetableManageRouteImport.update({
     id: '/timetable/manage',
@@ -335,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/admin/navigator/translations': typeof PrivateAdminNavigatorTranslationsRoute
   '/admin/news/announcements': typeof PrivateAdminNewsAnnouncementsRoute
   '/admin/news/system-messages': typeof PrivateAdminNewsSystemMessagesRoute
+  '/admin/timetable/lessons': typeof PrivateAdminTimetableLessonsRoute
   '/admin/timetable/manage': typeof PrivateAdminTimetableManageRoute
   '/admin/timetable/moved-lessons': typeof PrivateAdminTimetableMovedLessonsRoute
   '/admin/timetable/substitutions': typeof PrivateAdminTimetableSubstitutionsRoute
@@ -380,6 +388,7 @@ export interface FileRoutesByTo {
   '/admin/navigator/translations': typeof PrivateAdminNavigatorTranslationsRoute
   '/admin/news/announcements': typeof PrivateAdminNewsAnnouncementsRoute
   '/admin/news/system-messages': typeof PrivateAdminNewsSystemMessagesRoute
+  '/admin/timetable/lessons': typeof PrivateAdminTimetableLessonsRoute
   '/admin/timetable/manage': typeof PrivateAdminTimetableManageRoute
   '/admin/timetable/moved-lessons': typeof PrivateAdminTimetableMovedLessonsRoute
   '/admin/timetable/substitutions': typeof PrivateAdminTimetableSubstitutionsRoute
@@ -428,6 +437,7 @@ export interface FileRoutesById {
   '/_private/admin/navigator/translations': typeof PrivateAdminNavigatorTranslationsRoute
   '/_private/admin/news/announcements': typeof PrivateAdminNewsAnnouncementsRoute
   '/_private/admin/news/system-messages': typeof PrivateAdminNewsSystemMessagesRoute
+  '/_private/admin/timetable/lessons': typeof PrivateAdminTimetableLessonsRoute
   '/_private/admin/timetable/manage': typeof PrivateAdminTimetableManageRoute
   '/_private/admin/timetable/moved-lessons': typeof PrivateAdminTimetableMovedLessonsRoute
   '/_private/admin/timetable/substitutions': typeof PrivateAdminTimetableSubstitutionsRoute
@@ -475,6 +485,7 @@ export interface FileRouteTypes {
     | '/admin/navigator/translations'
     | '/admin/news/announcements'
     | '/admin/news/system-messages'
+    | '/admin/timetable/lessons'
     | '/admin/timetable/manage'
     | '/admin/timetable/moved-lessons'
     | '/admin/timetable/substitutions'
@@ -520,6 +531,7 @@ export interface FileRouteTypes {
     | '/admin/navigator/translations'
     | '/admin/news/announcements'
     | '/admin/news/system-messages'
+    | '/admin/timetable/lessons'
     | '/admin/timetable/manage'
     | '/admin/timetable/moved-lessons'
     | '/admin/timetable/substitutions'
@@ -567,6 +579,7 @@ export interface FileRouteTypes {
     | '/_private/admin/navigator/translations'
     | '/_private/admin/news/announcements'
     | '/_private/admin/news/system-messages'
+    | '/_private/admin/timetable/lessons'
     | '/_private/admin/timetable/manage'
     | '/_private/admin/timetable/moved-lessons'
     | '/_private/admin/timetable/substitutions'
@@ -848,6 +861,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateAdminNewsSystemMessagesRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
+    '/_private/admin/timetable/lessons': {
+      id: '/_private/admin/timetable/lessons'
+      path: '/timetable/lessons'
+      fullPath: '/admin/timetable/lessons'
+      preLoaderRoute: typeof PrivateAdminTimetableLessonsRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
     '/_private/admin/timetable/manage': {
       id: '/_private/admin/timetable/manage'
       path: '/timetable/manage'
@@ -929,6 +949,7 @@ interface PrivateAdminRouteRouteChildren {
   PrivateAdminNavigatorTranslationsRoute: typeof PrivateAdminNavigatorTranslationsRoute
   PrivateAdminNewsAnnouncementsRoute: typeof PrivateAdminNewsAnnouncementsRoute
   PrivateAdminNewsSystemMessagesRoute: typeof PrivateAdminNewsSystemMessagesRoute
+  PrivateAdminTimetableLessonsRoute: typeof PrivateAdminTimetableLessonsRoute
   PrivateAdminTimetableManageRoute: typeof PrivateAdminTimetableManageRoute
   PrivateAdminTimetableMovedLessonsRoute: typeof PrivateAdminTimetableMovedLessonsRoute
   PrivateAdminTimetableSubstitutionsRoute: typeof PrivateAdminTimetableSubstitutionsRoute
@@ -965,6 +986,7 @@ const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
     PrivateAdminNavigatorTranslationsRoute,
   PrivateAdminNewsAnnouncementsRoute: PrivateAdminNewsAnnouncementsRoute,
   PrivateAdminNewsSystemMessagesRoute: PrivateAdminNewsSystemMessagesRoute,
+  PrivateAdminTimetableLessonsRoute: PrivateAdminTimetableLessonsRoute,
   PrivateAdminTimetableManageRoute: PrivateAdminTimetableManageRoute,
   PrivateAdminTimetableMovedLessonsRoute:
     PrivateAdminTimetableMovedLessonsRoute,

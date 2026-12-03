@@ -12,6 +12,7 @@
   "dependencies": {
     "@filcdev/auth": "workspace:*",
     "@filcdev/navigator-3d": "workspace:*",
+    "@filcdev/timetable": "workspace:*",
     "@filcdev/ui": "workspace:*",
     "@fontsource-variable/outfit": "^5.3.0",
     "@fontsource/outfit": "^5.3.0",
