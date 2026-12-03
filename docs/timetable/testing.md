@@ -25,6 +25,13 @@ Fixtures: `packages/timetable/test/fixtures/asc-full-week.json` (the real timeta
 `apps/chronos/src/modules/timetable/fixtures/mini-school.ts` (2 classes, 4 teachers, 3
 rooms, 12 requirements) for handler tests.
 
+The local app's draft comes from `bun run db:seed:timetable` in `apps/chronos` (with
+`CHRONOS_DATABASE_URL` pointing at the local database): it upserts the fixture's base
+data, then writes the `asc-full-week` draft with all 751 requirements, 1783 placements
+and the lesson links. It is non-interactive and idempotent by timetable name — a rerun
+replaces only that draft and its requirements, never users or other timetables — and it
+is the way to get data into the editor until a draft can be created in the UI.
+
 ## Core unit tests
 
 ```
