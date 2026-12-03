@@ -9,6 +9,7 @@ import type { SlotFeedback } from './use-card-dnd';
 type TimetableGridProps = {
   draggingPlacementIds?: readonly string[];
   feedback?: SlotFeedback | null;
+  highlightPlacementIds?: readonly string[] | null;
   layout: EditorLayout;
   onCardClick?: (card: EditorCard) => void;
   onCardContextMenu?: (event: React.MouseEvent, card: EditorCard) => void;
@@ -96,6 +97,7 @@ function groupCards(cards: EditorCard[]): CardGroup[] {
 export function TimetableGrid({
   draggingPlacementIds,
   feedback,
+  highlightPlacementIds,
   layout,
   onCardClick,
   onCardContextMenu,
@@ -106,6 +108,8 @@ export function TimetableGrid({
   view,
 }: TimetableGridProps) {
   const { t } = useTranslation();
+  const highlighted = new Set(highlightPlacementIds ?? []);
+  const dimmed = highlightPlacementIds != null;
   const groups = useMemo(() => groupCards(layout.cards), [layout.cards]);
   const periodCount = layout.periods.length;
   const columns =
@@ -129,7 +133,10 @@ export function TimetableGrid({
       }}
     >
       <div
-        className="bg-muted/80 sticky top-0 left-0 z-30 border-r border-b"
+        className={cn(
+          'bg-muted/80 sticky top-0 left-0 z-30 border-r border-b',
+          dimmed ? 'opacity-35' : ''
+        )}
         style={{ gridColumn: 1, gridRow: 1 }}
       />
 
@@ -139,7 +146,10 @@ export function TimetableGrid({
         const span = layout.mode === 'class' ? 1 : periodCount;
         return (
           <div
-            className="bg-muted/80 sticky top-0 z-20 flex items-center justify-center border-r border-b px-1 text-center text-xs font-bold"
+            className={cn(
+              'bg-muted/80 sticky top-0 z-20 flex items-center justify-center border-r border-b px-1 text-center text-xs font-bold',
+              dimmed ? 'opacity-35' : ''
+            )}
             key={day.id}
             role="columnheader"
             style={{ gridColumn: `${column} / span ${span}`, gridRow: 1 }}
@@ -153,7 +163,10 @@ export function TimetableGrid({
         ? layout.days.flatMap((day, dayIndex) =>
             layout.periods.map((period, periodIndex) => (
               <div
-                className="bg-muted/80 sticky top-8 z-20 flex flex-col items-center justify-center border-r border-b text-[10px] leading-tight"
+                className={cn(
+                  'bg-muted/80 sticky top-8 z-20 flex flex-col items-center justify-center border-r border-b text-[10px] leading-tight',
+                  dimmed ? 'opacity-35' : ''
+                )}
                 key={`${day.id}:${period.id}`}
                 role="columnheader"
                 style={{
@@ -174,7 +187,10 @@ export function TimetableGrid({
       {layout.mode === 'entity'
         ? layout.rows.map((row, rowIndex) => (
             <div
-              className="bg-card sticky left-0 z-10 flex flex-col justify-center border-r border-b px-2"
+              className={cn(
+                'bg-card sticky left-0 z-10 flex flex-col justify-center border-r border-b px-2',
+                dimmed ? 'opacity-35' : ''
+              )}
               key={row.key}
               role="rowheader"
               style={{ gridColumn: 1, gridRow: 3 + rowIndex }}
@@ -192,7 +208,10 @@ export function TimetableGrid({
           ))
         : layout.periods.map((period, periodIndex) => (
             <div
-              className="bg-card sticky left-0 z-10 flex flex-col justify-center border-r border-b px-2"
+              className={cn(
+                'bg-card sticky left-0 z-10 flex flex-col justify-center border-r border-b px-2',
+                dimmed ? 'opacity-35' : ''
+              )}
               key={period.id}
               role="rowheader"
               style={{ gridColumn: 1, gridRow: 2 + periodIndex }}
@@ -212,6 +231,7 @@ export function TimetableGrid({
                   aria-hidden
                   className={cn(
                     'border-border/60 bg-background/40 border-r border-b',
+                    dimmed ? 'opacity-35' : '',
                     feedbackTone(
                       feedback,
                       layout,
@@ -245,6 +265,7 @@ export function TimetableGrid({
                 aria-hidden
                 className={cn(
                   'border-border/60 bg-background/40 border-r border-b',
+                  dimmed ? 'opacity-35' : '',
                   feedbackTone(feedback, layout, day.id, period.id, null, view)
                 )}
                 data-day={day.id}
@@ -280,11 +301,15 @@ export function TimetableGrid({
         if (!card) {
           return null;
         }
+        const groupHighlighted = group.cards.some((item) =>
+          highlighted.has(item.placementId)
+        );
         return (
           <div
             className={cn(
               'relative z-[2] flex min-w-0 flex-row gap-0.5 p-0.5',
-              draggingPlacementIds !== undefined ? 'pointer-events-none' : ''
+              draggingPlacementIds !== undefined ? 'pointer-events-none' : '',
+              dimmed && !groupHighlighted ? 'opacity-35' : ''
             )}
             key={group.key}
             style={
@@ -303,6 +328,7 @@ export function TimetableGrid({
               <Card
                 card={item}
                 dragging={draggingPlacementIds?.includes(item.placementId)}
+                highlighted={highlighted.has(item.placementId)}
                 key={item.id}
                 onClick={onCardClick}
                 onContextMenu={onCardContextMenu}

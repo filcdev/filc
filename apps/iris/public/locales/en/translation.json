@@ -322,6 +322,201 @@
       "total": "Total",
       "closeMenu": "Close menu"
     },
+    "relations": {
+      "title": "Relations",
+      "description": "Rules the generator and the validator obey. A strict relation is a hard conflict, a relaxable one is a soft warning.",
+      "create": "New relation",
+      "createTitle": "New relation",
+      "editTitle": "Edit relation",
+      "edit": "Edit relation",
+      "delete": "Delete relation",
+      "deleteConfirm": "Delete relation",
+      "deleteDescription": "This relation will no longer apply to the timetable.",
+      "refresh": "Refresh",
+      "loadError": "Could not load the relations.",
+      "loadErrorMessage": "Try again in a moment.",
+      "empty": "No relations match these filters.",
+      "actions": "Actions",
+      "allKinds": "Every kind",
+      "allScopes": "Every scope",
+      "allStates": "Every state",
+      "kind": "Kind",
+      "paramsTitle": "Parameters",
+      "scope": "Scope",
+      "scopeType": "Scope type",
+      "scopeRequired": "Pick at least one scope.",
+      "schoolWide": "This relation applies to the whole school.",
+      "school": "Whole school",
+      "type": "Type",
+      "strict": "Strict",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "hard": "Hard",
+      "soft": "Soft",
+      "saved": "Relation saved.",
+      "deleted": "Relation deleted.",
+      "optional": "optional",
+      "noOptions": "No options",
+      "selectSubject": "Select subject",
+      "week": "Week",
+      "errors": {
+        "create": "Could not create the relation.",
+        "update": "Could not update the relation.",
+        "delete": "Could not delete the relation."
+      },
+      "params": {
+        "max": "Max",
+        "min": "Min",
+        "period": "Period",
+        "earliest": "Earliest",
+        "latest": "Latest",
+        "minPerDay": "Min per day",
+        "maxPerDay": "Max per day",
+        "minDayGap": "Min day gap",
+        "first": "First period",
+        "last": "Last period",
+        "capacity": "Capacity",
+        "dayIds": "Days",
+        "cohortIds": "Classes",
+        "otherSubjectId": "Other subject"
+      },
+      "scopes": {
+        "school": "Whole school",
+        "teacher": "Teacher",
+        "class": "Class",
+        "subject": "Subject",
+        "room": "Room",
+        "lesson": "Lesson"
+      },
+      "kinds": {
+        "teacher": {
+          "maxPerDay": "Max periods per day",
+          "maxPerWeek": "Max periods per week",
+          "maxConsecutive": "Max consecutive periods",
+          "maxDaysPerWeek": "Max teaching days per week",
+          "maxWindowsPerDay": "Max windows per day",
+          "firstPeriodMax": "First period not after",
+          "lastPeriodMax": "Last period not after",
+          "minFreePerPeriod": "Minimum free teachers per period"
+        },
+        "class": {
+          "educationBlock": "Education block",
+          "maxPerDay": "Max periods per day",
+          "maxGapsPerDay": "Max gaps per day",
+          "groupsStartTogether": "Groups start together",
+          "groupsEndTogether": "Groups end together"
+        },
+        "subject": {
+          "maxPerDay": "Max periods per day",
+          "spreadOverWeek": "Spread over the week",
+          "notOnConsecutiveDays": "Not on consecutive days",
+          "forbiddenDays": "Forbidden days",
+          "timeWindow": "Allowed period window",
+          "notAfterSubject": "Not after another subject",
+          "notSameDayAs": "Not on the same day as",
+          "parallelWith": "Parallel with",
+          "samePeriodAcrossClasses": "Same periods across classes",
+          "blockNotOverBreak": "Block must not cross a long break",
+          "maxInArea": "Max periods in an area"
+        },
+        "room": {
+          "maxDaysPerWeek": "Max days per week",
+          "minCapacity": "Minimum capacity"
+        },
+        "building": {
+          "maxPerDay": "Max buildings per day",
+          "maxTransfersPerDay": "Max building transfers per day"
+        },
+        "lesson": {
+          "forbiddenDays": "Forbidden days",
+          "sameRoomPerWeek": "Same room every week"
+        }
+      }
+    },
+    "settings": {
+      "title": "Timetable settings",
+      "description": "Bells, days, weeks and the defaults the generator reads.",
+      "save": "Save",
+      "saveSuccess": "Settings saved",
+      "saveError": "Could not save the settings",
+      "periods": {
+        "title": "Bells",
+        "description": "The start and end time of every period. A change moves the grid header.",
+        "number": "Period",
+        "start": "Start",
+        "end": "End",
+        "add": "Add period",
+        "remove": "Remove period"
+      },
+      "days": {
+        "title": "Days",
+        "description": "The days the timetable can use.",
+        "name": "Name",
+        "short": "Short",
+        "add": "Add day",
+        "remove": "Remove day"
+      },
+      "weeks": {
+        "title": "Weeks",
+        "description": "The three canonical week definitions. They are repaired at startup and cannot be edited here.",
+        "name": "Name",
+        "short": "Short",
+        "mask": "Weeks",
+        "all": "Both weeks",
+        "a": "Week A",
+        "b": "Week B"
+      },
+      "defaults": {
+        "title": "Defaults",
+        "description": "Values the generator uses when a teacher has no explicit limit.",
+        "longBreakMinutes": "Long break (minutes)",
+        "latePeriodThreshold": "Late period starts at",
+        "defaultTeacherMaxPerDay": "Teacher max periods per day",
+        "defaultTeacherMaxPerWeek": "Teacher max periods per week"
+      }
+    },
+    "statistics": {
+      "title": "Statistics",
+      "description": "Loads and gaps across the timetable.",
+      "loadError": "Could not load the statistics.",
+      "name": "Name",
+      "periods": "Periods",
+      "days": "Days",
+      "gaps": "Gaps",
+      "maxGapsPerDay": "Max gaps/day",
+      "firstPeriod": "First period",
+      "lastPeriod": "Last period",
+      "longestRun": "Longest run",
+      "buildings": "Buildings",
+      "teacher": {
+        "title": "Teachers",
+        "cards": "Cards"
+      },
+      "class": {
+        "title": "Classes",
+        "cards": "Cards"
+      },
+      "room": {
+        "title": "Rooms",
+        "cards": "Cards",
+        "usedPeriods": "Used periods",
+        "freePeriods": "Free periods",
+        "utilisation": "Utilisation"
+      },
+      "subject": {
+        "title": "Subjects",
+        "periods": "Periods",
+        "classes": "Classes",
+        "teachers": "Teachers"
+      },
+      "total": {
+        "cards": "Cards",
+        "periods": "Periods",
+        "hard": "Strict violations",
+        "soft": "Warnings",
+        "unplaced": "Unplaced periods"
+      }
+    },
     "selectClass": "Select class",
     "noClassFound": "No class found",
     "searchClass": "Search for a class...",
@@ -455,6 +650,31 @@
     "weekA": "Week A",
     "weekB": "Week B",
     "weekAll": "All weeks",
+    "timeOff": {
+      "title": "Time-off",
+      "description": "Mark when a class, teacher, subject or room is unavailable. An empty cell means allowed.",
+      "scopeLabel": "Scope",
+      "scope": {
+        "class": "Class",
+        "teacher": "Teacher",
+        "subject": "Subject",
+        "room": "Room"
+      },
+      "entityLabel": "Entity",
+      "weekLabel": "Week",
+      "period": "Period",
+      "state": {
+        "allowed": "Allowed",
+        "maybe": "Maybe",
+        "forbidden": "Forbidden"
+      },
+      "cell": "{{day}}, period {{period}}: {{state}}",
+      "toggleDay": "Toggle every period on {{day}}",
+      "togglePeriod": "Toggle every day at period {{period}}",
+      "empty": "There is no day, period, week or entity to show.",
+      "saveSuccess": "Time-off saved",
+      "saveError": "Failed to save time-off"
+    },
     "newDraft": "New draft",
     "createDraftSuccess": "Draft created",
     "createDraftError": "Failed to create draft",
@@ -486,12 +706,72 @@
         "unsatisfied": "The pinned lesson is not at {{day}}, period {{period}}."
       },
       "room": {
-        "unsuitable": "The room does not satisfy the subject's room rule ({{reason}})."
+        "unsuitable": "The room does not satisfy the subject's room rule ({{reason}}).",
+        "maxDaysPerWeek": "{{classroomName}} is used on {{days}} days this week (max {{max}}).",
+        "minCapacity": "{{classroomName}} holds {{capacity}} students, but {{students}} need it."
       },
       "timeOff": {
-        "forbidden": "{{scopeName}} is unavailable at {{day}}, period {{period}}."
+        "forbidden": "{{scopeName}} is unavailable at {{day}}, period {{period}}.",
+        "maybe": "{{scopeName}} prefers not to be scheduled at {{day}}, period {{period}}."
       },
       "unplaced": "{{missing}} period(s) are not placed.",
+      "reason": {
+        "missing": "no room is assigned",
+        "not-allowed": "the room is not allowed",
+        "wrong-type": "the room type does not match",
+        "too-small": "the room is too small",
+        "outside": "outside the education block",
+        "too-few": "too few lessons",
+        "too-many": "too many lessons",
+        "gap": "a free period inside the day"
+      },
+      "teacher": {
+        "maxPerDay": "{{teacherName}} has {{count}} lessons on {{day}} (max {{max}}).",
+        "maxPerWeek": "{{teacherName}} has {{count}} lessons this week (max {{max}}).",
+        "maxConsecutive": "{{teacherName}} teaches {{length}} periods in a row on {{day}} from period {{firstPeriod}} (max {{max}}).",
+        "maxDaysPerWeek": "{{teacherName}} teaches on {{days}} days this week (max {{max}}).",
+        "maxWindowsPerDay": "{{teacherName}} has {{windows}} free windows on {{day}} (max {{max}}).",
+        "firstPeriodMax": "{{teacherName}} starts at period {{firstPeriod}} on {{day}}, later than {{max}}.",
+        "lastPeriodMax": "{{teacherName}} teaches until period {{lastPeriod}} on {{day}}, later than {{max}}.",
+        "minFreePerPeriod": "Only {{free}} teachers are free at {{day}}, period {{period}} (min {{min}})."
+      },
+      "class": {
+        "educationBlock": "{{cohortName}} on {{day}}: {{reason}}.",
+        "maxPerDay": "{{cohortName}} has {{count}} lessons on {{day}} (max {{max}}).",
+        "maxGapsPerDay": "{{cohortName}} has {{gaps}} free periods on {{day}} (max {{max}}).",
+        "groupsStartTogether": "The groups of division {{divisionName}} in {{cohortName}} do not start together on {{day}}.",
+        "groupsEndTogether": "The groups of division {{divisionName}} in {{cohortName}} do not end together on {{day}}."
+      },
+      "subject": {
+        "maxPerDay": "{{cohortName}} has {{count}} {{subjectName}} lessons on {{day}} (max {{max}}).",
+        "spreadOverWeek": "{{subjectName}} in {{cohortName}} is on {{day1}} and {{day2}}, closer than {{minDayGap}} days.",
+        "notOnConsecutiveDays": "{{subjectName}} in {{cohortName}} is on consecutive days ({{day1}}, {{day2}}).",
+        "forbiddenDays": "{{subjectName}} for {{cohortName}} is on forbidden day {{day}}.",
+        "timeWindow": "{{subjectName}} for {{cohortName}} is at {{day}}, period {{period}}, outside periods {{first}}–{{last}}.",
+        "notAfterSubject": "{{subjectName}} follows {{otherSubjectName}} in {{cohortName}} on {{day}}, period {{period}}.",
+        "notSameDayAs": "{{subjectName}} and {{otherSubjectName}} are both on {{day}} in {{cohortName}}.",
+        "parallelWith": "{{subjectName}} is not parallel with its pair in {{cohortName}} on {{day}}, period {{period}}.",
+        "samePeriodAcrossClasses": "{{cohortName}} and {{referenceCohortName}} do not share the period on {{day}} (period {{period}}).",
+        "blockNotOverBreak": "A {{subjectName}} block crosses the long break after period {{breakAfterPeriod}} on {{day}} ({{breakMinutes}} min).",
+        "maxInArea": "{{cohortName}} has {{count}} {{subjectName}} lessons in the restricted area (max {{max}})."
+      },
+      "building": {
+        "maxPerDay": "{{name}} uses {{buildings}} buildings on {{day}} (max {{max}}).",
+        "maxTransfersPerDay": "{{name}} changes buildings {{transfers}} times on {{day}} (max {{max}})."
+      },
+      "lesson": {
+        "forbiddenDays": "{{subjectName}} is on forbidden day {{day}}.",
+        "sameRoomPerWeek": "{{subjectName}} uses several rooms this week: {{rooms}}."
+      },
+      "diag": {
+        "teacherOverbooked": "{{teacherName}} has {{load}} periods of lessons but only {{available}} available slots.",
+        "classOverbooked": "{{cohortName}} has {{load}} periods of lessons but only {{available}} available slots.",
+        "roomOverbooked": "{{classroomName}} is needed for {{load}} periods but only {{available}} slots are available.",
+        "noTeacher": "{{subjectName}} has no teacher.",
+        "noRoomRule": "{{subjectName}} needs a room rule but none is set.",
+        "divisionMismatch": "The groups of {{subjectName}} do not belong to one division of one class.",
+        "stalePin": "The pinned lesson of {{subjectName}} is outside the class's education block ({{day}}, period {{period}})."
+      },
       "constraint": "{{code}}"
     },
     "timetable": {
@@ -532,7 +812,8 @@
         "time": "Time",
         "week": "Week",
         "status": "Status",
-        "ok": "OK"
+        "ok": "OK",
+        "violations": "Violations"
       },
       "panel": {
         "hoverHint": "Hover a card to see its details.",
@@ -545,6 +826,10 @@
         "verification": "Verification",
         "generation": "Generation",
         "unplacedTotal": "{{count}} unplaced periods",
+        "verificationTotal": "{{hard}} conflicts, {{soft}} warnings",
+        "violationCount": "{{count}} occurrences",
+        "warnings": "Warnings",
+        "settings": "Settings",
         "clearFilter": "Clear filter",
         "filter": {
           "class": "Class",

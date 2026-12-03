@@ -22,6 +22,7 @@ import {
   Bug,
   Building2,
   CalendarDays,
+  CalendarOff,
   ChevronDown,
   DoorOpen,
   Eye,
@@ -39,10 +40,12 @@ import {
   RefreshCw,
   Route,
   ScrollText,
+  Settings,
   Shield,
   Sparkles,
   UserRound,
   Users,
+  Waypoints,
   Wifi,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -106,6 +109,18 @@ function useAdminMenuCategories(): MenuCategory[] {
             url: '/admin/timetable/lessons',
           },
           {
+            icon: CalendarOff,
+            permission: permissions.timetableEdit,
+            title: t('timetable.timeOff.title'),
+            url: '/admin/timetable/time-off',
+          },
+          {
+            icon: Waypoints,
+            permission: permissions.timetableEdit,
+            title: t('timetable.relations.title'),
+            url: '/admin/timetable/relations',
+          },
+          {
             icon: RefreshCw,
             permission: permissions.substitutionCreate,
             title: t('substitution.title'),
@@ -122,6 +137,12 @@ function useAdminMenuCategories(): MenuCategory[] {
             permission: permissions.teacherManage,
             title: t('teachers.title'),
             url: '/admin/timetable/teachers',
+          },
+          {
+            icon: Settings,
+            permission: permissions.timetableSettings,
+            title: t('timetable.settings.title'),
+            url: '/admin/timetable/settings',
           },
         ],
         label: t('admin.timetable'),

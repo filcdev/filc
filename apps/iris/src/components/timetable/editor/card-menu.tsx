@@ -1,3 +1,4 @@
+import type { Violation } from '@filcdev/timetable';
 import {
   Dialog,
   DialogContent,
@@ -9,12 +10,14 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { EditorCard } from './editor-store';
+import { violationMessage } from './verification-list';
 
 type CardMenuProps = {
   menu: { card: EditorCard; x: number; y: number } | null;
   onClose: () => void;
   onRemove: (card: EditorCard) => void;
   onSuggest: (card: EditorCard) => void;
+  violations: readonly Violation[];
 };
 
 /** A card's right-click menu and its info dialog. */
@@ -23,9 +26,16 @@ export function CardMenu({
   onClose,
   onRemove,
   onSuggest,
+  violations,
 }: CardMenuProps) {
   const { t } = useTranslation();
   const [info, setInfo] = useState<EditorCard | null>(null);
+
+  const own = info
+    ? violations.filter((violation) =>
+        violation.placementIds.includes(info.placementId)
+      )
+    : [];
 
   const rows = info
     ? [
@@ -136,6 +146,21 @@ export function CardMenu({
             </dt>
             <dd>{status}</dd>
           </dl>
+          {own.length > 0 ? (
+            <div className="mt-3 space-y-1">
+              <p className="text-xs font-semibold">
+                {t('timetable.timetable.card.violations')}
+              </p>
+              <ul className="list-disc space-y-1 pl-4 text-xs">
+                {own.map((violation, index) => (
+                  // oxlint-disable-next-line react/no-array-index-key -- same code may repeat
+                  <li key={`${violation.code}:${index}`}>
+                    {violationMessage(t, violation)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
         </DialogContent>
       </Dialog>
     </>

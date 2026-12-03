@@ -2,6 +2,7 @@ import { permissions } from '@filcdev/api/permissions';
 import { useSession } from '@filcdev/auth/client';
 import {
   buildModel,
+  diagnose,
   evaluate,
   masksOverlap,
   type Placement,
@@ -23,7 +24,14 @@ import {
   SelectValue,
 } from '@filcdev/ui/components/select';
 import { Skeleton } from '@filcdev/ui/components/skeleton';
-import { GitCompare, Printer, Redo2, Save, Undo2 } from 'lucide-react';
+import {
+  ChartNoAxesColumn,
+  GitCompare,
+  Printer,
+  Redo2,
+  Save,
+  Undo2,
+} from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -39,6 +47,7 @@ import { useUnsavedChangesBlocker } from '@/hooks/use-blocker';
 import { useHasPermission } from '@/hooks/use-has-permission';
 import { sortCohorts } from '@/utils/cohort';
 
+import { StatisticsDialog } from '../statistics-dialog';
 import { BottomPanel } from './bottom-panel';
 import { CardMenu } from './card-menu';
 import { ColorBySelector } from './color-by-selector';
@@ -153,6 +162,11 @@ function TimetableEditor({
   const [compareOpen, setCompareOpen] = useState(false);
   const [compareOn, setCompareOn] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [statisticsOpen, setStatisticsOpen] = useState(false);
+  const [activeViolation, setActiveViolation] = useState<{
+    key: string;
+    placementIds: string[];
+  } | null>(null);
   const readOnly = payload.timetable.status !== 'draft';
 
   useEffect(() => {
@@ -166,6 +180,7 @@ function TimetableEditor({
     [payload, placements]
   );
   const violations = useMemo(() => evaluate(model), [model]);
+  const diagnostics = useMemo(() => diagnose(model), [model]);
   const cohorts = useMemo(
     () => sortCohorts(payload.cohorts),
     [payload.cohorts]
@@ -656,14 +671,15 @@ function TimetableEditor({
       ) {
         return;
       }
-      if (readOnly) {
-        return;
-      }
       if (event.key === 'Escape') {
         setSelection([]);
         setSelectedRequirementId(null);
+        setActiveViolation(null);
         setCardMenu(null);
         setWhatFits(null);
+        return;
+      }
+      if (readOnly) {
         return;
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
@@ -880,6 +896,14 @@ function TimetableEditor({
             <GitCompare />
           </Button>
           <Button
+            aria-label={t('timetable.statistics.title')}
+            onClick={() => setStatisticsOpen(true)}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <ChartNoAxesColumn />
+          </Button>
+          <Button
             aria-label={t('timetable.timetable.toolbar.print')}
             onClick={() => setPrintOpen(true)}
             size="icon-sm"
@@ -956,17 +980,22 @@ function TimetableEditor({
                 }
           }
           onHover={setHovered}
+          highlightPlacementIds={activeViolation?.placementIds ?? null}
           selectedPlacementIds={selection}
           view={view}
         />
       )}
 
       <BottomPanel
+        activeViolationKey={activeViolation?.key ?? null}
         chips={chips}
+        diagnostics={diagnostics}
         model={model}
         onChipClick={(chip) => setSelectedRequirementId(chip.requirementId)}
         onChipPointerDown={beginChipDrag}
+        onSelectViolation={setActiveViolation}
         selectedRequirementId={selectedRequirementId}
+        violations={violations}
       />
 
       <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
@@ -1037,6 +1066,7 @@ function TimetableEditor({
             y: 96,
           })
         }
+        violations={violations}
       />
 
       <WhatFitsMenu
@@ -1118,6 +1148,12 @@ function TimetableEditor({
         open={printOpen}
         timetableName={payload.timetable.name}
         week={week}
+      />
+
+      <StatisticsDialog
+        onOpenChange={setStatisticsOpen}
+        open={statisticsOpen}
+        timetableId={payload.timetable.id}
       />
 
       <Dialog onOpenChange={setConflictOpen} open={conflictOpen}>

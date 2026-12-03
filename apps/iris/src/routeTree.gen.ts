@@ -49,8 +49,11 @@ import { Route as PrivateAdminNewsSystemMessagesRouteImport } from './routes/_pr
 import { Route as PrivateAdminTimetableLessonsRouteImport } from './routes/_private/admin/timetable/lessons'
 import { Route as PrivateAdminTimetableManageRouteImport } from './routes/_private/admin/timetable/manage'
 import { Route as PrivateAdminTimetableMovedLessonsRouteImport } from './routes/_private/admin/timetable/moved-lessons'
+import { Route as PrivateAdminTimetableRelationsRouteImport } from './routes/_private/admin/timetable/relations'
+import { Route as PrivateAdminTimetableSettingsRouteImport } from './routes/_private/admin/timetable/settings'
 import { Route as PrivateAdminTimetableSubstitutionsRouteImport } from './routes/_private/admin/timetable/substitutions'
 import { Route as PrivateAdminTimetableTeachersRouteImport } from './routes/_private/admin/timetable/teachers'
+import { Route as PrivateAdminTimetableTimeOffRouteImport } from './routes/_private/admin/timetable/time-off'
 import { Route as PrivateAdminWifiIndexRouteImport } from './routes/_private/admin/wifi/index'
 import { Route as PrivateAdminWifiNasRouteImport } from './routes/_private/admin/wifi/nas'
 import { Route as PrivateAdminWifiSpeedProfilesRouteImport } from './routes/_private/admin/wifi/speed-profiles'
@@ -275,6 +278,18 @@ const PrivateAdminTimetableMovedLessonsRoute =
     path: '/timetable/moved-lessons',
     getParentRoute: () => PrivateAdminRouteRoute,
   } as any)
+const PrivateAdminTimetableRelationsRoute =
+  PrivateAdminTimetableRelationsRouteImport.update({
+    id: '/timetable/relations',
+    path: '/timetable/relations',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
+const PrivateAdminTimetableSettingsRoute =
+  PrivateAdminTimetableSettingsRouteImport.update({
+    id: '/timetable/settings',
+    path: '/timetable/settings',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
 const PrivateAdminTimetableSubstitutionsRoute =
   PrivateAdminTimetableSubstitutionsRouteImport.update({
     id: '/timetable/substitutions',
@@ -285,6 +300,12 @@ const PrivateAdminTimetableTeachersRoute =
   PrivateAdminTimetableTeachersRouteImport.update({
     id: '/timetable/teachers',
     path: '/timetable/teachers',
+    getParentRoute: () => PrivateAdminRouteRoute,
+  } as any)
+const PrivateAdminTimetableTimeOffRoute =
+  PrivateAdminTimetableTimeOffRouteImport.update({
+    id: '/timetable/time-off',
+    path: '/timetable/time-off',
     getParentRoute: () => PrivateAdminRouteRoute,
   } as any)
 const PrivateAdminWifiIndexRoute = PrivateAdminWifiIndexRouteImport.update({
@@ -352,8 +373,11 @@ export interface FileRoutesByFullPath {
   '/admin/timetable/lessons': typeof PrivateAdminTimetableLessonsRoute
   '/admin/timetable/manage': typeof PrivateAdminTimetableManageRoute
   '/admin/timetable/moved-lessons': typeof PrivateAdminTimetableMovedLessonsRoute
+  '/admin/timetable/relations': typeof PrivateAdminTimetableRelationsRoute
+  '/admin/timetable/settings': typeof PrivateAdminTimetableSettingsRoute
   '/admin/timetable/substitutions': typeof PrivateAdminTimetableSubstitutionsRoute
   '/admin/timetable/teachers': typeof PrivateAdminTimetableTeachersRoute
+  '/admin/timetable/time-off': typeof PrivateAdminTimetableTimeOffRoute
   '/admin/wifi/nas': typeof PrivateAdminWifiNasRoute
   '/admin/wifi/speed-profiles': typeof PrivateAdminWifiSpeedProfilesRoute
   '/admin/wifi/users': typeof PrivateAdminWifiUsersRoute
@@ -399,8 +423,11 @@ export interface FileRoutesByTo {
   '/admin/timetable/lessons': typeof PrivateAdminTimetableLessonsRoute
   '/admin/timetable/manage': typeof PrivateAdminTimetableManageRoute
   '/admin/timetable/moved-lessons': typeof PrivateAdminTimetableMovedLessonsRoute
+  '/admin/timetable/relations': typeof PrivateAdminTimetableRelationsRoute
+  '/admin/timetable/settings': typeof PrivateAdminTimetableSettingsRoute
   '/admin/timetable/substitutions': typeof PrivateAdminTimetableSubstitutionsRoute
   '/admin/timetable/teachers': typeof PrivateAdminTimetableTeachersRoute
+  '/admin/timetable/time-off': typeof PrivateAdminTimetableTimeOffRoute
   '/admin/wifi/nas': typeof PrivateAdminWifiNasRoute
   '/admin/wifi/speed-profiles': typeof PrivateAdminWifiSpeedProfilesRoute
   '/admin/wifi/users': typeof PrivateAdminWifiUsersRoute
@@ -449,8 +476,11 @@ export interface FileRoutesById {
   '/_private/admin/timetable/lessons': typeof PrivateAdminTimetableLessonsRoute
   '/_private/admin/timetable/manage': typeof PrivateAdminTimetableManageRoute
   '/_private/admin/timetable/moved-lessons': typeof PrivateAdminTimetableMovedLessonsRoute
+  '/_private/admin/timetable/relations': typeof PrivateAdminTimetableRelationsRoute
+  '/_private/admin/timetable/settings': typeof PrivateAdminTimetableSettingsRoute
   '/_private/admin/timetable/substitutions': typeof PrivateAdminTimetableSubstitutionsRoute
   '/_private/admin/timetable/teachers': typeof PrivateAdminTimetableTeachersRoute
+  '/_private/admin/timetable/time-off': typeof PrivateAdminTimetableTimeOffRoute
   '/_private/admin/wifi/nas': typeof PrivateAdminWifiNasRoute
   '/_private/admin/wifi/speed-profiles': typeof PrivateAdminWifiSpeedProfilesRoute
   '/_private/admin/wifi/users': typeof PrivateAdminWifiUsersRoute
@@ -498,8 +528,11 @@ export interface FileRouteTypes {
     | '/admin/timetable/lessons'
     | '/admin/timetable/manage'
     | '/admin/timetable/moved-lessons'
+    | '/admin/timetable/relations'
+    | '/admin/timetable/settings'
     | '/admin/timetable/substitutions'
     | '/admin/timetable/teachers'
+    | '/admin/timetable/time-off'
     | '/admin/wifi/nas'
     | '/admin/wifi/speed-profiles'
     | '/admin/wifi/users'
@@ -545,8 +578,11 @@ export interface FileRouteTypes {
     | '/admin/timetable/lessons'
     | '/admin/timetable/manage'
     | '/admin/timetable/moved-lessons'
+    | '/admin/timetable/relations'
+    | '/admin/timetable/settings'
     | '/admin/timetable/substitutions'
     | '/admin/timetable/teachers'
+    | '/admin/timetable/time-off'
     | '/admin/wifi/nas'
     | '/admin/wifi/speed-profiles'
     | '/admin/wifi/users'
@@ -594,8 +630,11 @@ export interface FileRouteTypes {
     | '/_private/admin/timetable/lessons'
     | '/_private/admin/timetable/manage'
     | '/_private/admin/timetable/moved-lessons'
+    | '/_private/admin/timetable/relations'
+    | '/_private/admin/timetable/settings'
     | '/_private/admin/timetable/substitutions'
     | '/_private/admin/timetable/teachers'
+    | '/_private/admin/timetable/time-off'
     | '/_private/admin/wifi/nas'
     | '/_private/admin/wifi/speed-profiles'
     | '/_private/admin/wifi/users'
@@ -895,6 +934,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateAdminTimetableMovedLessonsRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
+    '/_private/admin/timetable/relations': {
+      id: '/_private/admin/timetable/relations'
+      path: '/timetable/relations'
+      fullPath: '/admin/timetable/relations'
+      preLoaderRoute: typeof PrivateAdminTimetableRelationsRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
+    '/_private/admin/timetable/settings': {
+      id: '/_private/admin/timetable/settings'
+      path: '/timetable/settings'
+      fullPath: '/admin/timetable/settings'
+      preLoaderRoute: typeof PrivateAdminTimetableSettingsRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
     '/_private/admin/timetable/substitutions': {
       id: '/_private/admin/timetable/substitutions'
       path: '/timetable/substitutions'
@@ -907,6 +960,13 @@ declare module '@tanstack/react-router' {
       path: '/timetable/teachers'
       fullPath: '/admin/timetable/teachers'
       preLoaderRoute: typeof PrivateAdminTimetableTeachersRouteImport
+      parentRoute: typeof PrivateAdminRouteRoute
+    }
+    '/_private/admin/timetable/time-off': {
+      id: '/_private/admin/timetable/time-off'
+      path: '/timetable/time-off'
+      fullPath: '/admin/timetable/time-off'
+      preLoaderRoute: typeof PrivateAdminTimetableTimeOffRouteImport
       parentRoute: typeof PrivateAdminRouteRoute
     }
     '/_private/admin/wifi/': {
@@ -972,8 +1032,11 @@ interface PrivateAdminRouteRouteChildren {
   PrivateAdminTimetableLessonsRoute: typeof PrivateAdminTimetableLessonsRoute
   PrivateAdminTimetableManageRoute: typeof PrivateAdminTimetableManageRoute
   PrivateAdminTimetableMovedLessonsRoute: typeof PrivateAdminTimetableMovedLessonsRoute
+  PrivateAdminTimetableRelationsRoute: typeof PrivateAdminTimetableRelationsRoute
+  PrivateAdminTimetableSettingsRoute: typeof PrivateAdminTimetableSettingsRoute
   PrivateAdminTimetableSubstitutionsRoute: typeof PrivateAdminTimetableSubstitutionsRoute
   PrivateAdminTimetableTeachersRoute: typeof PrivateAdminTimetableTeachersRoute
+  PrivateAdminTimetableTimeOffRoute: typeof PrivateAdminTimetableTimeOffRoute
   PrivateAdminWifiNasRoute: typeof PrivateAdminWifiNasRoute
   PrivateAdminWifiSpeedProfilesRoute: typeof PrivateAdminWifiSpeedProfilesRoute
   PrivateAdminWifiUsersRoute: typeof PrivateAdminWifiUsersRoute
@@ -1011,9 +1074,12 @@ const PrivateAdminRouteRouteChildren: PrivateAdminRouteRouteChildren = {
   PrivateAdminTimetableManageRoute: PrivateAdminTimetableManageRoute,
   PrivateAdminTimetableMovedLessonsRoute:
     PrivateAdminTimetableMovedLessonsRoute,
+  PrivateAdminTimetableRelationsRoute: PrivateAdminTimetableRelationsRoute,
+  PrivateAdminTimetableSettingsRoute: PrivateAdminTimetableSettingsRoute,
   PrivateAdminTimetableSubstitutionsRoute:
     PrivateAdminTimetableSubstitutionsRoute,
   PrivateAdminTimetableTeachersRoute: PrivateAdminTimetableTeachersRoute,
+  PrivateAdminTimetableTimeOffRoute: PrivateAdminTimetableTimeOffRoute,
   PrivateAdminWifiNasRoute: PrivateAdminWifiNasRoute,
   PrivateAdminWifiSpeedProfilesRoute: PrivateAdminWifiSpeedProfilesRoute,
   PrivateAdminWifiUsersRoute: PrivateAdminWifiUsersRoute,

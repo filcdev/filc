@@ -1,4 +1,4 @@
-import type { TimetableModel } from '@filcdev/timetable';
+import type { TimetableModel, Violation } from '@filcdev/timetable';
 import { Button } from '@filcdev/ui/components/button';
 import { cn } from '@filcdev/ui/lib/utils';
 import { ChevronDown, ChevronUp, Filter, X } from 'lucide-react';
@@ -6,6 +6,7 @@ import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { UnplacedBlock } from './editor-store';
+import { VerificationList } from './verification-list';
 
 type FilterKind = 'all' | 'class' | 'teacher' | 'subject' | 'room';
 type OnlyFilter = 'all' | 'double' | 'single' | 'noTeacher';
@@ -22,6 +23,12 @@ type BottomPanelProps = {
   onChipClick: (chip: UnplacedBlock) => void;
   onChipPointerDown: (event: React.PointerEvent, chip: UnplacedBlock) => void;
   selectedRequirementId: string | null;
+  violations: readonly Violation[];
+  diagnostics: readonly Violation[];
+  activeViolationKey: string | null;
+  onSelectViolation: (
+    selection: { key: string; placementIds: string[] } | null
+  ) => void;
 };
 
 const EMPTY_FILTER: Filter = { kind: 'all', only: 'all', value: '' };
@@ -79,11 +86,15 @@ function labelOf(
 
 /** The editor's bottom panel; W2.3 owns the unplaced tab (`editor.md` §2.9). */
 export function BottomPanel({
+  activeViolationKey,
   chips,
+  diagnostics,
   model,
   onChipClick,
   onChipPointerDown,
+  onSelectViolation,
   selectedRequirementId,
+  violations,
 }: BottomPanelProps) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'unplaced' | 'verification' | 'generation'>(
@@ -100,6 +111,19 @@ export function BottomPanel({
   const totalPeriods = chips.reduce((sum, chip) => sum + chip.blockLength, 0);
   const filterActive =
     filter.kind !== 'all' || filter.only !== 'all' || filter.value !== '';
+  let headerCount: ReactNode = null;
+  if (tab === 'unplaced') {
+    headerCount = t('timetable.timetable.panel.unplacedTotal', {
+      count: totalPeriods,
+    });
+  } else if (tab === 'verification') {
+    headerCount = t('timetable.timetable.panel.verificationTotal', {
+      hard: violations.filter((violation) => violation.severity === 'hard')
+        .length,
+      soft: violations.filter((violation) => violation.severity === 'soft')
+        .length,
+    });
+  }
 
   const options = useMemo(() => {
     const groups: Record<Exclude<FilterKind, 'all'>, Set<string>> = {
@@ -131,14 +155,19 @@ export function BottomPanel({
   }, [chips, model]);
 
   let content: ReactNode;
-  if (tab !== 'unplaced') {
+  if (tab === 'verification') {
+    content = (
+      <VerificationList
+        activeKey={activeViolationKey}
+        diagnostics={diagnostics}
+        onSelect={onSelectViolation}
+        violations={violations}
+      />
+    );
+  } else if (tab === 'generation') {
     content = (
       <p className="text-muted-foreground p-3 text-xs">
-        {t(
-          tab === 'verification'
-            ? 'timetable.timetable.panel.verificationEmpty'
-            : 'timetable.timetable.panel.generationEmpty'
-        )}
+        {t('timetable.timetable.panel.generationEmpty')}
       </p>
     );
   } else if (filtered.length === 0) {
@@ -228,11 +257,9 @@ export function BottomPanel({
           ))}
         </div>
         <span className="text-muted-foreground ml-auto text-xs">
-          {t('timetable.timetable.panel.unplacedTotal', {
-            count: totalPeriods,
-          })}
+          {headerCount}
         </span>
-        {filterActive ? (
+        {tab === 'unplaced' && filterActive ? (
           <Button
             aria-label={t('timetable.timetable.panel.clearFilter')}
             onClick={() => setFilter(EMPTY_FILTER)}
@@ -242,14 +269,16 @@ export function BottomPanel({
             <X />
           </Button>
         ) : null}
-        <Button
-          aria-label={t('timetable.timetable.panel.filter')}
-          onClick={(event) => setMenu({ x: event.clientX, y: event.clientY })}
-          size="icon-xs"
-          variant="ghost"
-        >
-          <Filter />
-        </Button>
+        {tab === 'unplaced' ? (
+          <Button
+            aria-label={t('timetable.timetable.panel.filter')}
+            onClick={(event) => setMenu({ x: event.clientX, y: event.clientY })}
+            size="icon-xs"
+            variant="ghost"
+          >
+            <Filter />
+          </Button>
+        ) : null}
         <Button
           aria-label={t(
             collapsed

@@ -7,6 +7,7 @@ import type { EditorCard, EditorView } from './editor-store';
 type CardProps = {
   card: EditorCard;
   dragging?: boolean;
+  highlighted?: boolean;
   onClick?: (card: EditorCard) => void;
   onContextMenu?: (event: React.MouseEvent, card: EditorCard) => void;
   onHover: (card: EditorCard | null) => void;
@@ -41,7 +42,14 @@ export function stripeClass(card: EditorCard): string {
   return 'border-b-transparent';
 }
 
-function ringClass(card: EditorCard, selected: boolean): string {
+function ringClass(
+  card: EditorCard,
+  selected: boolean,
+  highlighted: boolean
+): string {
+  if (highlighted) {
+    return 'ring-2 ring-amber-500';
+  }
   if (selected) {
     return 'ring-primary ring-2';
   }
@@ -76,6 +84,7 @@ export function compareClass(compare: EditorCard['compare']): string {
 export function Card({
   card,
   dragging,
+  highlighted,
   onClick,
   onContextMenu,
   onHover,
@@ -108,7 +117,7 @@ export function Card({
           ? 'pointer-events-none border-2 border-dashed bg-transparent opacity-60'
           : '',
         stripe,
-        ringClass(card, selected ?? false),
+        ringClass(card, selected ?? false, highlighted ?? false),
         compareClass(card.compare)
       )}
       data-placement-id={card.placementId}

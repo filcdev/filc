@@ -304,6 +304,201 @@
       "total": "Összesen",
       "closeMenu": "Menü bezárása"
     },
+    "relations": {
+      "title": "Kapcsolatok",
+      "description": "A generátor és az ellenőrző szabályai. A szigorú kapcsolat kemény ütközés, az engedékeny lágy figyelmeztetés.",
+      "create": "Új kapcsolat",
+      "createTitle": "Új kapcsolat",
+      "editTitle": "Kapcsolat szerkesztése",
+      "edit": "Kapcsolat szerkesztése",
+      "delete": "Kapcsolat törlése",
+      "deleteConfirm": "Kapcsolat törlése",
+      "deleteDescription": "Ez a kapcsolat többé nem érvényesül az órarenden.",
+      "refresh": "Frissítés",
+      "loadError": "Nem sikerült betölteni a kapcsolatokat.",
+      "loadErrorMessage": "Próbáld újra kicsit később.",
+      "empty": "Nincs a szűrőknek megfelelő kapcsolat.",
+      "actions": "Műveletek",
+      "allKinds": "Minden fajta",
+      "allScopes": "Minden hatókör",
+      "allStates": "Minden állapot",
+      "kind": "Fajta",
+      "paramsTitle": "Paraméterek",
+      "scope": "Hatókör",
+      "scopeType": "Hatókör típusa",
+      "scopeRequired": "Válassz legalább egy hatókört.",
+      "schoolWide": "Ez a kapcsolat az egész iskolára vonatkozik.",
+      "school": "Egész iskola",
+      "type": "Típus",
+      "strict": "Szigorú",
+      "enabled": "Bekapcsolva",
+      "disabled": "Kikapcsolva",
+      "hard": "Kemény",
+      "soft": "Lágy",
+      "saved": "Kapcsolat elmentve.",
+      "deleted": "Kapcsolat törölve.",
+      "optional": "nem kötelező",
+      "noOptions": "Nincs találat",
+      "selectSubject": "Válassz tantárgyat",
+      "week": "Hét",
+      "errors": {
+        "create": "Nem sikerült létrehozni a kapcsolatot.",
+        "update": "Nem sikerült módosítani a kapcsolatot.",
+        "delete": "Nem sikerült törölni a kapcsolatot."
+      },
+      "params": {
+        "max": "Max",
+        "min": "Min",
+        "period": "Óra",
+        "earliest": "Legkorábbi",
+        "latest": "Legkésőbbi",
+        "minPerDay": "Min/nap",
+        "maxPerDay": "Max/nap",
+        "minDayGap": "Min. napköz",
+        "first": "Első óra",
+        "last": "Utolsó óra",
+        "capacity": "Kapacitás",
+        "dayIds": "Napok",
+        "cohortIds": "Osztályok",
+        "otherSubjectId": "Másik tantárgy"
+      },
+      "scopes": {
+        "school": "Egész iskola",
+        "teacher": "Tanár",
+        "class": "Osztály",
+        "subject": "Tantárgy",
+        "room": "Terem",
+        "lesson": "Óra"
+      },
+      "kinds": {
+        "teacher": {
+          "maxPerDay": "Napi óraszám maximuma",
+          "maxPerWeek": "Heti óraszám maximuma",
+          "maxConsecutive": "Egymást követő órák maximuma",
+          "maxDaysPerWeek": "Tanítási napok maximuma hetente",
+          "maxWindowsPerDay": "Üresjáratok maximuma naponta",
+          "firstPeriodMax": "Első óra legkésőbb",
+          "lastPeriodMax": "Utolsó óra legkésőbb",
+          "minFreePerPeriod": "Legalább ennyi szabad tanár óránként"
+        },
+        "class": {
+          "educationBlock": "Oktatási sáv",
+          "maxPerDay": "Napi óraszám maximuma",
+          "maxGapsPerDay": "Napi lyukak maximuma",
+          "groupsStartTogether": "Csoportok együtt kezdenek",
+          "groupsEndTogether": "Csoportok együtt végződnek"
+        },
+        "subject": {
+          "maxPerDay": "Napi óraszám maximuma",
+          "spreadOverWeek": "Elosztás a héten",
+          "notOnConsecutiveDays": "Ne legyen egymást követő napokon",
+          "forbiddenDays": "Tiltott napok",
+          "timeWindow": "Megengedett órasáv",
+          "notAfterSubject": "Ne kövesse másik tantárgy",
+          "notSameDayAs": "Ne legyen ugyanazon a napon, mint",
+          "parallelWith": "Párhuzamosan ezzel",
+          "samePeriodAcrossClasses": "Azonos órák az osztályok között",
+          "blockNotOverBreak": "A blokk ne törje meg a hosszú szünetet",
+          "maxInArea": "Órák maximuma egy sávban"
+        },
+        "room": {
+          "maxDaysPerWeek": "Heti használati napok maximuma",
+          "minCapacity": "Minimális kapacitás"
+        },
+        "building": {
+          "maxPerDay": "Épületek maximuma naponta",
+          "maxTransfersPerDay": "Épületváltások maximuma naponta"
+        },
+        "lesson": {
+          "forbiddenDays": "Tiltott napok",
+          "sameRoomPerWeek": "Ugyanaz a terem minden héten"
+        }
+      }
+    },
+    "settings": {
+      "title": "Órarend beállításai",
+      "description": "Csengetési rend, napok, hetek és a generátor alapértékei.",
+      "save": "Mentés",
+      "saveSuccess": "Beállítások mentve",
+      "saveError": "Nem sikerült menteni a beállításokat",
+      "periods": {
+        "title": "Csengetési rend",
+        "description": "Minden óra kezdete és vége. A módosítás azonnal átkerül a rács fejlécébe.",
+        "number": "Óra",
+        "start": "Kezdés",
+        "end": "Vége",
+        "add": "Óra hozzáadása",
+        "remove": "Óra törlése"
+      },
+      "days": {
+        "title": "Napok",
+        "description": "Az órarendben használható napok.",
+        "name": "Név",
+        "short": "Rövid",
+        "add": "Nap hozzáadása",
+        "remove": "Nap törlése"
+      },
+      "weeks": {
+        "title": "Hetek",
+        "description": "A három kanonikus hét. Indításkor állítódnak helyre, itt nem szerkeszthetők.",
+        "name": "Név",
+        "short": "Rövid",
+        "mask": "Hetek",
+        "all": "Mindkét hét",
+        "a": "A hét",
+        "b": "B hét"
+      },
+      "defaults": {
+        "title": "Alapértékek",
+        "description": "A generátor ezeket használja, ha egy tanárnak nincs külön korlátja.",
+        "longBreakMinutes": "Hosszú szünet (perc)",
+        "latePeriodThreshold": "Késői óra ettől",
+        "defaultTeacherMaxPerDay": "Tanár napi óraszáma legfeljebb",
+        "defaultTeacherMaxPerWeek": "Tanár heti óraszáma legfeljebb"
+      }
+    },
+    "statistics": {
+      "title": "Statisztika",
+      "description": "Terhelés és lyukak az órarendben.",
+      "loadError": "Nem sikerült betölteni a statisztikát.",
+      "name": "Név",
+      "periods": "Órák",
+      "days": "Napok",
+      "gaps": "Lyukak",
+      "maxGapsPerDay": "Lyuk/nap max.",
+      "firstPeriod": "Első óra",
+      "lastPeriod": "Utolsó óra",
+      "longestRun": "Leghosszabb sorozat",
+      "buildings": "Épületek",
+      "teacher": {
+        "title": "Tanárok",
+        "cards": "Kártyák"
+      },
+      "class": {
+        "title": "Osztályok",
+        "cards": "Kártyák"
+      },
+      "room": {
+        "title": "Termek",
+        "cards": "Kártyák",
+        "usedPeriods": "Használt órák",
+        "freePeriods": "Szabad órák",
+        "utilisation": "Kihasználtság"
+      },
+      "subject": {
+        "title": "Tantárgyak",
+        "periods": "Órák",
+        "classes": "Osztályok",
+        "teachers": "Tanárok"
+      },
+      "total": {
+        "cards": "Kártyák",
+        "periods": "Órák",
+        "hard": "Szigorú ütközések",
+        "soft": "Figyelmeztetések",
+        "unplaced": "Elhelyezetlen órák"
+      }
+    },
     "selectClass": "Osztály kiválasztása",
     "noClassFound": "Nem található osztály",
     "searchClass": "Osztály keresése...",
@@ -437,6 +632,31 @@
     "weekA": "A hét",
     "weekB": "B hét",
     "weekAll": "Mindkettő",
+    "timeOff": {
+      "title": "Időkorlát",
+      "description": "Jelöld, mikor nem elérhető egy osztály, tanár, tantárgy vagy terem. Az üres cella azt jelenti, hogy elérhető.",
+      "scopeLabel": "Hatókör",
+      "scope": {
+        "class": "Osztály",
+        "teacher": "Tanár",
+        "subject": "Tantárgy",
+        "room": "Terem"
+      },
+      "entityLabel": "Kiválasztott",
+      "weekLabel": "Hét",
+      "period": "Óra",
+      "state": {
+        "allowed": "Elérhető",
+        "maybe": "Talán",
+        "forbidden": "Tiltott"
+      },
+      "cell": "{{day}}, {{period}}. óra: {{state}}",
+      "toggleDay": "{{day}} összes órájának váltása",
+      "togglePeriod": "{{period}}. óra összes napjának váltása",
+      "empty": "Nincs megjeleníthető nap, óra, hét vagy elem.",
+      "saveSuccess": "Időkorlát mentve",
+      "saveError": "Nem sikerült menteni az időkorlátot"
+    },
     "newDraft": "Új vázlat",
     "createDraftSuccess": "Vázlat létrehozva",
     "createDraftError": "Nem sikerült létrehozni a vázlatot",
@@ -468,12 +688,72 @@
         "unsatisfied": "A rögzített óra nincs itt: {{day}}, {{period}}. óra."
       },
       "room": {
-        "unsuitable": "A terem nem felel meg a tantárgy teremszabályának ({{reason}})."
+        "unsuitable": "A terem nem felel meg a tantárgy teremszabályának ({{reason}}).",
+        "maxDaysPerWeek": "A(z) {{classroomName}} termet ezen a héten {{days}} napon használják (max. {{max}}).",
+        "minCapacity": "A(z) {{classroomName}} terem befogadása {{capacity}} fő, de {{students}} tanulónak kell."
       },
       "timeOff": {
-        "forbidden": "{{scopeName}} ekkor nem elérhető: {{day}}, {{period}}. óra."
+        "forbidden": "{{scopeName}} ekkor nem elérhető: {{day}}, {{period}}. óra.",
+        "maybe": "{{scopeName}} lehetőleg ne legyen ekkor: {{day}}, {{period}}. óra."
       },
       "unplaced": "{{missing}} óra nincs elhelyezve.",
+      "reason": {
+        "missing": "nincs terem kijelölve",
+        "not-allowed": "a terem nem engedélyezett",
+        "wrong-type": "a terem típusa nem megfelelő",
+        "too-small": "a terem túl kicsi",
+        "outside": "kívül esik az oktatási sávon",
+        "too-few": "túl kevés óra",
+        "too-many": "túl sok óra",
+        "gap": "lyuk van a napban"
+      },
+      "teacher": {
+        "maxPerDay": "{{teacherName}} tanárnak {{day}} napon {{count}} órája van (max. {{max}}).",
+        "maxPerWeek": "{{teacherName}} tanárnak ezen a héten {{count}} órája van (max. {{max}}).",
+        "maxConsecutive": "{{teacherName}} tanár {{day}} napon {{firstPeriod}}. órától {{length}} egymást követő órát tart (max. {{max}}).",
+        "maxDaysPerWeek": "{{teacherName}} tanár ezen a héten {{days}} napon tanít (max. {{max}}).",
+        "maxWindowsPerDay": "{{teacherName}} tanárnak {{day}} napon {{windows}} szabad órája van (max. {{max}}).",
+        "firstPeriodMax": "{{teacherName}} tanár {{day}} napon a {{firstPeriod}}. órában kezd, ami későbbi a {{max}}. óránál.",
+        "lastPeriodMax": "{{teacherName}} tanár {{day}} napon a {{lastPeriod}}. óráig tanít, ami későbbi a {{max}}. óránál.",
+        "minFreePerPeriod": "{{day}} napon a {{period}}. órában csak {{free}} tanár szabad (min. {{min}})."
+      },
+      "class": {
+        "educationBlock": "{{cohortName}}, {{day}}: {{reason}}.",
+        "maxPerDay": "{{cohortName}} osztálynak {{day}} napon {{count}} órája van (max. {{max}}).",
+        "maxGapsPerDay": "{{cohortName}} osztálynak {{day}} napon {{gaps}} lyuk van a napjában (max. {{max}}).",
+        "groupsStartTogether": "{{cohortName}} osztályban a(z) {{divisionName}} bontás csoportjai nem egyszerre kezdenek {{day}} napon.",
+        "groupsEndTogether": "{{cohortName}} osztályban a(z) {{divisionName}} bontás csoportjai nem egyszerre fejeződnek be {{day}} napon."
+      },
+      "subject": {
+        "maxPerDay": "{{cohortName}} osztálynak {{day}} napon {{count}} {{subjectName}} órája van (max. {{max}}).",
+        "spreadOverWeek": "A(z) {{subjectName}} a(z) {{cohortName}} osztályban {{day1}} és {{day2}} napokon van, közelebb, mint {{minDayGap}} nap.",
+        "notOnConsecutiveDays": "A(z) {{subjectName}} a(z) {{cohortName}} osztályban egymást követő napokon van ({{day1}}, {{day2}}).",
+        "forbiddenDays": "A(z) {{subjectName}} a(z) {{cohortName}} osztályban tiltott napon van: {{day}}.",
+        "timeWindow": "A(z) {{subjectName}} a(z) {{cohortName}} osztályban {{day}}, {{period}}. órában van, a {{first}}–{{last}}. órán kívül.",
+        "notAfterSubject": "A(z) {{subjectName}} a(z) {{otherSubjectName}} után következik a(z) {{cohortName}} osztályban: {{day}}, {{period}}. óra.",
+        "notSameDayAs": "A(z) {{subjectName}} és a(z) {{otherSubjectName}} is ugyanazon a napon van a(z) {{cohortName}} osztályban: {{day}}.",
+        "parallelWith": "A(z) {{subjectName}} nincs párhuzamosan a párjával a(z) {{cohortName}} osztályban: {{day}}, {{period}}. óra.",
+        "samePeriodAcrossClasses": "A(z) {{cohortName}} és a(z) {{referenceCohortName}} nem ugyanabban az órában van {{day}} napon ({{period}}. óra).",
+        "blockNotOverBreak": "A(z) {{subjectName}} blokk átlépi a hosszú szünetet a(z) {{breakAfterPeriod}}. óra után {{day}} napon ({{breakMinutes}} perc).",
+        "maxInArea": "A(z) {{cohortName}} osztálynak {{count}} {{subjectName}} órája van a korlátozott sávban (max. {{max}})."
+      },
+      "building": {
+        "maxPerDay": "{{name}} {{day}} napon {{buildings}} épületet használ (max. {{max}}).",
+        "maxTransfersPerDay": "{{name}} {{day}} napon {{transfers}} alkalommal vált épületet (max. {{max}})."
+      },
+      "lesson": {
+        "forbiddenDays": "A(z) {{subjectName}} tiltott napon van: {{day}}.",
+        "sameRoomPerWeek": "A(z) {{subjectName}} ezen a héten több termet használ: {{rooms}}."
+      },
+      "diag": {
+        "teacherOverbooked": "{{teacherName}} tanárnak {{load}} órája van, de csak {{available}} szabad helye.",
+        "classOverbooked": "{{cohortName}} osztálynak {{load}} órája van, de csak {{available}} szabad helye.",
+        "roomOverbooked": "A(z) {{classroomName}} teremre {{load}} óra jut, de csak {{available}} szabad helye van.",
+        "noTeacher": "A(z) {{subjectName}} tantárgynak nincs tanára.",
+        "noRoomRule": "A(z) {{subjectName}} tantárgynak teremszabály kellene, de nincs beállítva.",
+        "divisionMismatch": "A(z) {{subjectName}} csoportjai nem egy osztály egy bontásához tartoznak.",
+        "stalePin": "A(z) {{subjectName}} rögzített órája kívül esik az osztály oktatási sávján ({{day}}, {{period}}. óra)."
+      },
       "constraint": "{{code}}"
     },
     "timetable": {
@@ -514,7 +794,8 @@
         "time": "Idő",
         "week": "Hét",
         "status": "Állapot",
-        "ok": "Rendben"
+        "ok": "Rendben",
+        "violations": "Hibák"
       },
       "panel": {
         "hoverHint": "Vidd az egeret egy kártyára a részletekhez.",
@@ -527,6 +808,10 @@
         "verification": "Ellenőrzés",
         "generation": "Generálás",
         "unplacedTotal": "{{count}} elhelyezetlen óra",
+        "verificationTotal": "{{hard}} ütközés, {{soft}} figyelmeztetés",
+        "violationCount": "{{count}} eset",
+        "warnings": "Figyelmeztetések",
+        "settings": "Beállítások",
         "clearFilter": "Szűrő törlése",
         "filter": {
           "class": "Osztály",
