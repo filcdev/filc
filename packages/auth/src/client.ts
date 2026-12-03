@@ -75,10 +75,20 @@ export const AuthSessionProvider = ({
 export const useSession = () => {
   const provided = useContext(AuthSessionContext);
   const result = authClient.useSession();
-  if (provided === undefined || !result.isPending) {
-    return { ...result, data: result.data as AuthSession | null };
+  if (provided === undefined) {
+    return result as typeof result & { data: AuthSession | null };
   }
-  return { ...result, data: provided, isPending: false };
+  if (result.data) {
+    return result as typeof result & { data: AuthSession | null };
+  }
+  // Prefer the session the request already provided. With no provided session
+  // the client is still fetching one, so stay pending instead of reporting a
+  // confirmed sign-out and sending the private layout into a redirect loop.
+  return {
+    ...result,
+    data: provided,
+    isPending: result.isPending || provided === null,
+  };
 };
 
 export type {
