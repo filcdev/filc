@@ -1,4 +1,5 @@
 import { permissions } from '@filcdev/api/permissions';
+import { useSession } from '@filcdev/auth/client';
 import { Badge } from '@filcdev/ui/components/badge';
 import { Button } from '@filcdev/ui/components/button';
 import {
@@ -16,6 +17,7 @@ import {
   TableCell,
   TableRow,
 } from '@filcdev/ui/components/table';
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import dayjs from 'dayjs';
 import {
@@ -23,24 +25,31 @@ import {
   CalendarCheck,
   CalendarClock,
   CalendarDays,
+  CopyPlus,
+  FilePlus2,
   Pen,
   RefreshCw,
   Trash,
+  Upload,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { StatCard } from '@/components/admin/stat-card';
 import { TableHeaderRow } from '@/components/admin/table-header-row';
+import { TimetableDraftDialog } from '@/components/admin/timetable-draft-dialog';
 import { TimetableEditDialog } from '@/components/admin/timetable-edit-dialog';
 import { PermissionGuard } from '@/components/util/permission-guard';
 import {
   type TimetableRow,
+  useCreateTimetableDraft,
   useDeletePreview,
   useDeleteTimetable,
+  usePublishTimetable,
   useTimetables,
 } from '@/hooks/timetables-admin';
-import { orpc, prefetch } from '@/utils/orpc';
+import { useHasPermission } from '@/hooks/use-has-permission';
+import { type api, orpc, prefetch } from '@/utils/orpc';
 
 export const Route = createFileRoute('/_private/admin/timetable/manage')({
   component: () => (
@@ -155,13 +164,145 @@ function DeletePreviewContent({
   );
 }
 
+type PublishViolation = Awaited<
+  ReturnType<typeof api.timetable.placements.validate>
+>['violations'][number];
+
+/** Codes whose own translation exists; anything else is a configured kind. */
+const INHERENT_VIOLATION_CODES = new Set([
+  'block.broken',
+  'clash.cohort',
+  'clash.room',
+  'clash.teacher',
+  'overplaced',
+  'pin.unsatisfied',
+  'room.unsuitable',
+  'timeOff.forbidden',
+  'unplaced',
+]);
+
+function violationMessage(
+  t: ReturnType<typeof useTranslation>['t'],
+  violation: PublishViolation
+) {
+  if (INHERENT_VIOLATION_CODES.has(violation.code)) {
+    return t(`timetable.violation.${violation.code}`, violation.params);
+  }
+  return t('timetable.violation.constraint', { code: violation.code });
+}
+
+function StrictViolationList({
+  t,
+  violations,
+}: {
+  t: ReturnType<typeof useTranslation>['t'];
+  violations: PublishViolation[];
+}) {
+  if (violations.length === 0) {
+    return (
+      <p className="text-muted-foreground text-sm">
+        {t('timetable.publishConflictEmpty')}
+      </p>
+    );
+  }
+
+  return (
+    <ul className="max-h-64 space-y-1 overflow-y-auto text-sm">
+      {violations.map((violation) => (
+        <li
+          className="flex gap-2"
+          key={`${violation.code}:${violation.placementIds.join(',')}:${JSON.stringify(violation.params)}`}
+        >
+          <span aria-hidden className="text-destructive">
+            •
+          </span>
+          <span>{violationMessage(t, violation)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function PublishConflictDialog({
+  item,
+  onOpenChange,
+  open,
+}: {
+  item: TimetableRow | null;
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+}) {
+  const { t } = useTranslation();
+  const publishMutation = usePublishTimetable({
+    onSaved: () => onOpenChange(false),
+  });
+  const violationsQuery = useQuery({
+    ...orpc.timetable.placements.validate.queryOptions({
+      input: { changes: [], timetableId: item?.id ?? '' },
+    }),
+    enabled: open && !!item,
+  });
+
+  const strict =
+    violationsQuery.data?.violations.filter(
+      (violation) => violation.severity === 'hard'
+    ) ?? [];
+
+  return (
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('timetable.publishConflictTitle')}</DialogTitle>
+          <DialogDescription>
+            {t('timetable.publishConflictDescription')}
+          </DialogDescription>
+        </DialogHeader>
+        {violationsQuery.isLoading ? (
+          <Skeleton className="h-16 w-full" />
+        ) : (
+          <StrictViolationList t={t} violations={strict} />
+        )}
+        <DialogFooter>
+          <Button onClick={() => onOpenChange(false)} variant="outline">
+            {t('common.cancel')}
+          </Button>
+          <Button
+            disabled={!item || publishMutation.isPending}
+            onClick={() => {
+              if (item) {
+                publishMutation.mutate({ force: true, id: item.id });
+              }
+            }}
+            variant="destructive"
+          >
+            {publishMutation.isPending
+              ? t('common.loading')
+              : t('timetable.publishAnyway')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function TimetableManagePage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { data: session } = useSession();
+  const canPublish = useHasPermission(
+    permissions.timetablePublish,
+    session?.user?.permissions
+  );
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
+  const [publishDialogOpen, setPublishDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<TimetableRow | null>(null);
   const [itemToDelete, setItemToDelete] = useState<TimetableRow | null>(null);
+  const [itemToDuplicate, setItemToDuplicate] = useState<TimetableRow | null>(
+    null
+  );
+  const [itemToPublish, setItemToPublish] = useState<TimetableRow | null>(null);
 
   const timetablesQuery = useTimetables();
 
@@ -172,6 +313,18 @@ function TimetableManagePage() {
       setDeleteDialogOpen(false);
       setItemToDelete(null);
     },
+  });
+
+  const createDraftMutation = useCreateTimetableDraft({
+    onSaved: (created) =>
+      navigate({
+        params: { timetableId: created.id },
+        to: '/admin/timetable/editor/$timetableId',
+      }),
+  });
+
+  const publishMutation = usePublishTimetable({
+    onConflict: () => setPublishDialogOpen(true),
   });
 
   const formatDate = (date: string | null) => {
@@ -281,6 +434,44 @@ function TimetableManagePage() {
                             <CalendarDays className="h-4 w-4" />
                           </Button>
                         ) : null}
+                        {item.status === 'draft' && canPublish ? (
+                          <Button
+                            aria-label={`${t('timetable.publish')}: ${item.name}`}
+                            disabled={publishMutation.isPending}
+                            onClick={() => {
+                              setItemToPublish(item);
+                              publishMutation.mutate({ id: item.id });
+                            }}
+                            size="sm"
+                            variant="outline"
+                          >
+                            <Upload className="h-4 w-4" />
+                          </Button>
+                        ) : null}
+                        {item.status === 'published' ? (
+                          <Button
+                            aria-label={`${t('timetable.newDraft')}: ${item.name}`}
+                            disabled={createDraftMutation.isPending}
+                            onClick={() =>
+                              createDraftMutation.mutate({ id: item.id })
+                            }
+                            size="sm"
+                            variant="outline"
+                          >
+                            <FilePlus2 className="h-4 w-4" />
+                          </Button>
+                        ) : null}
+                        <Button
+                          aria-label={`${t('timetable.duplicate')}: ${item.name}`}
+                          onClick={() => {
+                            setItemToDuplicate(item);
+                            setDuplicateDialogOpen(true);
+                          }}
+                          size="sm"
+                          variant="outline"
+                        >
+                          <CopyPlus className="h-4 w-4" />
+                        </Button>
                         <Button
                           aria-label={`${t('timetable.editTitle')}: ${item.name}`}
                           onClick={() => {
@@ -318,6 +509,19 @@ function TimetableManagePage() {
         key={`${editDialogOpen ? 'open' : 'closed'}:${selectedItem?.id ?? 'new'}`}
         onOpenChange={setEditDialogOpen}
         open={editDialogOpen}
+      />
+
+      <TimetableDraftDialog
+        item={itemToDuplicate}
+        key={`${duplicateDialogOpen ? 'open' : 'closed'}:${itemToDuplicate?.id ?? 'new'}`}
+        onOpenChange={setDuplicateDialogOpen}
+        open={duplicateDialogOpen}
+      />
+
+      <PublishConflictDialog
+        item={itemToPublish}
+        onOpenChange={setPublishDialogOpen}
+        open={publishDialogOpen}
       />
 
       <Dialog onOpenChange={setDeleteDialogOpen} open={deleteDialogOpen}>

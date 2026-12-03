@@ -455,6 +455,45 @@
     "weekA": "Week A",
     "weekB": "Week B",
     "weekAll": "All weeks",
+    "newDraft": "New draft",
+    "createDraftSuccess": "Draft created",
+    "createDraftError": "Failed to create draft",
+    "duplicate": "Duplicate",
+    "duplicateTitle": "Duplicate timetable",
+    "duplicateDescription": "The copy is created as a draft. Give it a name and it opens in the editor.",
+    "duplicateName": "{{name}} (copy)",
+    "duplicateNameRequired": "Name is required",
+    "duplicateSuccess": "Timetable duplicated",
+    "duplicateError": "Failed to duplicate timetable",
+    "publish": "Publish",
+    "publishSuccess": "Timetable published",
+    "publishError": "Failed to publish timetable",
+    "publishConflictTitle": "Strict violations found",
+    "publishConflictDescription": "The timetable cannot be published while these strict violations exist. Fix them, or publish anyway.",
+    "publishAnyway": "Publish anyway",
+    "publishConflictEmpty": "No strict violations could be listed. Try again.",
+    "violation": {
+      "block": {
+        "broken": "{{runLength}} consecutive periods cannot be split into the required blocks ({{day}}, {{week}})."
+      },
+      "clash": {
+        "cohort": "Class {{cohortName}} has two lessons at once ({{day}}, period {{period}}).",
+        "room": "Room {{classroomName}} is double-booked ({{day}}, period {{period}}).",
+        "teacher": "{{teacherName}} is in two places at once ({{day}}, period {{period}})."
+      },
+      "overplaced": "{{extra}} extra period(s) are placed.",
+      "pin": {
+        "unsatisfied": "The pinned lesson is not at {{day}}, period {{period}}."
+      },
+      "room": {
+        "unsuitable": "The room does not satisfy the subject's room rule ({{reason}})."
+      },
+      "timeOff": {
+        "forbidden": "{{scopeName}} is unavailable at {{day}}, period {{period}}."
+      },
+      "unplaced": "{{missing}} period(s) are not placed.",
+      "constraint": "{{code}}"
+    },
     "timetable": {
       "title": "Timetable editor",
       "loadError": "Could not load the timetable.",

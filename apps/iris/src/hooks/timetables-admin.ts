@@ -1,3 +1,5 @@
+import { ERROR_CODE } from '@filcdev/api/errors';
+import { isDefinedError } from '@orpc/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -109,6 +111,82 @@ export function useDeleteTimetable({ onSaved }: MutationCallbacks = {}) {
       },
       onSuccess: () => {
         toast.success(t('timetable.deleteSuccess'));
+        invalidate();
+        onSaved?.();
+      },
+    })
+  );
+}
+
+type TimetableMutationCallbacks = {
+  /** The created row, so the caller can open it in the editor. */
+  onSaved?: (timetable: TimetableRow) => void;
+};
+
+/** Fork a published or archived timetable into a new draft. */
+export function useCreateTimetableDraft({
+  onSaved,
+}: TimetableMutationCallbacks = {}) {
+  const invalidate = useInvalidateTimetableGraph();
+  const { t } = useTranslation();
+  return useMutation(
+    orpc.timetable.timetables.createDraft.mutationOptions({
+      onError: (error) => {
+        toast.error(error.message || t('timetable.createDraftError'));
+      },
+      onSuccess: (created) => {
+        toast.success(t('timetable.createDraftSuccess'));
+        invalidate();
+        onSaved?.(created);
+      },
+    })
+  );
+}
+
+/** Copy any timetable into an independent draft. */
+export function useDuplicateTimetable({
+  onSaved,
+}: TimetableMutationCallbacks = {}) {
+  const invalidate = useInvalidateTimetableGraph();
+  const { t } = useTranslation();
+  return useMutation(
+    orpc.timetable.timetables.duplicate.mutationOptions({
+      onError: (error) => {
+        toast.error(error.message || t('timetable.duplicateError'));
+      },
+      onSuccess: (created) => {
+        toast.success(t('timetable.duplicateSuccess'));
+        invalidate();
+        onSaved?.(created);
+      },
+    })
+  );
+}
+
+type PublishCallbacks = {
+  /** A strict violation refused the publish; show the violation list. */
+  onConflict?: () => void;
+  onSaved?: () => void;
+};
+
+/** Publish a draft; CONFLICT means strict violations unless `force` is set. */
+export function usePublishTimetable({
+  onConflict,
+  onSaved,
+}: PublishCallbacks = {}) {
+  const invalidate = useInvalidateTimetableGraph();
+  const { t } = useTranslation();
+  return useMutation(
+    orpc.timetable.timetables.publish.mutationOptions({
+      onError: (error) => {
+        if (isDefinedError(error) && error.code === ERROR_CODE.CONFLICT) {
+          onConflict?.();
+          return;
+        }
+        toast.error(error.message || t('timetable.publishError'));
+      },
+      onSuccess: () => {
+        toast.success(t('timetable.publishSuccess'));
         invalidate();
         onSaved?.();
       },

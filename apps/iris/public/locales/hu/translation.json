@@ -437,6 +437,45 @@
     "weekA": "A hét",
     "weekB": "B hét",
     "weekAll": "Mindkettő",
+    "newDraft": "Új vázlat",
+    "createDraftSuccess": "Vázlat létrehozva",
+    "createDraftError": "Nem sikerült létrehozni a vázlatot",
+    "duplicate": "Duplikálás",
+    "duplicateTitle": "Órarend duplikálása",
+    "duplicateDescription": "A másolat vázlatként jön létre. Adj neki nevet, és megnyílik a szerkesztőben.",
+    "duplicateName": "{{name}} (másolat)",
+    "duplicateNameRequired": "A név kötelező",
+    "duplicateSuccess": "Órarend duplikálva",
+    "duplicateError": "Nem sikerült duplikálni az órarendet",
+    "publish": "Kiadás",
+    "publishSuccess": "Órarend kiadva",
+    "publishError": "Nem sikerült kiadni az órarendet",
+    "publishConflictTitle": "Szigorú ütközések",
+    "publishConflictDescription": "Az órarend nem adható ki, amíg ezek a szigorú ütközések fennállnak. Javítsd őket, vagy mégis kiadhatod.",
+    "publishAnyway": "Kiadás mégis",
+    "publishConflictEmpty": "Nem sikerült listázni a szigorú ütközéseket. Próbáld újra.",
+    "violation": {
+      "block": {
+        "broken": "{{runLength}} egymást követő óra nem osztható fel a szükséges blokkokra ({{day}}, {{week}})."
+      },
+      "clash": {
+        "cohort": "A(z) {{cohortName}} osztálynak egyszerre két órája van ({{day}}, {{period}}. óra).",
+        "room": "A(z) {{classroomName}} terem kétszer foglalt ({{day}}, {{period}}. óra).",
+        "teacher": "{{teacherName}} egyszerre két helyen van ({{day}}, {{period}}. óra)."
+      },
+      "overplaced": "{{extra}} többletóra van elhelyezve.",
+      "pin": {
+        "unsatisfied": "A rögzített óra nincs itt: {{day}}, {{period}}. óra."
+      },
+      "room": {
+        "unsuitable": "A terem nem felel meg a tantárgy teremszabályának ({{reason}})."
+      },
+      "timeOff": {
+        "forbidden": "{{scopeName}} ekkor nem elérhető: {{day}}, {{period}}. óra."
+      },
+      "unplaced": "{{missing}} óra nincs elhelyezve.",
+      "constraint": "{{code}}"
+    },
     "timetable": {
       "title": "Órarendszerkesztő",
       "loadError": "Nem sikerült betölteni az órarendet.",
