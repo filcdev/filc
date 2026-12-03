@@ -43,7 +43,7 @@ proves each payload matches the core type at compile time.
 | second generation run for the same timetable                  | `CONFLICT`                             |
 | apply of a run that is not `done`                             | `CONFLICT`                             |
 | deleting a division/group in use                              | `CONFLICT`                             |
-| publish with strict violations and no `force`                 | `VALIDATION`                           |
+| publish with strict violations and no `force`                 | `CONFLICT` (codes in the message)      |
 | missing `kreta-names.json`                                    | `CONFLICT`                             |
 | any write on an archived timetable                            | `CONFLICT`                             |
 | unhandled failure                                             | `INTERNAL`                             |
@@ -507,10 +507,14 @@ Existing: `list`, `latestValid`, `valid`, `update`, `delete`, `previewDelete`.
 | `exportAsc`   | GET `/timetable/timetables/{id}/export/asc`    | `{ id }`                     | `z.file()`                    |
 | `nameReport`  | GET `/timetable/timetables/{id}/name-report`   | `{ id }`                     | `listResponse(nameRowSchema)` |
 
-`publish` rejects with `VALIDATION` when strict violations exist and `force` is false,
-archives the previous published row, clears the draft's `sourceTimetableId`, releases the
-edit lock, remaps substitutions dated on or after `validFrom` to the new cards, and ensures
-`cohort_timetable_mtm` rows for every cohort (`pipeline.md`, `validation.md` V7/V9).
+`publish` rejects with `CONFLICT` when strict violations exist and `force` is false; the
+violation codes travel in the message, and the full list comes from the editor payload.
+It archives the previous published row, clears the draft's `sourceTimetableId`, releases
+the edit lock, remaps substitutions dated on or after `validFrom` to the new cards, and
+ensures `cohort_timetable_mtm` rows for every cohort (`pipeline.md`, `validation.md`
+V7/V9). `createDraft` and `duplicate` copy the timetable header, its placements and their
+cohort links; requirements, time-off, constraints and settings are school-wide rows
+without a `timetableId`, so the draft shares them by design.
 `delete` refuses a `published` row (`CONFLICT`): archive or unpublish first.
 
 ```ts
