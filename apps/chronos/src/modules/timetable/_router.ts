@@ -2,6 +2,7 @@ import { constraintsRouter } from './_constraints-router';
 import { curriculumRouter } from './_curriculum-router';
 import { divisionsRouter } from './_divisions-router';
 import { generationRouter } from './_generation-router';
+import { importRouter } from './_import-router';
 import { placementsRouter } from './_placements-router';
 import { requirementsRouter } from './_requirements-router';
 import { settingsRouter } from './_settings-router';
@@ -80,4 +81,5 @@ export const timetableRouter = {
   ...constraintsRouter,
   ...generationRouter,
   ...settingsRouter,
+  ...importRouter,
 };
