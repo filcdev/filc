@@ -27,9 +27,9 @@ export const classroomSelectSchema = z.object({
 /** Query for available classrooms at a given date and period. */
 export const getAvailableClassroomsQuerySchema = z.object({
   date: z.coerce.date(),
-  startingDay: z.uuid(),
-  startingPeriod: z.uuid(),
-  timetableId: z.uuid().optional(),
+  startingDay: z.string(),
+  startingPeriod: z.string(),
+  timetableId: z.string().optional(),
 });
 
 export type GetAvailableClassroomsQueryInput = z.infer<

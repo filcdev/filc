@@ -9,7 +9,7 @@ import { groupSchema } from './reference';
 export const groupAdminSchema = groupSchema;
 
 export const getGroupsForCohortParamsSchema = z.object({
-  cohortId: z.uuid(),
+  cohortId: z.string(),
 });
 
 export type GetGroupsForCohortParamsInput = z.infer<
@@ -20,17 +20,17 @@ export const groupResponseSchema = z.object({
   divisionLabel: z.string().nullable(),
   divisionTag: z.string().nullable(),
   entireClass: z.boolean(),
-  id: z.uuid(),
+  id: z.string(),
   name: z.string(),
   selected: z.boolean(),
   studentCount: z.number().nullable(),
-  teacherId: z.uuid().nullable(),
+  teacherId: z.string().nullable(),
 });
 
 export type GroupResponseInput = z.infer<typeof groupResponseSchema>;
 
 export const selectGroupRequestSchema = z.object({
-  groupId: z.uuid(),
+  groupId: z.string(),
 });
 
 export type SelectGroupRequestInput = z.infer<typeof selectGroupRequestSchema>;
@@ -41,5 +41,5 @@ export type SelectGroupRequestInput = z.infer<typeof selectGroupRequestSchema>;
  */
 export const selectGroupPayloadSchema = z.object({
   divisionTag: z.string().nullable(),
-  selectedGroupId: z.uuid().nullable(),
+  selectedGroupId: z.string().nullable(),
 });

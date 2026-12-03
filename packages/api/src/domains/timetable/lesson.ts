@@ -3,7 +3,7 @@ import z from 'zod';
 import { periodSelectSchema } from './period';
 
 export const getLessonsForCohortParamsSchema = z.object({
-  cohortId: z.uuid(),
+  cohortId: z.string(),
 });
 
 export type GetLessonsForCohortParamsInput = z.infer<
@@ -11,13 +11,13 @@ export type GetLessonsForCohortParamsInput = z.infer<
 >;
 
 export const getLessonsQuerySchema = z.object({
-  timetableId: z.uuid().optional(),
+  timetableId: z.string().optional(),
 });
 
 export type GetLessonsQueryInput = z.infer<typeof getLessonsQuerySchema>;
 
 export const getLessonsForTeacherParamsSchema = z.object({
-  teacherId: z.uuid(),
+  teacherId: z.string(),
 });
 
 export type GetLessonsForTeacherParamsInput = z.infer<
@@ -25,7 +25,7 @@ export type GetLessonsForTeacherParamsInput = z.infer<
 >;
 
 export const getLessonsForRoomParamsSchema = z.object({
-  classroomId: z.uuid(),
+  classroomId: z.string(),
 });
 
 export type GetLessonsForRoomParamsInput = z.infer<
@@ -33,7 +33,7 @@ export type GetLessonsForRoomParamsInput = z.infer<
 >;
 
 export const getLessonForIdParamsSchema = z.object({
-  lessonId: z.uuid(),
+  lessonId: z.string(),
 });
 
 export type GetLessonForIdParamsInput = z.infer<
@@ -41,7 +41,7 @@ export type GetLessonForIdParamsInput = z.infer<
 >;
 
 export const teacherLessonsBatchRequestSchema = z.object({
-  teacherIds: z.array(z.uuid()).min(1),
+  teacherIds: z.array(z.string()).min(1),
 });
 
 export type TeacherLessonsBatchRequestInput = z.infer<
@@ -50,9 +50,9 @@ export type TeacherLessonsBatchRequestInput = z.infer<
 
 export const substitutionCandidatesRequestSchema = z.object({
   date: z.coerce.date(),
-  missingTeacherId: z.uuid(),
-  selectedLessonIds: z.array(z.uuid()).default([]),
-  teacherIds: z.array(z.uuid()).min(1),
+  missingTeacherId: z.string(),
+  selectedLessonIds: z.array(z.string()).default([]),
+  teacherIds: z.array(z.string()).min(1),
 });
 
 export type SubstitutionCandidatesRequestInput = z.infer<
@@ -64,7 +64,7 @@ export const substitutionCandidateSchema = z.object({
   hasH2: z.boolean(),
   teacher: z.object({
     firstName: z.string(),
-    id: z.uuid(),
+    id: z.string(),
     lastName: z.string(),
     short: z.string(),
   }),
@@ -78,7 +78,7 @@ export type SubstitutionCandidateInput = z.infer<
 export const dayDefinitionRowSchema = z.object({
   createdAt: z.date(),
   days: z.string().array().nullable(),
-  id: z.uuid(),
+  id: z.string(),
   name: z.string(),
   short: z.string(),
   updatedAt: z.date(),
@@ -86,7 +86,7 @@ export const dayDefinitionRowSchema = z.object({
 
 /** The week definition an enriched lesson belongs to. */
 export const weekDefinitionRefSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
   name: z.string(),
   short: z.string(),
   weeks: z.string().array(),
@@ -109,7 +109,7 @@ export const entityRefSchema = z.object({
 export const groupRefSchema = z.object({
   divisionTag: z.string().nullable(),
   entireClass: z.boolean(),
-  id: z.uuid(),
+  id: z.string(),
   name: z.string(),
 });
 
@@ -119,15 +119,15 @@ export const lessonSchema = z.object({
   cohorts: entityRefSchema.array(),
   day: dayDefinitionRowSchema.optional(),
   groups: groupRefSchema.array(),
-  groupsIds: z.array(z.uuid()),
-  id: z.uuid(),
+  groupsIds: z.array(z.string()),
+  id: z.string(),
   period: periodSelectSchema.nullable(),
   periodsPerWeek: z.number(),
   subject: entityRefSchema.nullable(),
   teachers: entityRefSchema.array(),
-  termDefinitionId: z.uuid().nullable(),
+  termDefinitionId: z.string().nullable(),
   weekDefinition: weekDefinitionRefSchema.nullable(),
-  weeksDefinitionId: z.uuid(),
+  weeksDefinitionId: z.string(),
 });
 
 export type Lesson = z.infer<typeof lessonSchema>;
@@ -139,7 +139,7 @@ export const lessonDetailSchema = lessonSchema.extend({
 
 export const teacherLessonsBatchResultSchema = z.object({
   lessons: lessonSchema.array(),
-  teacherId: z.uuid(),
+  teacherId: z.string(),
 });
 
 export const substitutionCandidatesResultSchema = z.object({

@@ -5,7 +5,7 @@ import { publicTeacherSchema } from './teacher';
 
 /** Path parameters for substitution endpoints addressed by substitution id. */
 export const substitutionIdParamsSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
 });
 
 export type SubstitutionIdParamsInput = z.infer<
@@ -14,7 +14,7 @@ export type SubstitutionIdParamsInput = z.infer<
 
 /** Path parameters for substitution endpoints scoped to a cohort. */
 export const cohortIdParamsSchema = z.object({
-  cohortId: z.uuid(),
+  cohortId: z.string(),
 });
 
 export type CohortIdParamsInput = z.infer<typeof cohortIdParamsSchema>;
@@ -27,13 +27,13 @@ export type CohortIdParamsInput = z.infer<typeof cohortIdParamsSchema>;
  * therefore remain in apps/chronos.
  */
 export const manualCreateSchema = z.object({
-  cohortId: z.uuid(),
+  cohortId: z.string(),
   comment: z.string().nullable().optional(),
   date: z.coerce.date<Date>(),
-  periodId: z.uuid(),
-  subjectId: z.uuid().nullable(),
-  substituter: z.uuid().nullable(),
-  teacherId: z.uuid(),
+  periodId: z.string(),
+  subjectId: z.string().nullable(),
+  substituter: z.string().nullable(),
+  teacherId: z.string(),
 });
 
 export type ManualCreateInput = z.infer<typeof manualCreateSchema>;
@@ -42,8 +42,8 @@ export type ManualCreateInput = z.infer<typeof manualCreateSchema>;
 export const substitutionRowSchema = z.object({
   comment: z.string().nullable(),
   date: z.date(),
-  id: z.uuid(),
-  substituter: z.uuid().nullable(),
+  id: z.string(),
+  substituter: z.string().nullable(),
 });
 
 /**
@@ -61,13 +61,13 @@ export const substitutionWithRelationsSchema = z.object({
 
 /** Substitution carrying bare linked lesson ids. */
 export const substitutionWithLessonIdsSchema = z.object({
-  lessons: z.array(z.uuid()),
+  lessons: z.array(z.string()),
   substitution: substitutionRowSchema,
   teacher: publicTeacherSchema.nullable(),
 });
 
 export const substitutionsByCohortSchema = z.object({
-  cohortId: z.uuid(),
+  cohortId: z.string(),
   substitutions: substitutionWithLessonIdsSchema.array(),
 });
 
@@ -75,14 +75,14 @@ export const substitutionsByCohortSchema = z.object({
 export const createSubstitutionSchema = z.object({
   comment: z.string().nullable().optional(),
   date: z.coerce.date<Date>(),
-  lessonIds: z.array(z.uuid()).min(1),
-  substituter: z.uuid().nullable().optional(),
+  lessonIds: z.array(z.string()).min(1),
+  substituter: z.string().nullable().optional(),
 });
 
 /** Body of `timetable.substitutions.update` (path params excluded). */
 export const updateSubstitutionSchema = z.object({
   comment: z.string().nullable().optional(),
   date: z.coerce.date<Date>().optional(),
-  lessonIds: z.array(z.uuid()).nullable(),
-  substituter: z.uuid().nullable().optional(),
+  lessonIds: z.array(z.string()).nullable(),
+  substituter: z.string().nullable().optional(),
 });

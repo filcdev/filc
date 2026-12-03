@@ -37050,8 +37050,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -37064,8 +37063,7 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -37276,8 +37274,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -37323,8 +37320,7 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "name": {
                       "type": "string"
@@ -37595,8 +37591,7 @@
                           "x-native-type": "date"
                         },
                         "id": {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         "name": {
                           "type": "string"
@@ -37870,8 +37865,7 @@
                             "x-native-type": "date"
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "name": {
                             "type": "string"
@@ -38137,8 +38131,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -38159,8 +38152,7 @@
                             "type": "boolean"
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "name": {
                             "type": "string"
@@ -38182,8 +38174,7 @@
                           "type": "object",
                           "properties": {
                             "id": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             },
                             "name": {
                               "type": "string"
@@ -38457,8 +38448,7 @@
                             "x-native-type": "date"
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "name": {
                             "type": "string"
@@ -38724,8 +38714,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -38761,8 +38750,7 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "name": {
                       "type": "string"
@@ -39023,8 +39011,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -39042,8 +39029,7 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "name": {
                       "type": "string"
@@ -39304,8 +39290,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -39338,8 +39323,7 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "name": {
                       "type": "string"
@@ -39600,8 +39584,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -40078,8 +40061,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -40345,8 +40327,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -40612,8 +40593,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -40879,8 +40859,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -41146,8 +41125,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -41366,8 +41344,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -41586,8 +41563,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -42182,8 +42158,7 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -42193,8 +42168,7 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -42204,8 +42178,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -42524,8 +42497,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -43095,8 +43067,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -43109,8 +43080,7 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -43321,8 +43291,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -43609,8 +43578,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -43651,8 +43619,7 @@
                             "type": "boolean"
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "name": {
                             "type": "string"
@@ -43673,8 +43640,7 @@
                           "teacherId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -43906,8 +43872,7 @@
                 "type": "object",
                 "properties": {
                   "groupId": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -43938,8 +43903,7 @@
                     "selectedGroupId": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -44157,8 +44121,7 @@
             "name": "timetableId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -44181,8 +44144,7 @@
                             "type": "string"
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "period": {
                             "type": "number"
@@ -44422,8 +44384,7 @@
                             "x-native-type": "date"
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "name": {
                             "type": "string"
@@ -44667,8 +44628,7 @@
                             "type": "string"
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "lastName": {
                             "type": "string"
@@ -44917,8 +44877,7 @@
                             "type": "string"
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "lastName": {
                             "type": "string"
@@ -45200,8 +45159,7 @@
                           "type": "string"
                         },
                         "id": {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         "lastName": {
                           "type": "string"
@@ -45428,8 +45386,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -45490,8 +45447,7 @@
                       "type": "string"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "lastName": {
                       "type": "string"
@@ -45755,16 +45711,14 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
             "name": "timetableId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -45849,8 +45803,7 @@
                                 ]
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "name": {
                                 "type": "string"
@@ -45892,8 +45845,7 @@
                                   "type": "boolean"
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "name": {
                                   "type": "string"
@@ -45910,13 +45862,11 @@
                           "groupsIds": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             }
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "period": {
                             "anyOf": [
@@ -45927,8 +45877,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "number"
@@ -46003,8 +45952,7 @@
                           "termDefinitionId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -46017,8 +45965,7 @@
                                 "type": "object",
                                 "properties": {
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -46046,8 +45993,7 @@
                             ]
                           },
                           "weeksDefinitionId": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -46276,8 +46222,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -46357,8 +46302,7 @@
                               ]
                             },
                             "id": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             },
                             "name": {
                               "type": "string"
@@ -46400,8 +46344,7 @@
                                 "type": "boolean"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "name": {
                                 "type": "string"
@@ -46418,13 +46361,11 @@
                         "groupsIds": {
                           "type": "array",
                           "items": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           }
                         },
                         "id": {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         "period": {
                           "anyOf": [
@@ -46435,8 +46376,7 @@
                                   "type": "string"
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "period": {
                                   "type": "number"
@@ -46511,8 +46451,7 @@
                         "termDefinitionId": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             },
                             {
                               "type": "null"
@@ -46525,8 +46464,7 @@
                               "type": "object",
                               "properties": {
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "name": {
                                   "type": "string"
@@ -46554,8 +46492,7 @@
                           ]
                         },
                         "weeksDefinitionId": {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         "substitutionCohortName": {
                           "anyOf": [
@@ -46790,16 +46727,14 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
             "name": "timetableId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -46884,8 +46819,7 @@
                                 ]
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "name": {
                                 "type": "string"
@@ -46927,8 +46861,7 @@
                                   "type": "boolean"
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "name": {
                                   "type": "string"
@@ -46945,13 +46878,11 @@
                           "groupsIds": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             }
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "period": {
                             "anyOf": [
@@ -46962,8 +46893,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "number"
@@ -47038,8 +46968,7 @@
                           "termDefinitionId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -47052,8 +46981,7 @@
                                 "type": "object",
                                 "properties": {
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -47081,8 +47009,7 @@
                             ]
                           },
                           "weeksDefinitionId": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -47311,16 +47238,14 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           {
             "name": "timetableId",
             "in": "query",
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "allowEmptyValue": true,
             "allowReserved": true
@@ -47405,8 +47330,7 @@
                                 ]
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "name": {
                                 "type": "string"
@@ -47448,8 +47372,7 @@
                                   "type": "boolean"
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "name": {
                                   "type": "string"
@@ -47466,13 +47389,11 @@
                           "groupsIds": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             }
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "period": {
                             "anyOf": [
@@ -47483,8 +47404,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "number"
@@ -47559,8 +47479,7 @@
                           "termDefinitionId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -47573,8 +47492,7 @@
                                 "type": "object",
                                 "properties": {
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -47602,8 +47520,7 @@
                             ]
                           },
                           "weeksDefinitionId": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -47837,8 +47754,7 @@
                     "type": "array",
                     "minItems": 1,
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   }
                 },
@@ -47933,8 +47849,7 @@
                                       ]
                                     },
                                     "id": {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     "name": {
                                       "type": "string"
@@ -47976,8 +47891,7 @@
                                         "type": "boolean"
                                       },
                                       "id": {
-                                        "type": "string",
-                                        "format": "uuid"
+                                        "type": "string"
                                       },
                                       "name": {
                                         "type": "string"
@@ -47994,13 +47908,11 @@
                                 "groupsIds": {
                                   "type": "array",
                                   "items": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   }
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "period": {
                                   "anyOf": [
@@ -48011,8 +47923,7 @@
                                           "type": "string"
                                         },
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "period": {
                                           "type": "number"
@@ -48087,8 +47998,7 @@
                                 "termDefinitionId": {
                                   "anyOf": [
                                     {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     {
                                       "type": "null"
@@ -48101,8 +48011,7 @@
                                       "type": "object",
                                       "properties": {
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "name": {
                                           "type": "string"
@@ -48130,8 +48039,7 @@
                                   ]
                                 },
                                 "weeksDefinitionId": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -48151,8 +48059,7 @@
                             }
                           },
                           "teacherId": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -48378,14 +48285,12 @@
                     "x-native-type": "date"
                   },
                   "missingTeacherId": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   },
                   "selectedLessonIds": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "default": []
                   },
@@ -48393,8 +48298,7 @@
                     "type": "array",
                     "minItems": 1,
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   }
                 },
@@ -48486,8 +48390,7 @@
                                 ]
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "name": {
                                 "type": "string"
@@ -48529,8 +48432,7 @@
                                   "type": "boolean"
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "name": {
                                   "type": "string"
@@ -48547,13 +48449,11 @@
                           "groupsIds": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             }
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "period": {
                             "anyOf": [
@@ -48564,8 +48464,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "number"
@@ -48640,8 +48539,7 @@
                           "termDefinitionId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -48654,8 +48552,7 @@
                                 "type": "object",
                                 "properties": {
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -48683,8 +48580,7 @@
                             ]
                           },
                           "weeksDefinitionId": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -48774,8 +48670,7 @@
                                 ]
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "name": {
                                 "type": "string"
@@ -48817,8 +48712,7 @@
                                   "type": "boolean"
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "name": {
                                   "type": "string"
@@ -48835,13 +48729,11 @@
                           "groupsIds": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             }
                           },
                           "id": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           },
                           "period": {
                             "anyOf": [
@@ -48852,8 +48744,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "number"
@@ -48928,8 +48819,7 @@
                           "termDefinitionId": {
                             "anyOf": [
                               {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               {
                                 "type": "null"
@@ -48942,8 +48832,7 @@
                                 "type": "object",
                                 "properties": {
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -48971,8 +48860,7 @@
                             ]
                           },
                           "weeksDefinitionId": {
-                            "type": "string",
-                            "format": "uuid"
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -49009,8 +48897,7 @@
                                 "type": "string"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "lastName": {
                                 "type": "string"
@@ -49262,15 +49149,13 @@
                     "type": "array",
                     "minItems": 1,
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "substituter": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -49310,14 +49195,12 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "substituter": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -49614,8 +49497,7 @@
                                       ]
                                     },
                                     "id": {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     "name": {
                                       "type": "string"
@@ -49657,8 +49539,7 @@
                                         "type": "boolean"
                                       },
                                       "id": {
-                                        "type": "string",
-                                        "format": "uuid"
+                                        "type": "string"
                                       },
                                       "name": {
                                         "type": "string"
@@ -49675,13 +49556,11 @@
                                 "groupsIds": {
                                   "type": "array",
                                   "items": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   }
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "period": {
                                   "anyOf": [
@@ -49692,8 +49571,7 @@
                                           "type": "string"
                                         },
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "period": {
                                           "type": "number"
@@ -49768,8 +49646,7 @@
                                 "termDefinitionId": {
                                   "anyOf": [
                                     {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     {
                                       "type": "null"
@@ -49782,8 +49659,7 @@
                                       "type": "object",
                                       "properties": {
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "name": {
                                           "type": "string"
@@ -49811,8 +49687,7 @@
                                   ]
                                 },
                                 "weeksDefinitionId": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -49850,14 +49725,12 @@
                                 "x-native-type": "date"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "substituter": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -49881,8 +49754,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "lastName": {
                                     "type": "string"
@@ -50121,8 +49993,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -50135,8 +50006,7 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -50347,8 +50217,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -50379,8 +50248,7 @@
                       {
                         "type": "array",
                         "items": {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         }
                       },
                       {
@@ -50391,8 +50259,7 @@
                   "substituter": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -50431,14 +50298,12 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "substituter": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -50892,8 +50757,7 @@
                 "type": "object",
                 "properties": {
                   "cohortId": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   },
                   "comment": {
                     "anyOf": [
@@ -50911,14 +50775,12 @@
                     "x-native-type": "date"
                   },
                   "periodId": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   },
                   "subjectId": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -50928,8 +50790,7 @@
                   "substituter": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -50937,8 +50798,7 @@
                     ]
                   },
                   "teacherId": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   }
                 },
                 "required": [
@@ -50977,14 +50837,12 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "substituter": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -51215,8 +51073,7 @@
                           "lessons": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             }
                           },
                           "substitution": {
@@ -51238,14 +51095,12 @@
                                 "x-native-type": "date"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "substituter": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -51269,8 +51124,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "lastName": {
                                     "type": "string"
@@ -51509,8 +51363,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -51523,8 +51376,7 @@
                   "type": "object",
                   "properties": {
                     "cohortId": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "substitutions": {
                       "type": "array",
@@ -51534,8 +51386,7 @@
                           "lessons": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             }
                           },
                           "substitution": {
@@ -51557,14 +51408,12 @@
                                 "x-native-type": "date"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "substituter": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -51588,8 +51437,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "lastName": {
                                     "type": "string"
@@ -51844,30 +51692,25 @@
                   "lessonIds": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "manualCohortIds": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "manualSourceRoomId": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   },
                   "manualSubjectId": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   },
                   "manualTeacherIds": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "room": {
@@ -51883,8 +51726,7 @@
                   "startingDay": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -51894,8 +51736,7 @@
                   "startingPeriod": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -51934,8 +51775,7 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "manualCohortIds": {
                       "type": "array",
@@ -51946,8 +51786,7 @@
                     "manualSourceRoomId": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -51957,8 +51796,7 @@
                     "manualSubjectId": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -51984,8 +51822,7 @@
                     "startingDay": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -51995,8 +51832,7 @@
                     "startingPeriod": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -52344,8 +52180,7 @@
                                     ]
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -52444,8 +52279,7 @@
                                       ]
                                     },
                                     "id": {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     "name": {
                                       "type": "string"
@@ -52487,8 +52321,7 @@
                                         "type": "boolean"
                                       },
                                       "id": {
-                                        "type": "string",
-                                        "format": "uuid"
+                                        "type": "string"
                                       },
                                       "name": {
                                         "type": "string"
@@ -52505,13 +52338,11 @@
                                 "groupsIds": {
                                   "type": "array",
                                   "items": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   }
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "period": {
                                   "anyOf": [
@@ -52522,8 +52353,7 @@
                                           "type": "string"
                                         },
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "period": {
                                           "type": "number"
@@ -52598,8 +52428,7 @@
                                 "termDefinitionId": {
                                   "anyOf": [
                                     {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     {
                                       "type": "null"
@@ -52612,8 +52441,7 @@
                                       "type": "object",
                                       "properties": {
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "name": {
                                           "type": "string"
@@ -52641,8 +52469,7 @@
                                   ]
                                 },
                                 "weeksDefinitionId": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -52725,8 +52552,7 @@
                                             "x-native-type": "date"
                                           },
                                           "id": {
-                                            "type": "string",
-                                            "format": "uuid"
+                                            "type": "string"
                                           },
                                           "name": {
                                             "type": "string"
@@ -52807,8 +52633,7 @@
                                 "x-native-type": "date"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "manualCohortIds": {
                                 "type": "array",
@@ -52819,8 +52644,7 @@
                               "manualSourceRoomId": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -52830,8 +52654,7 @@
                               "manualSubjectId": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -52857,8 +52680,7 @@
                               "startingDay": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -52868,8 +52690,7 @@
                               "startingPeriod": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -52904,8 +52725,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "integer",
@@ -53156,8 +52976,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -53170,8 +52989,7 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -53382,8 +53200,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -53412,22 +53229,19 @@
                   "lessonIds": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "manualCohortIds": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "manualSourceRoomId": {
                     "anyOf": [
                       {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       },
                       {
                         "type": "null"
@@ -53435,14 +53249,12 @@
                     ]
                   },
                   "manualSubjectId": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   },
                   "manualTeacherIds": {
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     }
                   },
                   "room": {
@@ -53456,12 +53268,10 @@
                     ]
                   },
                   "startingDay": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   },
                   "startingPeriod": {
-                    "type": "string",
-                    "format": "uuid"
+                    "type": "string"
                   }
                 }
               }
@@ -53492,8 +53302,7 @@
                       "x-native-type": "date"
                     },
                     "id": {
-                      "type": "string",
-                      "format": "uuid"
+                      "type": "string"
                     },
                     "manualCohortIds": {
                       "type": "array",
@@ -53504,8 +53313,7 @@
                     "manualSourceRoomId": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -53515,8 +53323,7 @@
                     "manualSubjectId": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -53542,8 +53349,7 @@
                     "startingDay": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -53553,8 +53359,7 @@
                     "startingPeriod": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         {
                           "type": "null"
@@ -54012,8 +53817,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -54146,8 +53950,7 @@
                                     ]
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -54246,8 +54049,7 @@
                                       ]
                                     },
                                     "id": {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     "name": {
                                       "type": "string"
@@ -54289,8 +54091,7 @@
                                         "type": "boolean"
                                       },
                                       "id": {
-                                        "type": "string",
-                                        "format": "uuid"
+                                        "type": "string"
                                       },
                                       "name": {
                                         "type": "string"
@@ -54307,13 +54108,11 @@
                                 "groupsIds": {
                                   "type": "array",
                                   "items": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   }
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "period": {
                                   "anyOf": [
@@ -54324,8 +54123,7 @@
                                           "type": "string"
                                         },
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "period": {
                                           "type": "number"
@@ -54400,8 +54198,7 @@
                                 "termDefinitionId": {
                                   "anyOf": [
                                     {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     {
                                       "type": "null"
@@ -54414,8 +54211,7 @@
                                       "type": "object",
                                       "properties": {
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "name": {
                                           "type": "string"
@@ -54443,8 +54239,7 @@
                                   ]
                                 },
                                 "weeksDefinitionId": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -54527,8 +54322,7 @@
                                             "x-native-type": "date"
                                           },
                                           "id": {
-                                            "type": "string",
-                                            "format": "uuid"
+                                            "type": "string"
                                           },
                                           "name": {
                                             "type": "string"
@@ -54609,8 +54403,7 @@
                                 "x-native-type": "date"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "manualCohortIds": {
                                 "type": "array",
@@ -54621,8 +54414,7 @@
                               "manualSourceRoomId": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -54632,8 +54424,7 @@
                               "manualSubjectId": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -54659,8 +54450,7 @@
                               "startingDay": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -54670,8 +54460,7 @@
                               "startingPeriod": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -54706,8 +54495,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "integer",
@@ -55081,8 +54869,7 @@
                                     ]
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -55181,8 +54968,7 @@
                                       ]
                                     },
                                     "id": {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     "name": {
                                       "type": "string"
@@ -55224,8 +55010,7 @@
                                         "type": "boolean"
                                       },
                                       "id": {
-                                        "type": "string",
-                                        "format": "uuid"
+                                        "type": "string"
                                       },
                                       "name": {
                                         "type": "string"
@@ -55242,13 +55027,11 @@
                                 "groupsIds": {
                                   "type": "array",
                                   "items": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   }
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "period": {
                                   "anyOf": [
@@ -55259,8 +55042,7 @@
                                           "type": "string"
                                         },
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "period": {
                                           "type": "number"
@@ -55335,8 +55117,7 @@
                                 "termDefinitionId": {
                                   "anyOf": [
                                     {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     {
                                       "type": "null"
@@ -55349,8 +55130,7 @@
                                       "type": "object",
                                       "properties": {
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "name": {
                                           "type": "string"
@@ -55378,8 +55158,7 @@
                                   ]
                                 },
                                 "weeksDefinitionId": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -55462,8 +55241,7 @@
                                             "x-native-type": "date"
                                           },
                                           "id": {
-                                            "type": "string",
-                                            "format": "uuid"
+                                            "type": "string"
                                           },
                                           "name": {
                                             "type": "string"
@@ -55544,8 +55322,7 @@
                                 "x-native-type": "date"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "manualCohortIds": {
                                 "type": "array",
@@ -55556,8 +55333,7 @@
                               "manualSourceRoomId": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -55567,8 +55343,7 @@
                               "manualSubjectId": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -55594,8 +55369,7 @@
                               "startingDay": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -55605,8 +55379,7 @@
                               "startingPeriod": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -55641,8 +55414,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "integer",
@@ -55893,8 +55665,7 @@
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           }
         ],
@@ -56027,8 +55798,7 @@
                                     ]
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "name": {
                                     "type": "string"
@@ -56127,8 +55897,7 @@
                                       ]
                                     },
                                     "id": {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     "name": {
                                       "type": "string"
@@ -56170,8 +55939,7 @@
                                         "type": "boolean"
                                       },
                                       "id": {
-                                        "type": "string",
-                                        "format": "uuid"
+                                        "type": "string"
                                       },
                                       "name": {
                                         "type": "string"
@@ -56188,13 +55956,11 @@
                                 "groupsIds": {
                                   "type": "array",
                                   "items": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   }
                                 },
                                 "id": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 },
                                 "period": {
                                   "anyOf": [
@@ -56205,8 +55971,7 @@
                                           "type": "string"
                                         },
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "period": {
                                           "type": "number"
@@ -56281,8 +56046,7 @@
                                 "termDefinitionId": {
                                   "anyOf": [
                                     {
-                                      "type": "string",
-                                      "format": "uuid"
+                                      "type": "string"
                                     },
                                     {
                                       "type": "null"
@@ -56295,8 +56059,7 @@
                                       "type": "object",
                                       "properties": {
                                         "id": {
-                                          "type": "string",
-                                          "format": "uuid"
+                                          "type": "string"
                                         },
                                         "name": {
                                           "type": "string"
@@ -56324,8 +56087,7 @@
                                   ]
                                 },
                                 "weeksDefinitionId": {
-                                  "type": "string",
-                                  "format": "uuid"
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -56408,8 +56170,7 @@
                                             "x-native-type": "date"
                                           },
                                           "id": {
-                                            "type": "string",
-                                            "format": "uuid"
+                                            "type": "string"
                                           },
                                           "name": {
                                             "type": "string"
@@ -56490,8 +56251,7 @@
                                 "x-native-type": "date"
                               },
                               "id": {
-                                "type": "string",
-                                "format": "uuid"
+                                "type": "string"
                               },
                               "manualCohortIds": {
                                 "type": "array",
@@ -56502,8 +56262,7 @@
                               "manualSourceRoomId": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -56513,8 +56272,7 @@
                               "manualSubjectId": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -56540,8 +56298,7 @@
                               "startingDay": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -56551,8 +56308,7 @@
                               "startingPeriod": {
                                 "anyOf": [
                                   {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   {
                                     "type": "null"
@@ -56587,8 +56343,7 @@
                                     "type": "string"
                                   },
                                   "id": {
-                                    "type": "string",
-                                    "format": "uuid"
+                                    "type": "string"
                                   },
                                   "period": {
                                     "type": "integer",
@@ -62058,8 +61813,7 @@
                       "type": "object",
                       "properties": {
                         "id": {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         "name": {
                           "type": "string"
@@ -62615,8 +62369,7 @@
                           "x-native-type": "date"
                         },
                         "id": {
-                          "type": "string",
-                          "format": "uuid"
+                          "type": "string"
                         },
                         "name": {
                           "type": "string"
@@ -67750,8 +67503,7 @@
                     "relaxedConstraintIds": {
                       "type": "array",
                       "items": {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       }
                     },
                     "trace": {
@@ -68204,8 +67956,7 @@
                           "relaxedConstraintIds": {
                             "type": "array",
                             "items": {
-                              "type": "string",
-                              "format": "uuid"
+                              "type": "string"
                             }
                           },
                           "trace": {
@@ -68714,8 +68465,7 @@
                     "relaxedConstraintIds": {
                       "type": "array",
                       "items": {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       }
                     },
                     "trace": {
@@ -69164,8 +68914,7 @@
                     "relaxedConstraintIds": {
                       "type": "array",
                       "items": {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       }
                     },
                     "trace": {
@@ -69614,8 +69363,7 @@
                     "relaxedConstraintIds": {
                       "type": "array",
                       "items": {
-                        "type": "string",
-                        "format": "uuid"
+                        "type": "string"
                       }
                     },
                     "trace": {

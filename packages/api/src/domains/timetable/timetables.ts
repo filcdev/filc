@@ -2,7 +2,7 @@ import z from 'zod';
 
 /** Path parameter for timetable endpoints addressed by id. */
 export const timetableIdParamsSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
 });
 
 export type TimetableIdParamsInput = z.infer<typeof timetableIdParamsSchema>;
@@ -22,7 +22,7 @@ export type UpdateTimetableInput = z.infer<typeof updateTimetableSchema>;
  */
 export const timetableSelectSchema = z.object({
   createdAt: z.date(),
-  id: z.uuid(),
+  id: z.string(),
   name: z.string(),
   status: z.enum(['draft', 'published', 'archived']),
   updatedAt: z.date(),
@@ -32,17 +32,17 @@ export const timetableSelectSchema = z.object({
 });
 
 export const publishTimetableSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
   validFrom: z.string().optional(),
   force: z.boolean().optional(),
 });
 
 export const createDraftSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
 });
 
 export const duplicateTimetableSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
   name: z.string().optional(),
 });
 
@@ -114,7 +114,7 @@ export const nameRowSchema = z.object({
 
 /** Payload of a timetable deletion; the id is all the caller needs to know. */
 export const deleteTimetablePayloadSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
 });
 
 /** Response previewing the effects of deleting a timetable. */
@@ -122,14 +122,14 @@ export const previewDeletePayloadSchema = z.object({
   cohorts: z.array(
     z.object({
       becomesOrphaned: z.boolean(),
-      id: z.uuid(),
+      id: z.string(),
       name: z.string(),
     })
   ),
   isCurrentTimetable: z.boolean(),
   targetTimetable: z
     .object({
-      id: z.uuid(),
+      id: z.string(),
       name: z.string(),
     })
     .nullable(),

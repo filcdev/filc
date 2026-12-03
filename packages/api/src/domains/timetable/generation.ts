@@ -28,7 +28,7 @@ export const generationRunSchema = z.object({
   total: z.number().int(),
   bestFitness: z.number().nullable(),
   hardViolations: z.number().int().nullable(),
-  relaxedConstraintIds: z.array(z.uuid()),
+  relaxedConstraintIds: z.array(z.string()),
   trace: z.array(z.object({ generation: z.number(), fitness: z.number() })),
   violations: z.array(violationSchema),
   seed: z.number().int(),

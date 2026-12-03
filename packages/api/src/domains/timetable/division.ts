@@ -24,7 +24,7 @@ export const updateDivisionSchema = divisionParamsSchema.extend({
   name: z.string().optional(),
   groups: z.array(
     z.object({
-      id: z.uuid().optional(),
+      id: z.string().optional(),
       name: z.string(),
     })
   ),
@@ -38,7 +38,7 @@ export const createGroupSchema = z.object({
   studentCount: z.number().int().optional(),
 });
 
-export const updateGroupSchema = z.object({ id: z.uuid() }).extend(
+export const updateGroupSchema = z.object({ id: z.string() }).extend(
   z.object({
     name: z.string().optional(),
     order: z.number().int().optional(),
@@ -47,5 +47,5 @@ export const updateGroupSchema = z.object({ id: z.uuid() }).extend(
 );
 
 export const groupParamsSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
 });

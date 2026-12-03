@@ -43,7 +43,7 @@ export const substitutionsContract = {
         })
       )
       .input(substitutionIdParamsSchema)
-      .output(z.object({ id: z.uuid() })),
+      .output(z.object({ id: z.string() })),
     export: oc
       .route(
         filcRoute({

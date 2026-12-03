@@ -10,7 +10,7 @@ import { subjectSelectSchema } from './subject';
 
 /** Path parameters for moved lesson endpoints addressed by moved lesson id. */
 export const movedLessonIdParamsSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
 });
 
 export type MovedLessonIdParamsInput = z.infer<
@@ -19,20 +19,20 @@ export type MovedLessonIdParamsInput = z.infer<
 
 /** Path parameters for moved lesson endpoints scoped to a cohort. */
 export const cohortIdParamsSchema = z.object({
-  cohortId: z.uuid(),
+  cohortId: z.string(),
 });
 
 export type CohortIdParamsInput = z.infer<typeof cohortIdParamsSchema>;
 
 /**
- * A dedup-checked uuid list: the shared refine behind every id-list field in
+ * A dedup-checked id list: the shared refine behind every id-list field in
  * these shapes. Duplicates in `lessonIds` would hit the MTM primary key and
  * surface as a 500; duplicates in a manual id array would silently store the
  * same id twice. Both are rejected as the malformed request they are.
  */
-const uniqueUuidList = (label: string) =>
+const uniqueIdList = (label: string) =>
   z
-    .uuid()
+    .string()
     .array()
     .refine(
       (ids) => new Set(ids).size === ids.length,
@@ -45,10 +45,10 @@ const uniqueUuidList = (label: string) =>
  * superRefine, and the update shape is a partial patch where an absent field
  * means "leave it as it is".
  */
-const lessonIdsSchema = uniqueUuidList('Lesson ids');
+const lessonIdsSchema = uniqueIdList('Lesson ids');
 
-const manualCohortIdsSchema = uniqueUuidList('Cohort ids');
-const manualTeacherIdsSchema = uniqueUuidList('Teacher ids');
+const manualCohortIdsSchema = uniqueIdList('Cohort ids');
+const manualTeacherIdsSchema = uniqueIdList('Teacher ids');
 
 /** Payload for updating an existing moved lesson. Every field is optional and an
  * omitted one means "leave as it is" — the handler reads `undefined` that way.
@@ -59,12 +59,12 @@ export const updateSchema = z.object({
   date: z.coerce.date().optional(),
   lessonIds: lessonIdsSchema.optional(),
   manualCohortIds: manualCohortIdsSchema.optional(),
-  manualSourceRoomId: z.uuid().nullable().optional(),
-  manualSubjectId: z.uuid().optional(),
+  manualSourceRoomId: z.string().nullable().optional(),
+  manualSubjectId: z.string().optional(),
   manualTeacherIds: manualTeacherIdsSchema.optional(),
   room: z.string().nullable().optional(),
-  startingDay: z.uuid().optional(),
-  startingPeriod: z.uuid().optional(),
+  startingDay: z.string().optional(),
+  startingPeriod: z.string().optional(),
 });
 
 export type UpdateMovedLessonInput = z.infer<typeof updateSchema>;
@@ -73,7 +73,7 @@ export type UpdateMovedLessonInput = z.infer<typeof updateSchema>;
 export const periodRowSchema = z.object({
   createdAt: z.date(),
   endTime: z.string(),
-  id: z.uuid(),
+  id: z.string(),
   period: z.number().int(),
   startTime: z.string(),
   updatedAt: z.date(),
@@ -83,14 +83,14 @@ export const periodRowSchema = z.object({
 export const movedLessonRowSchema = z.object({
   comment: z.string().nullable(),
   date: z.date(),
-  id: z.uuid(),
+  id: z.string(),
   manualCohortIds: z.string().array(),
-  manualSourceRoomId: z.uuid().nullable(),
-  manualSubjectId: z.uuid().nullable(),
+  manualSourceRoomId: z.string().nullable(),
+  manualSubjectId: z.string().nullable(),
   manualTeacherIds: z.string().array(),
   room: z.string().nullable(),
-  startingDay: z.uuid().nullable(),
-  startingPeriod: z.uuid().nullable(),
+  startingDay: z.string().nullable(),
+  startingPeriod: z.string().nullable(),
 });
 
 /** A moved lesson with its target joins and linked, enriched lessons. */
@@ -126,12 +126,12 @@ export const createMovedLessonSchema = z
     date: z.coerce.date(),
     lessonIds: lessonIdsSchema.optional(),
     manualCohortIds: manualCohortIdsSchema.optional(),
-    manualSourceRoomId: z.uuid().optional(),
-    manualSubjectId: z.uuid().optional(),
+    manualSourceRoomId: z.string().optional(),
+    manualSubjectId: z.string().optional(),
     manualTeacherIds: manualTeacherIdsSchema.optional(),
     room: z.string().nullable().optional(),
-    startingDay: z.uuid().nullable().optional(),
-    startingPeriod: z.uuid().nullable().optional(),
+    startingDay: z.string().nullable().optional(),
+    startingPeriod: z.string().nullable().optional(),
   })
   .superRefine((value, ctx) => {
     const hasLessons = (value.lessonIds?.length ?? 0) > 0;

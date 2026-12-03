@@ -4,7 +4,7 @@ import z from 'zod';
 export const teacherListItemSchema = z.object({
   email: z.email().nullable(),
   firstName: z.string(),
-  id: z.uuid(),
+  id: z.string(),
   lastName: z.string(),
   short: z.string(),
   user: z
@@ -25,7 +25,7 @@ export type TeacherListItem = z.infer<typeof teacherListItemSchema>;
  */
 export const publicTeacherSchema = z.object({
   firstName: z.string(),
-  id: z.uuid(),
+  id: z.string(),
   lastName: z.string(),
   short: z.string(),
 });
@@ -33,7 +33,7 @@ export const publicTeacherSchema = z.object({
 export type PublicTeacher = z.infer<typeof publicTeacherSchema>;
 
 export const getTeacherParamsSchema = z.object({
-  id: z.uuid(),
+  id: z.string(),
 });
 
 export type GetTeacherParamsInput = z.infer<typeof getTeacherParamsSchema>;

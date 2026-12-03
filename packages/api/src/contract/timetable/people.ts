@@ -102,7 +102,7 @@ export const peopleContract = {
         })
       )
       .input(groupParamsSchema)
-      .output(z.object({ id: z.uuid() })),
+      .output(z.object({ id: z.string() })),
     getForCohort: oc
       .route(
         filcRoute({
