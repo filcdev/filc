@@ -164,7 +164,8 @@ export type EditorCard = {
   id: string;
   placementId: Id;
   requirementId: Id | null;
-  compare: 'added' | 'moved' | null;
+  compare: 'added' | 'moved' | 'removed' | null;
+  ghost: boolean;
   subject: string;
   teacher: string;
   room: string;
@@ -429,6 +430,7 @@ export function buildEditorLayout(input: {
     week,
   } = input;
   const compareById = new Map<Id, 'added' | 'moved'>();
+  const ghostIds = new Set<Id>();
   if (compare && baseline) {
     const diff = placementDiff(baseline, model.placements);
     for (const placement of diff.added) {
@@ -437,9 +439,15 @@ export function buildEditorLayout(input: {
     for (const placement of diff.moved) {
       compareById.set(placement.id, 'moved');
     }
+    for (const placement of diff.removed) {
+      ghostIds.add(placement.id);
+    }
   }
   const spans = buildSpans(model);
   const allPeriods = model.periods;
+  const periodIndex = new Map(
+    allPeriods.map((period, index) => [period.id, index])
+  );
   const days = model.days.map((day) => ({
     id: day.id,
     label: day.name,
@@ -452,12 +460,27 @@ export function buildEditorLayout(input: {
     const mask = weekMask.get(placement.weekDefinitionId) ?? '11';
     return weekIncludes(mask, week);
   });
+  const ghostVisible = baseline
+    ? baseline.filter((placement) => {
+        if (!ghostIds.has(placement.id)) {
+          return false;
+        }
+        const mask = weekMask.get(placement.weekDefinitionId) ?? '11';
+        return weekIncludes(mask, week);
+      })
+    : [];
 
   const usedIndices: number[] = [];
   for (const placement of visible) {
     const span = spans.get(placement.id);
     if (span) {
       usedIndices.push(span.start, span.start + span.span - 1);
+    }
+  }
+  for (const placement of ghostVisible) {
+    const index = periodIndex.get(placement.periodId);
+    if (index !== undefined) {
+      usedIndices.push(index);
     }
   }
   const first = usedIndices.length > 0 ? Math.min(...usedIndices) : 0;
@@ -508,8 +531,13 @@ export function buildEditorLayout(input: {
   }
 
   const cards: EditorCard[] = [];
-  for (const placement of visible) {
-    const span = spans.get(placement.id);
+  for (const placement of [...visible, ...ghostVisible]) {
+    const isGhost = ghostIds.has(placement.id);
+    const span =
+      spans.get(placement.id) ??
+      (isGhost && periodIndex.has(placement.periodId)
+        ? { span: 1, start: periodIndex.get(placement.periodId) ?? 0 }
+        : undefined);
     const day = dayIndex.get(placement.dayDefinitionId);
     if (!span || day === undefined || day >= days.length) {
       continue;
@@ -579,10 +607,11 @@ export function buildEditorLayout(input: {
         capacity: violation?.capacity ?? false,
         cohort: cohortLabel,
         color,
-        compare: compareById.get(placement.id) ?? null,
+        compare: isGhost ? 'removed' : (compareById.get(placement.id) ?? null),
         dayId: placement.dayDefinitionId,
         dayIndex: day,
         dayLabel: days[day]?.label ?? '',
+        ghost: isGhost,
         hard: violation?.hard ?? false,
         id: `${placement.id}:${key}`,
         locked: placement.locked,

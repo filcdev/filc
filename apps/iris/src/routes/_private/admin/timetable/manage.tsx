@@ -16,12 +16,13 @@ import {
   TableCell,
   TableRow,
 } from '@filcdev/ui/components/table';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import dayjs from 'dayjs';
 import {
   Calendar,
   CalendarCheck,
   CalendarClock,
+  CalendarDays,
   Pen,
   RefreshCw,
   Trash,
@@ -156,6 +157,7 @@ function DeletePreviewContent({
 
 function TimetableManagePage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<TimetableRow | null>(null);
@@ -264,6 +266,21 @@ function TimetableManagePage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex gap-2">
+                        {item.status === 'draft' ? (
+                          <Button
+                            aria-label={`${t('timetable.openEditor')}: ${item.name}`}
+                            onClick={() =>
+                              navigate({
+                                params: { timetableId: item.id },
+                                to: '/admin/timetable/editor/$timetableId',
+                              })
+                            }
+                            size="sm"
+                            variant="outline"
+                          >
+                            <CalendarDays className="h-4 w-4" />
+                          </Button>
+                        ) : null}
                         <Button
                           aria-label={`${t('timetable.editTitle')}: ${item.name}`}
                           onClick={() => {

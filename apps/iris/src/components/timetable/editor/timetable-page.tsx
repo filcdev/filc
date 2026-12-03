@@ -151,7 +151,9 @@ function TimetableEditor({
   const [announcement, setAnnouncement] = useState('');
   const [conflictOpen, setConflictOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [compareOn, setCompareOn] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const readOnly = payload.timetable.status !== 'draft';
 
   useEffect(() => {
     loadHistory(payload.placements);
@@ -174,7 +176,7 @@ function TimetableEditor({
       buildEditorLayout({
         baseline: historyBaseline,
         colorBy,
-        compare: compareOpen,
+        compare: compareOn,
         entityId: selectedCohortId,
         model,
         view,
@@ -183,7 +185,7 @@ function TimetableEditor({
       }),
     [
       colorBy,
-      compareOpen,
+      compareOn,
       historyBaseline,
       model,
       selectedCohortId,
@@ -203,6 +205,17 @@ function TimetableEditor({
     () => placementDiff(historyBaseline, placements),
     [historyBaseline, placements]
   );
+  const focusPlacement = useCallback((placementId: string) => {
+    setSelection([placementId]);
+    setCompareOpen(false);
+    requestAnimationFrame(() => {
+      const element = document.querySelector<HTMLElement>(
+        `[data-placement-id="${CSS.escape(placementId)}"]`
+      );
+      element?.scrollIntoView({ block: 'center', inline: 'center' });
+      element?.focus();
+    });
+  }, []);
   const lock = useEditorLock(
     payload.timetable.id,
     payload.timetable.status === 'draft'
@@ -276,6 +289,9 @@ function TimetableEditor({
 
   const applyDrop = useCallback(
     async (result: DropResult) => {
+      if (readOnly) {
+        return;
+      }
       if (result.type === 'remove') {
         removePlacements(result.placementIds);
         return;
@@ -484,6 +500,7 @@ function TimetableEditor({
       model,
       periodIndex,
       placements,
+      readOnly,
       removePlacements,
       selectedCohortId,
       t,
@@ -495,6 +512,9 @@ function TimetableEditor({
 
   const beginCardDrag = useCallback(
     (event: React.PointerEvent, card: EditorCard) => {
+      if (readOnly) {
+        return;
+      }
       const members = blockPlacements(model, card.placementId);
       const first = members[0];
       if (!first) {
@@ -512,11 +532,14 @@ function TimetableEditor({
         sourceStartIndex: periodIndex.get(first.periodId) ?? null,
       });
     },
-    [dnd, model, periodIndex]
+    [dnd, model, periodIndex, readOnly]
   );
 
   const beginChipDrag = useCallback(
     (event: React.PointerEvent, chip: (typeof chips)[number]) => {
+      if (readOnly) {
+        return;
+      }
       setSelectedRequirementId(chip.requirementId);
       dnd.begin(event, {
         blockLength: chip.blockLength,
@@ -529,7 +552,7 @@ function TimetableEditor({
         sourceStartIndex: null,
       });
     },
-    [dnd]
+    [dnd, readOnly]
   );
 
   const selectCard = useCallback(
@@ -633,6 +656,9 @@ function TimetableEditor({
       ) {
         return;
       }
+      if (readOnly) {
+        return;
+      }
       if (event.key === 'Escape') {
         setSelection([]);
         setSelectedRequirementId(null);
@@ -685,7 +711,7 @@ function TimetableEditor({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [moveSelection, redo, removePlacements, save, selection, undo]);
+  }, [moveSelection, readOnly, redo, removePlacements, save, selection, undo]);
 
   const placeRequirementAt = useCallback(
     (
@@ -739,6 +765,38 @@ function TimetableEditor({
     label: cohort.name,
     value: cohort.id,
   }));
+
+  if (lock.status === 'blocked') {
+    return (
+      <div className="flex h-[calc(100vh-7rem)] min-h-[32rem] flex-col items-center justify-center gap-3 rounded-md border p-6 text-center">
+        <h1 className="text-lg font-semibold">
+          {t('timetable.timetable.lock.title')}
+        </h1>
+        <p className="text-sm">
+          {t('timetable.timetable.lock.blockedBy', {
+            name: lock.lock?.userName ?? '—',
+          })}
+        </p>
+        {lock.lock?.acquiredAt ? (
+          <p className="text-muted-foreground text-sm">
+            {t('timetable.timetable.lock.since', {
+              time: new Date(lock.lock.acquiredAt).toLocaleString(),
+            })}
+          </p>
+        ) : null}
+        <div className="flex gap-2">
+          <Button onClick={() => void lock.retry()} size="sm" variant="outline">
+            {t('timetable.timetable.lock.retry')}
+          </Button>
+          {canTakeOver ? (
+            <Button onClick={() => void lock.forceTake()} size="sm">
+              {t('timetable.timetable.lock.take')}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-[calc(100vh-7rem)] min-h-[32rem] flex-col gap-2">
@@ -808,9 +866,16 @@ function TimetableEditor({
           </Button>
           <Button
             aria-label={t('timetable.timetable.toolbar.compare')}
-            onClick={() => setCompareOpen(true)}
+            aria-pressed={compareOn}
+            onClick={() => {
+              setCompareOn((value) => {
+                const next = !value;
+                setCompareOpen(next);
+                return next;
+              });
+            }}
             size="icon-sm"
-            variant="ghost"
+            variant={compareOn ? 'secondary' : 'ghost'}
           >
             <GitCompare />
           </Button>
@@ -827,14 +892,17 @@ function TimetableEditor({
 
       <ControlPanel card={hovered ?? selectedCard} />
 
-      {lock.status === 'blocked' || lock.status === 'error' ? (
+      {readOnly ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
+          <span className="font-medium">
+            {t('timetable.timetable.lock.readonly')}
+          </span>
+        </div>
+      ) : null}
+      {!readOnly && lock.status === 'error' ? (
         <div className="border-destructive/40 bg-destructive/10 flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm">
           <span className="font-medium">
-            {t(
-              lock.status === 'blocked'
-                ? 'timetable.timetable.lock.blocked'
-                : 'timetable.timetable.lock.error'
-            )}
+            {t('timetable.timetable.lock.error')}
           </span>
           {lock.message ? (
             <span className="text-muted-foreground">{lock.message}</span>
@@ -842,15 +910,6 @@ function TimetableEditor({
           <Button onClick={() => void lock.retry()} size="sm" variant="outline">
             {t('timetable.timetable.lock.retry')}
           </Button>
-          {lock.status === 'blocked' && canTakeOver ? (
-            <Button
-              onClick={() => void lock.forceTake()}
-              size="sm"
-              variant="outline"
-            >
-              {t('timetable.timetable.lock.take')}
-            </Button>
-          ) : null}
         </div>
       ) : null}
 
@@ -872,19 +931,30 @@ function TimetableEditor({
           feedback={dnd.feedback}
           layout={layout}
           onCardClick={selectCard}
-          onCardContextMenu={(event, card) =>
-            setCardMenu({ card, x: event.clientX, y: event.clientY })
+          onCardContextMenu={
+            readOnly
+              ? undefined
+              : (event, card) =>
+                  setCardMenu({
+                    card,
+                    x: event.clientX,
+                    y: event.clientY,
+                  })
           }
           onCardPointerDown={beginCardDrag}
-          onCellContextMenu={(event, dayId, periodId) => {
-            event.preventDefault();
-            setWhatFits({
-              mode: 'slot',
-              slot: { dayId, periodId, weekId: targetWeekId },
-              x: event.clientX,
-              y: event.clientY,
-            });
-          }}
+          onCellContextMenu={
+            readOnly
+              ? undefined
+              : (event, dayId, periodId) => {
+                  event.preventDefault();
+                  setWhatFits({
+                    mode: 'slot',
+                    slot: { dayId, periodId, weekId: targetWeekId },
+                    x: event.clientX,
+                    y: event.clientY,
+                  });
+                }
+          }
           onHover={setHovered}
           selectedPlacementIds={selection}
           view={view}
@@ -919,6 +989,15 @@ function TimetableEditor({
                 count: pendingChanges.length,
               })}
         </span>
+        {compareOn ? (
+          <button
+            className="underline underline-offset-2"
+            onClick={() => setCompareOpen(true)}
+            type="button"
+          >
+            {t('timetable.timetable.compare.title')}
+          </button>
+        ) : null}
       </div>
 
       <div aria-live="polite" className="sr-only">
@@ -1027,6 +1106,7 @@ function TimetableEditor({
       <CompareDialog
         diff={diff}
         model={model}
+        onFocusPlacement={focusPlacement}
         onOpenChange={setCompareOpen}
         open={compareOpen}
       />

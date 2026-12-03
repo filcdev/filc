@@ -284,9 +284,7 @@ export function TimetableGrid({
           <div
             className={cn(
               'relative z-[2] flex min-w-0 flex-row gap-0.5 p-0.5',
-              draggingPlacementIds && draggingPlacementIds.length > 0
-                ? 'pointer-events-none'
-                : ''
+              draggingPlacementIds !== undefined ? 'pointer-events-none' : ''
             )}
             key={group.key}
             style={

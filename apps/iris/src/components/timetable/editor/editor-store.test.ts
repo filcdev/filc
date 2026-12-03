@@ -10,6 +10,7 @@ import {
   blockPlacements,
   buildEditorLayout,
   createPlacementHistory,
+  loadPlacementHistory,
   pendingPlacementChanges,
   placementDiff,
   redoPlacementHistory,
@@ -228,5 +229,45 @@ describe('timetable editor history', () => {
     expect(diff.added.map((item) => item.id)).toEqual(['n']);
     expect(diff.moved.map((item) => item.id)).toEqual(['a']);
     expect(diff.removed.map((item) => item.id)).toEqual(['c']);
+  });
+
+  test('compare renders a removed card as a ghost at its baseline slot', () => {
+    const baseline = [
+      placement('a', 'p1', 'w-all'),
+      placement('z', 'p3', 'w-all'),
+    ];
+    const compared = buildEditorLayout({
+      baseline,
+      colorBy: 'teacher',
+      compare: true,
+      entityId: 'c1',
+      model,
+      view: 'class',
+      violations: [],
+      week: '0',
+    });
+
+    const ghost = compared.cards.find((card) => card.placementId === 'z');
+    expect(ghost).toMatchObject({
+      compare: 'removed',
+      ghost: true,
+      periodLabel: '3.',
+    });
+  });
+
+  test('a reload replaces placements and clears the undo/redo stack', () => {
+    const initial = [placement('a', 'p1', 'w-all')];
+    let state = createPlacementHistory(initial);
+    state = updatePlacementHistory(state, (current) => [
+      ...current,
+      placement('n', 'p2', 'w-all'),
+    ]);
+    expect(state.past).toHaveLength(1);
+
+    const reloaded = loadPlacementHistory([placement('b', 'p2', 'w-all')]);
+    expect(reloaded.current.map((item) => item.id)).toEqual(['b']);
+    expect(reloaded.baseline.map((item) => item.id)).toEqual(['b']);
+    expect(reloaded.past).toEqual([]);
+    expect(reloaded.future).toEqual([]);
   });
 });

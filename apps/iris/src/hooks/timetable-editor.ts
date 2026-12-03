@@ -131,10 +131,20 @@ type LockState = Awaited<ReturnType<typeof api.timetable.timetables.lock>>;
 export type EditorLockStatus =
   'readonly' | 'acquiring' | 'held' | 'blocked' | 'error';
 
+type LockConflictData = {
+  acquiredAt?: Date | null;
+  userName?: string | null;
+};
+
+const lockStorageKey = (timetableId: string) =>
+  `filc.timetable.lock.${timetableId}`;
+
 /**
  * The draft's edit lock (`editor.md` §3.5): acquire on mount, heartbeat every
- * 30 s while the tab is visible, release on unmount. A failure leaves the save
- * disabled and the banner offers a retry.
+ * 30 s while the tab is visible, release on unmount. One tab per timetable
+ * owns the lock via `filc.timetable.lock.<id>`; the other tabs never heartbeat
+ * or clear it. A failure leaves the save disabled and the banner offers a
+ * retry.
  */
 export function useEditorLock(timetableId: string, enabled: boolean) {
   const [lock, setLock] = useState<LockState | null>(null);
@@ -144,6 +154,18 @@ export function useEditorLock(timetableId: string, enabled: boolean) {
   const [message, setMessage] = useState<string | null>(null);
   const alive = useRef(true);
   const heartbeatTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const tabId = useRef(crypto.randomUUID());
+  const ownsTab = useRef(true);
+  const storageKey = lockStorageKey(timetableId);
+
+  const becomeOwner = useCallback(() => {
+    ownsTab.current = true;
+    try {
+      window.localStorage.setItem(storageKey, tabId.current);
+    } catch {
+      // Storage disabled: the tab stays the owner for this session.
+    }
+  }, [storageKey]);
 
   const acquire = useCallback(async () => {
     if (!enabled) {
@@ -166,6 +188,16 @@ export function useEditorLock(timetableId: string, enabled: boolean) {
       const conflict =
         isDefinedError(error as Error) &&
         (error as { code?: string }).code === ERROR_CODE.CONFLICT;
+      if (conflict) {
+        const data = (error as { data?: LockConflictData }).data;
+        setLock({
+          acquiredAt: data?.acquiredAt ?? null,
+          locked: true,
+          stale: false,
+          userId: null,
+          userName: data?.userName ?? null,
+        });
+      }
       setStatus(conflict ? 'blocked' : 'error');
       setMessage(error instanceof Error ? error.message : null);
     }
@@ -174,26 +206,52 @@ export function useEditorLock(timetableId: string, enabled: boolean) {
   const forceTake = useCallback(async () => {
     try {
       await rpc.timetable.timetables.forceUnlock({ id: timetableId });
+      becomeOwner();
       await acquire();
     } catch (error) {
       setStatus('error');
       setMessage(error instanceof Error ? error.message : null);
     }
-  }, [acquire, timetableId]);
+  }, [acquire, becomeOwner, timetableId]);
+
+  const release = useCallback(() => {
+    if (!ownsTab.current) {
+      return;
+    }
+    try {
+      if (window.localStorage.getItem(storageKey) === tabId.current) {
+        window.localStorage.removeItem(storageKey);
+      }
+    } catch {
+      // Storage disabled; the server unlock below still releases the lock.
+    }
+    void rpc.timetable.timetables
+      .unlock({ id: timetableId })
+      .catch(() => undefined);
+  }, [storageKey, timetableId]);
 
   useEffect(() => {
     alive.current = true;
+    ownsTab.current = true;
+    try {
+      const existing = window.localStorage.getItem(storageKey);
+      if (existing && existing !== tabId.current) {
+        ownsTab.current = false;
+      } else {
+        window.localStorage.setItem(storageKey, tabId.current);
+      }
+    } catch {
+      // Storage disabled: fall back to this tab owning the lock.
+    }
     void acquire();
     return () => {
       alive.current = false;
-      void rpc.timetable.timetables
-        .unlock({ id: timetableId })
-        .catch(() => undefined);
+      release();
     };
-  }, [acquire, timetableId]);
+  }, [acquire, release, storageKey]);
 
   useEffect(() => {
-    if (status !== 'held') {
+    if (status !== 'held' || !ownsTab.current) {
       return;
     }
     const beat = () => {

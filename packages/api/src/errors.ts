@@ -39,7 +39,18 @@ export const ERROR_CODE: Record<ErrorCode, ErrorCode> = Object.fromEntries(
  */
 export const apiErrors = {
   BAD_REQUEST: { message: 'Validation failed', status: 400 },
-  CONFLICT: { message: 'Conflict', status: 409 },
+  CONFLICT: {
+    // A lock conflict names who holds the timetable and since when, so the
+    // editor can show the blocked state instead of a generic message.
+    data: z
+      .object({
+        acquiredAt: z.date().nullable().optional(),
+        userName: z.string().nullable().optional(),
+      })
+      .optional(),
+    message: 'Conflict',
+    status: 409,
+  },
   FORBIDDEN: { message: 'Forbidden', status: 403 },
   INTERNAL: { message: 'Internal Server Error', status: 500 },
   NOT_FOUND: { message: 'Not found', status: 404 },

@@ -80,7 +80,7 @@ async function lockRow(
 
 export const lock = base.timetable.timetables.lock
   .use(requireAuthorization(permissions.timetableEdit))
-  .handler(async ({ context, input }) => {
+  .handler(async ({ context, errors, input }) => {
     const userId = context.user?.id;
     if (!userId) {
       throw conflict('The edit lock is not held by you');
@@ -102,7 +102,11 @@ export const lock = base.timetable.timetables.lock
       }
 
       if (row.editLockUserId !== null && !isEditLockStale(row, now)) {
-        throw conflict('The timetable is locked by another user');
+        const state = await loadLockState(tx, input.id);
+        throw errors.CONFLICT({
+          data: { acquiredAt: state.acquiredAt, userName: state.userName },
+          message: 'The timetable is locked by another user',
+        });
       }
 
       await tx
@@ -146,6 +150,9 @@ export const heartbeat = base.timetable.timetables.heartbeat
 
     return db.transaction(async (tx) => {
       const row = await lockRow(tx, input.id);
+      if (row.status !== 'draft') {
+        throw conflict('Only a draft timetable can be edited');
+      }
       if (row.editLockUserId !== userId) {
         throw conflict('The edit lock is not held by you');
       }

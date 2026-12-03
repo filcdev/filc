@@ -28,7 +28,7 @@ function detailLines(card: EditorCard, view: EditorView): string[] {
   return [card.teacher, card.room];
 }
 
-function stripeClass(card: EditorCard): string {
+export function stripeClass(card: EditorCard): string {
   if (card.hard) {
     return 'border-b-destructive';
   }
@@ -54,18 +54,21 @@ function ringClass(card: EditorCard, selected: boolean): string {
   return '';
 }
 
-function weekClass(week: EditorCard['week']): string {
+export function weekClass(week: EditorCard['week']): string {
   return week === 'A'
     ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300'
     : 'bg-violet-500/15 text-violet-700 dark:text-violet-300';
 }
 
-function compareClass(compare: EditorCard['compare']): string {
+export function compareClass(compare: EditorCard['compare']): string {
   if (compare === 'added') {
     return 'outline outline-2 outline-emerald-500';
   }
   if (compare === 'moved') {
     return 'outline outline-2 outline-amber-500';
+  }
+  if (compare === 'removed') {
+    return 'outline-destructive outline-2 outline-dashed';
   }
   return '';
 }
@@ -99,12 +102,17 @@ export function Card({
       aria-pressed={selected}
       className={cn(
         'relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-md border-b-2 px-1.5 py-1 text-left shadow-sm',
-        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none',
         dragging ? 'opacity-40' : '',
+        card.ghost
+          ? 'pointer-events-none border-2 border-dashed bg-transparent opacity-60'
+          : '',
         stripe,
         ringClass(card, selected ?? false),
         compareClass(card.compare)
       )}
+      data-placement-id={card.placementId}
+      disabled={card.ghost}
       onBlur={() => onHover(null)}
       onClick={() => onClick?.(card)}
       onContextMenu={(event) => {

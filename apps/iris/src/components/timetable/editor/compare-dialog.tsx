@@ -13,6 +13,7 @@ import type { PlacementDiff } from './editor-store';
 type CompareDialogProps = {
   diff: PlacementDiff;
   model: TimetableModel;
+  onFocusPlacement: (placementId: string) => void;
   onOpenChange: (open: boolean) => void;
   open: boolean;
 };
@@ -41,6 +42,7 @@ function labelFor(model: TimetableModel, placement: Placement): string {
 export function CompareDialog({
   diff,
   model,
+  onFocusPlacement,
   onOpenChange,
   open,
 }: CompareDialogProps) {
@@ -80,7 +82,15 @@ export function CompareDialog({
                   </h3>
                   <ul className="mt-1 space-y-0.5 text-sm">
                     {group.placements.map((placement) => (
-                      <li key={placement.id}>{labelFor(model, placement)}</li>
+                      <li key={placement.id}>
+                        <button
+                          className="hover:bg-muted w-full rounded px-1 text-left"
+                          onClick={() => onFocusPlacement(placement.id)}
+                          type="button"
+                        >
+                          {labelFor(model, placement)}
+                        </button>
+                      </li>
                     ))}
                   </ul>
                 </section>

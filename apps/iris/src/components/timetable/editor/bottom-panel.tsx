@@ -33,7 +33,7 @@ const KEYS: Record<Exclude<FilterKind, 'all'>, keyof UnplacedBlock> = {
   teacher: 'teacherIds',
 };
 
-function matches(chip: UnplacedBlock, filter: Filter): boolean {
+export function matches(chip: UnplacedBlock, filter: Filter): boolean {
   if (filter.only === 'double' && chip.blockLength !== 2) {
     return false;
   }
