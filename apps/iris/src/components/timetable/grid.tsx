@@ -1,5 +1,5 @@
 import { cn } from '@filcdev/ui/lib/utils';
-import { useMemo } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { usePinchZoom } from '@/hooks/use-pinch-zoom';
@@ -11,6 +11,7 @@ import {
 } from './helpers';
 import { LessonCard } from './lesson-card';
 import type { LessonOverlayLookup } from './lesson-overlay';
+import type { TimetableNow } from './now';
 import type {
   DayColumn,
   FilterType,
@@ -34,41 +35,133 @@ type TimetableGridProps = {
   groupDisplay?: GroupDisplay;
   /** Timetable changes in the selected week, keyed by affected lesson id. */
   overlays?: LessonOverlayLookup;
+  now?: TimetableNow | null;
 };
 
-type DayHeaderCellProps = {
-  day: DayColumn;
-  isEmpty: boolean;
-  showBorder: boolean;
+const TIME_COLUMN_WIDTH = 56;
+
+type CellHighlight = 'now' | 'next' | null;
+
+const NOW_TEXT_CLASS =
+  'text-[color-mix(in_oklab,var(--primary)_70%,black)] dark:text-[color-mix(in_oklab,var(--primary)_75%,white)]';
+const NOW_PILL_CLASS =
+  'rounded-full px-1.5 text-[10px] leading-4 font-bold tracking-wide uppercase';
+const NOW_PILL_SOLID_CLASS =
+  'bg-[color-mix(in_oklab,var(--primary)_75%,black)] text-white dark:bg-[color-mix(in_oklab,var(--primary)_75%,white)] dark:text-card';
+
+const getCellHighlight = (
+  now: TimetableNow | null | undefined,
+  dayKey: string,
+  slotKey: string
+): CellHighlight => {
+  if (now?.dayKey !== dayKey) {
+    return null;
+  }
+  if (now.currentSlotStart === slotKey) {
+    return 'now';
+  }
+  return now.nextSlotStart === slotKey ? 'next' : null;
 };
 
-function DayHeaderCell({ day, isEmpty, showBorder }: DayHeaderCellProps) {
+function NowFrame({
+  children,
+  highlight,
+}: {
+  children: ReactNode;
+  highlight: CellHighlight;
+}) {
+  const { t } = useTranslation();
+  if (!highlight) {
+    return children;
+  }
+
   return (
-    <div
-      className={cn(
-        'p-3 text-center',
-        showBorder && 'border-border border-r-2'
-      )}
-    >
+    <div className="flex h-full flex-col">
       <span
         className={cn(
-          'text-[11px] font-bold tracking-widest uppercase',
-          isEmpty ? 'text-muted-foreground/40' : 'text-foreground'
+          'relative z-[1] -mb-2 self-center',
+          NOW_PILL_CLASS,
+          highlight === 'now'
+            ? NOW_PILL_SOLID_CLASS
+            : cn('bg-card border-primary border', NOW_TEXT_CLASS)
         )}
       >
-        {day.label}
+        {highlight === 'now'
+          ? t('timetable.now.current')
+          : t('timetable.now.next')}
       </span>
+      <div
+        className={cn(
+          'min-h-0 flex-1 rounded-md outline-2 outline-offset-1',
+          highlight === 'now'
+            ? 'outline-primary'
+            : 'outline-primary/70 outline-dashed'
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }
 
-function TimeCell({ slot }: { slot: TimeSlot }) {
+type DayHeaderCellProps = {
+  day: DayColumn;
+  isEmpty: boolean;
+  isToday: boolean;
+  showBorder: boolean;
+};
+
+function DayHeaderCell({
+  day,
+  isEmpty,
+  isToday,
+  showBorder,
+}: DayHeaderCellProps) {
+  const { t } = useTranslation();
   return (
-    <div className="border-border bg-muted/30 flex flex-col items-center justify-center border-r py-2">
+    <div
+      className={cn(
+        'flex flex-col items-center gap-1 p-3 text-center',
+        showBorder && 'border-border border-r-2',
+        isToday && 'bg-primary/10'
+      )}
+      data-today={isToday || undefined}
+    >
+      <span
+        className={cn(
+          'text-[11px] font-bold tracking-widest uppercase',
+          isEmpty ? 'text-muted-foreground/40' : 'text-foreground',
+          isToday && NOW_TEXT_CLASS
+        )}
+      >
+        {day.label}
+      </span>
+      {isToday && (
+        <span className={cn(NOW_PILL_CLASS, NOW_PILL_SOLID_CLASS)}>
+          {t('timetable.now.today')}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function TimeCell({ isCurrent, slot }: { isCurrent: boolean; slot: TimeSlot }) {
+  return (
+    <div
+      className={cn(
+        'border-border flex flex-col items-center justify-center border-r py-2',
+        isCurrent ? 'bg-primary/10' : 'bg-muted/30'
+      )}
+    >
       <span className="text-muted-foreground text-[10px] font-medium">
         {slot.start.format('HH:mm')}
       </span>
-      <span className="text-muted-foreground text-xs font-bold">
+      <span
+        className={cn(
+          'text-xs font-bold',
+          isCurrent ? NOW_TEXT_CLASS : 'text-muted-foreground'
+        )}
+      >
         {slot.index}.
       </span>
       <span className="text-muted-foreground text-[10px] font-medium">
@@ -80,6 +173,7 @@ function TimeCell({ slot }: { slot: TimeSlot }) {
 
 type SplitLessonsProps = {
   borderClass: string;
+  highlight: CellHighlight;
   lessons: LessonItem[];
   onColorChange?: (subject: string, colorIndex: number) => void;
   selectedDivisionTags?: Set<string>;
@@ -91,6 +185,7 @@ type SplitLessonsProps = {
 
 function SplitLessons({
   borderClass,
+  highlight,
   lessons,
   onColorChange,
   selectedDivisionTags,
@@ -101,28 +196,30 @@ function SplitLessons({
 }: SplitLessonsProps) {
   return (
     <div className={cn('min-h-24 p-0.5', borderClass)}>
-      <div
-        className={cn(
-          'bg-muted h-full gap-0.5 overflow-hidden rounded-md',
-          getSplitGridClass(lessons.length)
-        )}
-      >
-        {lessons.map((lesson) => (
-          <LessonCard
-            emphasis={getLessonGroupEmphasis(
-              lesson,
-              selectedGroupIds,
-              selectedDivisionTags
-            )}
-            key={lesson.id}
-            lesson={lesson}
-            onColorChange={onColorChange}
-            overlays={overlays?.get(lesson.id)}
-            showCohorts={showCohorts}
-            userColors={userColors}
-          />
-        ))}
-      </div>
+      <NowFrame highlight={highlight}>
+        <div
+          className={cn(
+            'bg-muted h-full gap-0.5 overflow-hidden rounded-md',
+            getSplitGridClass(lessons.length)
+          )}
+        >
+          {lessons.map((lesson) => (
+            <LessonCard
+              emphasis={getLessonGroupEmphasis(
+                lesson,
+                selectedGroupIds,
+                selectedDivisionTags
+              )}
+              key={lesson.id}
+              lesson={lesson}
+              onColorChange={onColorChange}
+              overlays={overlays?.get(lesson.id)}
+              showCohorts={showCohorts}
+              userColors={userColors}
+            />
+          ))}
+        </div>
+      </NowFrame>
     </div>
   );
 }
@@ -134,6 +231,7 @@ type DayCellProps = {
   emptyDayKeys: Set<string>;
   grid: Map<string, GridCell>;
   groupDisplay: GroupDisplay;
+  highlight: CellHighlight;
   midSlot: number;
   noLessonsLabel: string;
   onColorChange?: (subject: string, colorIndex: number) => void;
@@ -152,6 +250,7 @@ function DayCell({
   emptyDayKeys,
   grid,
   groupDisplay,
+  highlight,
   midSlot,
   noLessonsLabel,
   onColorChange,
@@ -196,18 +295,20 @@ function DayCell({
   if (lessons.length === 1 && firstLesson) {
     return (
       <div className={cn('min-h-24 p-0.5', borderClass)}>
-        <LessonCard
-          emphasis={getLessonGroupEmphasis(
-            firstLesson,
-            selectedGroupIds,
-            selectedDivisionTags
-          )}
-          lesson={firstLesson}
-          onColorChange={onColorChange}
-          overlays={overlays?.get(firstLesson.id)}
-          showCohorts={showCohorts}
-          userColors={userColors}
-        />
+        <NowFrame highlight={highlight}>
+          <LessonCard
+            emphasis={getLessonGroupEmphasis(
+              firstLesson,
+              selectedGroupIds,
+              selectedDivisionTags
+            )}
+            lesson={firstLesson}
+            onColorChange={onColorChange}
+            overlays={overlays?.get(firstLesson.id)}
+            showCohorts={showCohorts}
+            userColors={userColors}
+          />
+        </NowFrame>
       </div>
     );
   }
@@ -215,6 +316,7 @@ function DayCell({
   return (
     <SplitLessons
       borderClass={borderClass}
+      highlight={highlight}
       lessons={lessons}
       onColorChange={onColorChange}
       overlays={overlays}
@@ -235,6 +337,7 @@ export function TimetableGrid({
   selectedDivisionTags,
   groupDisplay = 'none',
   overlays,
+  now,
 }: TimetableGridProps) {
   const { days, timeSlots, grid } = model;
   const { t } = useTranslation();
@@ -259,9 +362,34 @@ export function TimetableGrid({
     [days, timeSlots, grid]
   );
 
+  const todayKey = now?.dayKey ?? null;
+  const scrolledToToday = useRef(false);
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!todayKey || !container || scrolledToToday.current) {
+      return;
+    }
+    const column = container.querySelector<HTMLElement>('[data-today]');
+    if (!column) {
+      return;
+    }
+    scrolledToToday.current = true;
+    const visible = container.getBoundingClientRect();
+    const target = column.getBoundingClientRect();
+    if (
+      target.left < visible.left + TIME_COLUMN_WIDTH ||
+      target.right > visible.right
+    ) {
+      container.scrollBy({
+        behavior: 'smooth',
+        left: target.left - visible.left - TIME_COLUMN_WIDTH,
+      });
+    }
+  }, [todayKey, scrollRef]);
+
   const noLessonsLabel = t('timetable.noLessonsOnThisDay');
-  const colTemplate = `56px repeat(${days.length}, minmax(160px, 1fr))`;
-  const minWidth = `${56 + days.length * 160}px`;
+  const colTemplate = `${TIME_COLUMN_WIDTH}px repeat(${days.length}, minmax(160px, 1fr))`;
+  const minWidth = `${TIME_COLUMN_WIDTH + days.length * 160}px`;
   const midSlot = Math.floor(timeSlots.length / 2);
 
   return (
@@ -284,6 +412,7 @@ export function TimetableGrid({
             <DayHeaderCell
               day={day}
               isEmpty={emptyDayKeys.has(day.key)}
+              isToday={todayKey === day.key}
               key={day.key}
               showBorder={i < days.length - 1}
             />
@@ -304,21 +433,29 @@ export function TimetableGrid({
                 style={{ gridTemplateColumns: colTemplate }}
               >
                 {/* Time Cell */}
-                <TimeCell slot={slot} />
+                <TimeCell
+                  isCurrent={
+                    !!now && now.currentSlotStart === slot.start.format('HH:mm')
+                  }
+                  slot={slot}
+                />
 
                 {/* Day Cells */}
                 {days.map((day, i) => {
-                  const cellKey = `${day.key}-${slot.start.format('HH:mm')}`;
+                  const slotKey = slot.start.format('HH:mm');
+                  const cellKey = `${day.key}-${slotKey}`;
                   return (
                     <DayCell
-                      borderClass={
-                        i < days.length - 1 ? 'border-border border-r-2' : ''
-                      }
+                      borderClass={cn(
+                        i < days.length - 1 && 'border-border border-r-2',
+                        todayKey === day.key && 'bg-primary/5'
+                      )}
                       cellKey={cellKey}
                       day={day}
                       emptyDayKeys={emptyDayKeys}
                       grid={grid}
                       groupDisplay={groupDisplay}
+                      highlight={getCellHighlight(now, day.key, slotKey)}
                       key={cellKey}
                       midSlot={midSlot}
                       noLessonsLabel={noLessonsLabel}

@@ -359,7 +359,12 @@
     "substitutedBy": "Helyettes: {{name}}",
     "substitutingFor": "Helyettesít: {{name}}",
     "movedTo": "Áthelyezve ide: {{target}}",
-    "movedHereFrom": "Áthelyezve ide innen: {{target}}"
+    "movedHereFrom": "Áthelyezve ide innen: {{target}}",
+    "now": {
+      "today": "Ma",
+      "current": "Most",
+      "next": "Következő"
+    }
   },
   "common": {
     "cancel": "Mégsem",

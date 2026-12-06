@@ -377,7 +377,12 @@
     "substitutedBy": "Substitute: {{name}}",
     "substitutingFor": "Substituting for: {{name}}",
     "movedTo": "Moved to {{target}}",
-    "movedHereFrom": "Moved here from {{target}}"
+    "movedHereFrom": "Moved here from {{target}}",
+    "now": {
+      "today": "Today",
+      "current": "Now",
+      "next": "Next"
+    }
   },
   "navigation": {
     "title": "Navigation",
