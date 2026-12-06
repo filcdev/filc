@@ -25,6 +25,11 @@ import {
   getSchoolWeekDates,
   type LessonOverlayLookup,
 } from '@/components/timetable/lesson-overlay';
+import {
+  getTimetableNow,
+  isAttendedLesson,
+  type TimetableNow,
+} from '@/components/timetable/now';
 import { PrintDialog } from '@/components/timetable/print-dialog';
 import { TimetableCardView } from '@/components/timetable/secondary';
 import type { SecondaryTimetableHeader } from '@/components/timetable/secondary/types';
@@ -54,6 +59,7 @@ import {
   useTimetables,
   useTimetableUserSettings,
 } from '@/hooks/timetable-public';
+import { useNow } from '@/hooks/use-now';
 import { useTimetableView } from '@/hooks/use-timetable-view';
 import { Route } from '@/routes/_public/index';
 import { formatIsoDateOnly, parseDateOnly } from '@/utils/date-locale';
@@ -158,6 +164,7 @@ type TimetableGridRender = {
   model: TimetableViewModel;
   handleColorChange?: (subject: string, colorIndex: number) => void;
   isAuthenticated: boolean;
+  now: TimetableNow | null;
   overlays: LessonOverlayLookup;
   selectedDivisionTags: Set<string>;
   selectedGroupIds: Set<string>;
@@ -183,6 +190,7 @@ const renderTimetableBody = (
       activeFilter={grid.activeFilter}
       groupDisplay={grid.groupDisplay}
       model={grid.model}
+      now={grid.now}
       onColorChange={grid.isAuthenticated ? grid.handleColorChange : undefined}
       overlays={grid.overlays}
       selectedDivisionTags={grid.selectedDivisionTags}
@@ -803,6 +811,36 @@ function useTimetablePageData() {
     [displayLessons, groupDisplay, selectedGroupIds, selectedDivisionTags]
   );
 
+  const now = useNow();
+  const extraLessonIds = useMemo(
+    () => new Set(overlayExtras.lessons.map((lesson) => lesson.id)),
+    [overlayExtras.lessons]
+  );
+  const attends = useCallback(
+    (lesson: LessonItem) =>
+      isAttendedLesson(lesson, {
+        extraLessonIds,
+        groupDisplay,
+        overlays: lessonOverlays,
+        selectedDivisionTags,
+        selectedGroupIds,
+      }),
+    [
+      extraLessonIds,
+      groupDisplay,
+      lessonOverlays,
+      selectedDivisionTags,
+      selectedGroupIds,
+    ]
+  );
+  const timetableNow = useMemo(
+    () =>
+      now
+        ? getTimetableNow({ attends, model: overlayModel, now, weekDates })
+        : null,
+    [now, attends, overlayModel, weekDates]
+  );
+
   // Secondary (paper-like) view: the class code shown in the corner cell.
   // The view itself is a preference (see the Appearance settings pane), kept in
   // a cookie so it applies before the first paint.
@@ -895,6 +933,7 @@ function useTimetablePageData() {
     lessonOverlays,
     overlayModel,
     periods: (periodsQuery.data ?? []) as PeriodItem[],
+    timetableNow,
     selectedDate,
     selectedDivisionTags,
     selectedGroupIds,
@@ -934,6 +973,7 @@ export function TimetableView() {
     lessonCount,
     overlayModel,
     periods,
+    timetableNow,
     selectedDate,
     selectedDivisionTags,
     selectedGroupIds,
@@ -971,6 +1011,7 @@ export function TimetableView() {
       handleColorChange,
       isAuthenticated,
       model: overlayModel,
+      now: timetableNow,
       overlays: lessonOverlays,
       selectedDivisionTags,
       selectedGroupIds,
