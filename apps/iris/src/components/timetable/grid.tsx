@@ -43,11 +43,11 @@ const TIME_COLUMN_WIDTH = 56;
 type CellHighlight = 'now' | 'next' | null;
 
 const NOW_TEXT_CLASS =
-  'text-[color-mix(in_oklab,var(--primary)_70%,black)] dark:text-primary';
+  'text-[color-mix(in_oklab,var(--primary)_70%,black)] dark:text-[color-mix(in_oklab,var(--primary)_75%,white)]';
 const NOW_PILL_CLASS =
   'rounded-full px-1.5 text-[10px] leading-4 font-bold tracking-wide uppercase';
 const NOW_PILL_SOLID_CLASS =
-  'bg-[color-mix(in_oklab,var(--primary)_75%,black)] text-white dark:bg-primary dark:text-primary-foreground';
+  'bg-[color-mix(in_oklab,var(--primary)_75%,black)] text-white dark:bg-[color-mix(in_oklab,var(--primary)_75%,white)] dark:text-card';
 
 const getCellHighlight = (
   now: TimetableNow | null | undefined,
