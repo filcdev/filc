@@ -214,7 +214,7 @@ export const GridCard = memo(function GridCard({
           {noTeacher ? noTeacherLabel : teacher || '—'}
         </span>
         {room ? (
-          <span className="text-muted-foreground min-w-0 truncate">{room}</span>
+          <span className="text-muted-foreground shrink-0">{room}</span>
         ) : null}
       </span>
       {noRoom ? <span className="sr-only">{noRoomLabel}</span> : null}

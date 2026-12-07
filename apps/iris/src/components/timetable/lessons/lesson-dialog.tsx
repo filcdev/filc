@@ -723,7 +723,7 @@ export function LessonDialog({
               type="submit"
             >
               {pending ? <Spinner className="size-4" /> : null}
-              {t('save', 'Save')}
+              {t('common.save')}
             </Button>
           </div>
         </DialogFooter>

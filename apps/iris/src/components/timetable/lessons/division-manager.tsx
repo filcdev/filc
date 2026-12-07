@@ -73,7 +73,7 @@ function DivisionRow({
         />
         <IconButton
           className=""
-          label={t('save', 'Save')}
+          label={t('common.save')}
           onClick={() =>
             onSave(
               name.trim(),

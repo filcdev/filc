@@ -39,8 +39,9 @@ import {
   useUpdateConstraint,
 } from '@/hooks/timetable-relations';
 
+import { MultiSelect } from '../lessons/multi-select';
 import { scopeOptions } from './helpers';
-import { MultiSelect, ParamFields } from './params-fields';
+import { ParamFields } from './params-fields';
 
 type RelationDialogProps = {
   item?: ConstraintItem | null;

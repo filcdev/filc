@@ -235,7 +235,7 @@ function TimetableEditor({
   const [statisticsOpen, setStatisticsOpen] = useState(false);
   const [generateOpen, setGenerateOpen] = useState(false);
   const [previewRunId, setPreviewRunId] = useState<string | null>(null);
-  const [panelHeight, setPanelHeight] = useState(200);
+  const [panelHeight, setPanelHeight] = useState(112);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [activeViolation, setActiveViolation] = useState<{
     key: string;
@@ -1032,7 +1032,7 @@ function TimetableEditor({
     (event: React.PointerEvent) => {
       event.preventDefault();
       const startY = event.clientY;
-      const startHeight = panelCollapsed ? 200 : panelHeight;
+      const startHeight = panelCollapsed ? 112 : panelHeight;
       setPanelCollapsed(false);
       const move = (pointer: PointerEvent) => {
         setPanelHeight(

@@ -1,75 +1,14 @@
 import type { ConstraintKind } from '@filcdev/timetable';
 import { PARAM_RULES } from '@filcdev/timetable/constraints/kinds';
-import { Checkbox } from '@filcdev/ui/components/checkbox';
 import { Combobox } from '@filcdev/ui/components/combobox';
 import { Input } from '@filcdev/ui/components/input';
 import { Label } from '@filcdev/ui/components/label';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ConstraintReference } from '@/hooks/timetable-relations';
 
+import { MultiSelect } from '../lessons/multi-select';
 import { subjectLabel } from './helpers';
-
-type MultiSelectProps = {
-  emptyMessage: string;
-  onChange: (value: string[]) => void;
-  options: { label: string; value: string }[];
-  value: string[];
-};
-
-/** A searchable checkbox list; the relation scopes and id arrays use it. */
-export function MultiSelect({
-  emptyMessage,
-  onChange,
-  options,
-  value,
-}: MultiSelectProps) {
-  const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-
-  const term = search.trim().toLowerCase();
-  const filtered = term
-    ? options.filter((option) => option.label.toLowerCase().includes(term))
-    : options;
-
-  const toggle = (id: string, checked: boolean) => {
-    onChange(
-      checked ? [...value, id] : value.filter((current) => current !== id)
-    );
-  };
-
-  return (
-    <div className="space-y-2">
-      <Input
-        className="h-8"
-        onChange={(event) => setSearch(event.target.value)}
-        placeholder={t('search')}
-        value={search}
-      />
-      <div className="max-h-40 overflow-y-auto border p-1">
-        {filtered.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{emptyMessage}</p>
-        ) : (
-          filtered.map((option) => (
-            <label
-              className="flex cursor-pointer items-center gap-2 py-1 text-sm"
-              key={option.value}
-            >
-              <Checkbox
-                checked={value.includes(option.value)}
-                onCheckedChange={(checked) =>
-                  toggle(option.value, checked === true)
-                }
-              />
-              <span className="truncate">{option.label}</span>
-            </label>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
 
 type ParamFieldsProps = {
   kind: ConstraintKind;

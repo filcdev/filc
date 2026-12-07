@@ -55,7 +55,7 @@ type Editing = { key: string; value: string };
 
 /** Fixed pixel widths: `table-fixed` keeps the columns honest and scrollable. */
 const SUBJECT_WIDTH = 224;
-const COHORT_WIDTH = 88;
+const COHORT_WIDTH = 104;
 const TOTAL_WIDTH = 48;
 
 type LessonGridProps = {
@@ -143,7 +143,8 @@ function CellContent({
         ) : null}
         {group ? (
           <span className="text-muted-foreground min-w-0 truncate">
-            {group.name.split(' ')[0]?.replace(/\.$/, '') ?? group.name}
+            {/* Group names carry their class ("11.A gy1"); the column is the class. */}
+            {group.name.split(' ').at(-1) ?? group.name}
           </span>
         ) : null}
         {teacher ? (
