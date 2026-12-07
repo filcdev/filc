@@ -50,7 +50,7 @@ const REVIEW_SCHEMA = {
 
 const MODEL = 'opencode-go/deepseek-v4.1-flash#low';
 
-const STATE = `M1–M3 and the lifecycle are committed and green. The editor opens a seeded draft ('asc-full-week', 751 requirements, 1783 placements), drags, saves with a lock, undoes, compares and prints. Time-off, all 30 relations, settings/bells, statistics and the verification panel work. The generator surface exists in the contract as INTERNAL stubs: generation.start/cancel/apply/progress and the test endpoint. packages/timetable/src/generator exports stubs. The committed fixture packages/timetable/test/fixtures/asc-full-week.json is the benchmark input.`;
+const STATE = `M1–M3 and the lifecycle are committed and green. The editor opens a seeded draft ('asc-full-week', 663 requirements, 1625 placements), drags, saves with a lock, undoes, compares and prints. Time-off, all 30 relations, settings/bells, statistics and the verification panel work. The generator surface exists in the contract as INTERNAL stubs: generation.start/cancel/apply/progress and the test endpoint. packages/timetable/src/generator exports stubs. The committed fixture packages/timetable/test/fixtures/asc-full-week.json is the benchmark input.`;
 
 const RULES = `Follow AGENTS.md. No new dependencies. Never hand-edit generated files. Do not run git, bun install, bun fmt or repo-wide gates; package-local lint/typecheck/tests only. Read with offset/limit. If the spec contradicts the code, stop and report.`;
 
