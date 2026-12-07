@@ -1121,7 +1121,8 @@
     "saving": "Mentés...",
     "yes": "Igen",
     "showPassword": "Jelszó megjelenítése",
-    "hidePassword": "Jelszó elrejtése"
+    "hidePassword": "Jelszó elrejtése",
+    "dateRange": "Dátumtartomány"
   },
   "navigation": {
     "title": "Navigáció",

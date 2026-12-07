@@ -9,6 +9,7 @@ import { cn } from '@filcdev/ui/lib/utils';
 import dayjs from 'dayjs';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type DateRangeValue = {
   from?: Date;
@@ -21,11 +22,12 @@ type DateRangePickerProps = {
 };
 
 export function DateRangePicker({ onChange, value }: DateRangePickerProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
   const getRangeLabel = () => {
     if (!value.from) {
-      return 'Date range';
+      return t('common.dateRange');
     }
     if (!value.to) {
       return dayjs(value.from).format('YYYY-MM-DD');

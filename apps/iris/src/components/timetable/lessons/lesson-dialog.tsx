@@ -713,7 +713,7 @@ export function LessonDialog({
               type="button"
               variant="outline"
             >
-              {t('cancel', 'Cancel')}
+              {t('common.cancel')}
             </Button>
             <Button
               className="h-8"

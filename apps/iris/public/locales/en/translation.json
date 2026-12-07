@@ -72,7 +72,8 @@
     "saving": "Saving...",
     "yes": "Yes",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "dateRange": "Date range"
   },
   "login": {
     "byContinuing": "By continuing, you agree to our"
