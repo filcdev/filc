@@ -629,6 +629,13 @@ async function stepRequirements(
     existing = [];
   }
 
+  // Cards with no subject are legacy placeholders: they carry no curriculum
+  // and would collide with real lessons, so "dropped" means deleted here.
+  const placeholders = await tx
+    .delete(lesson)
+    .where(and(eq(lesson.timetableId, publishedId), isNull(lesson.subjectId)))
+    .returning({ id: lesson.id });
+
   const cards = await tx
     .select()
     .from(lesson)
@@ -666,7 +673,7 @@ async function stepRequirements(
   );
 
   const input: RequirementCard[] = [];
-  let cardsDropped = 0;
+  let cardsDropped = placeholders.length;
   for (const card of cards) {
     const cohortIds = cohortIdsByCard.get(card.id) ?? [];
     if (!card.subjectId || cohortIds.length === 0) {
@@ -890,13 +897,19 @@ async function assertAndReport(
     .from(cohortTimetableMtm)
     .where(eq(cohortTimetableMtm.timetableId, publishedId));
   const linked = new Set(links.map((row) => row.cohortId));
-  const notLinked = cohorts.filter((row) => !linked.has(row.id));
+  // A cohort on another timetable (a draft or an archived year) legitimately
+  // has no row here; only the published timetable's own cohorts must be linked.
+  const publishedCohorts = await tx
+    .selectDistinct({ cohortId: lessonCohortMTM.cohortId })
+    .from(lessonCohortMTM)
+    .innerJoin(lesson, eq(lesson.id, lessonCohortMTM.lessonId))
+    .where(eq(lesson.timetableId, publishedId));
+  const notLinked = publishedCohorts
+    .map((row) => row.cohortId)
+    .filter((id) => !linked.has(id));
   assertions.push({
-    detail:
-      notLinked.length > 0
-        ? notLinked.map((row) => row.id).join(', ')
-        : undefined,
-    name: 'every cohort is linked to the published timetable',
+    detail: notLinked.length > 0 ? notLinked.join(', ') : undefined,
+    name: 'every cohort in the published timetable is linked',
     ok: notLinked.length === 0,
   });
 

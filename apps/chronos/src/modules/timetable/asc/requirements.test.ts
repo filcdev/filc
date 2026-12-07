@@ -85,3 +85,29 @@ describe('deriveRequirements', () => {
     expect(result.suspicious).toEqual([]);
   });
 });
+
+describe('co-taught rows', () => {
+  test('one lesson exported per teacher collapses to one requirement', () => {
+    const result = deriveRequirements([
+      card({ dayIndex: 0, id: 't1', periodNumber: 1, teacherIds: ['T1'] }),
+      card({ dayIndex: 0, id: 't2', periodNumber: 1, teacherIds: ['T2'] }),
+    ]);
+
+    expect(result.requirements).toHaveLength(1);
+    expect(result.requirements[0]?.teacherIds).toEqual(['T1', 'T2']);
+    expect(result.requirements[0]?.blockLengths).toEqual([1]);
+    expect(result.requirements[0]?.cardIds).toEqual(['t1', 't2']);
+  });
+
+  test('two rows of the same teacher at one slot stay separate', () => {
+    const result = deriveRequirements([
+      card({ dayIndex: 0, id: 'a', periodNumber: 1, teacherIds: ['T1'] }),
+      card({ dayIndex: 0, id: 'b', periodNumber: 1, teacherIds: ['T1'] }),
+    ]);
+
+    expect(result.requirements).toHaveLength(1);
+    expect(
+      result.duplicatesDropped + (result.requirements[0]?.cardIds.length ?? 0)
+    ).toBe(2);
+  });
+});

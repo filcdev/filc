@@ -67,7 +67,67 @@ function indexById<T extends { id: Id }>(items: readonly T[]): Map<Id, T> {
   return new Map(items.map((item) => [item.id, item]));
 }
 
+/**
+ * aSc exports one row per teacher for a co-taught lesson. Rows that share the
+ * subject, classes, groups, slot and week and have disjoint teachers are one
+ * placement; identical rows with the same teacher stay separate and clash.
+ */
+function mergeCoTaught(placements: readonly Placement[]): readonly Placement[] {
+  const buckets = new Map<string, Placement[]>();
+  for (const placement of placements) {
+    if (placement.subjectId === null) {
+      buckets.set(`id:${placement.id}`, [placement]);
+      continue;
+    }
+    const key = JSON.stringify([
+      placement.subjectId,
+      [...new Set(placement.cohortIds)].sort(),
+      [...new Set(placement.groupIds)].sort(),
+      placement.dayDefinitionId,
+      placement.periodId,
+      placement.weekDefinitionId,
+    ]);
+    const bucket = buckets.get(key);
+    if (bucket) {
+      bucket.push(placement);
+    } else {
+      buckets.set(key, [placement]);
+    }
+  }
+
+  const merged: Placement[] = [];
+  for (const bucket of buckets.values()) {
+    const clusters: Placement[] = [];
+    for (const placement of bucket) {
+      const target = clusters.find(
+        (cluster) =>
+          cluster.teacherIds.length > 0 &&
+          placement.teacherIds.length > 0 &&
+          cluster.teacherIds.every((id) => !placement.teacherIds.includes(id))
+      );
+      if (!target) {
+        clusters.push(placement);
+        continue;
+      }
+      const index = clusters.indexOf(target);
+      clusters[index] = {
+        ...target,
+        classroomIds: [
+          ...new Set([...target.classroomIds, ...placement.classroomIds]),
+        ],
+        requirementId: target.requirementId ?? placement.requirementId,
+        teacherIds: [
+          ...new Set([...target.teacherIds, ...placement.teacherIds]),
+        ],
+      };
+    }
+    merged.push(...clusters);
+  }
+  return merged;
+}
+
 export function buildModel(input: ModelInput): TimetableModel {
+  const inputPlacements = mergeCoTaught(input.placements);
   const cohorts = indexById(input.cohorts);
   const divisions = indexById(input.divisions);
   const groups = indexById(input.groups);
@@ -110,7 +170,7 @@ export function buildModel(input: ModelInput): TimetableModel {
   const latestByCohort = new Map<Id, number>();
   const periodNumberById = new Map(periods.map((p) => [p.id, p.period]));
 
-  for (const placement of input.placements) {
+  for (const placement of inputPlacements) {
     const period = periodNumberById.get(placement.periodId);
     if (period === undefined) {
       continue;
@@ -180,7 +240,7 @@ export function buildModel(input: ModelInput): TimetableModel {
     periods,
     weeks,
     requirements,
-    placements: input.placements,
+    placements: inputPlacements,
     timeOff: input.timeOff,
     constraints: input.constraints,
     longBreakMinutes: input.settings?.longBreakMinutes ?? 15,

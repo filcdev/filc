@@ -7,6 +7,8 @@
 import type { Id } from '@filcdev/timetable';
 
 export type RequirementCard = {
+  /** The lesson rows this card was collapsed from (aSc writes one per teacher). */
+  cardIds?: readonly Id[];
   classroomIds: readonly Id[];
   cohortIds: readonly Id[];
   dayIndex: number;
@@ -68,7 +70,46 @@ export function deriveRequirements(
   const unique = new Map<string, RequirementCard>();
   let duplicatesDropped = 0;
 
+  // One aSc lesson exports one row per teacher. Collapse rows that share the
+  // slot, subject, classes and groups and have disjoint teachers, so the load
+  // counts the slot once and the requirement carries every teacher.
+  const slotKey = (card: RequirementCard): string =>
+    JSON.stringify([
+      card.schoolYear,
+      card.subjectId,
+      card.weekDefinitionId,
+      sorted(card.cohortIds),
+      sorted(card.groupIds),
+      card.dayIndex,
+      card.periodNumber,
+    ]);
+  const collapsed = new Map<string, RequirementCard>();
   for (const card of cards) {
+    const key = slotKey(card);
+    const existing = collapsed.get(key);
+    if (!existing) {
+      collapsed.set(key, { ...card, cardIds: [card.id] });
+      continue;
+    }
+    const coTaught =
+      existing.teacherIds.length > 0 &&
+      card.teacherIds.length > 0 &&
+      existing.teacherIds.every((id) => !card.teacherIds.includes(id));
+    if (!coTaught) {
+      collapsed.set(`${key}|${card.id}`, { ...card, cardIds: [card.id] });
+      continue;
+    }
+    collapsed.set(key, {
+      ...existing,
+      cardIds: [...(existing.cardIds ?? [existing.id]), card.id],
+      classroomIds: [
+        ...new Set([...existing.classroomIds, ...card.classroomIds]),
+      ],
+      teacherIds: [...new Set([...existing.teacherIds, ...card.teacherIds])],
+    });
+  }
+
+  for (const card of collapsed.values()) {
     const key = cardKey(card);
     if (unique.has(key)) {
       duplicatesDropped += 1;
@@ -133,7 +174,7 @@ export function deriveRequirements(
     const requirement: DerivedRequirement = {
       allowedClassroomIds,
       blockLengths,
-      cardIds: group.map((card) => card.id),
+      cardIds: group.flatMap((card) => card.cardIds ?? [card.id]),
       cohortIds: sorted(first.cohortIds),
       groupIds: sorted(first.groupIds),
       schoolYear: first.schoolYear,

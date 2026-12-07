@@ -11,6 +11,7 @@ import {
   PERIOD,
   requirement,
   ROOM,
+  SUBJECT,
   TEACHER,
 } from './helpers';
 
@@ -182,5 +183,39 @@ describe('clash.cohort', () => {
 
   test('cards without groups clash', () => {
     expect(clashes(split([], []), 'clash.cohort')).toHaveLength(1);
+  });
+});
+
+describe('co-taught cards', () => {
+  test('rows of one lesson with disjoint teachers are one placement', () => {
+    const req = requirement({ id: 'r1' });
+    const model = mini({
+      requirements: [req],
+      placements: [
+        { ...card('c1', req, DAY.mon, PERIOD.p1), teacherIds: [TEACHER.one] },
+        { ...card('c2', req, DAY.mon, PERIOD.p1), teacherIds: [TEACHER.two] },
+      ],
+    });
+    expect(model.placements).toHaveLength(1);
+    expect(model.placements[0]?.teacherIds).toEqual([TEACHER.one, TEACHER.two]);
+    expect(clashes(model, 'clash.teacher')).toHaveLength(0);
+    expect(clashes(model, 'clash.cohort')).toHaveLength(0);
+  });
+
+  test('the same teacher in two different lessons at one slot clashes', () => {
+    const first = requirement({ id: 'r1', subjectId: SUBJECT.math });
+    const second = requirement({ id: 'r2', subjectId: SUBJECT.physics });
+    const model = mini({
+      requirements: [first, second],
+      placements: [
+        { ...card('c1', first, DAY.mon, PERIOD.p1), teacherIds: [TEACHER.one] },
+        {
+          ...card('c2', second, DAY.mon, PERIOD.p1),
+          teacherIds: [TEACHER.one],
+        },
+      ],
+    });
+    expect(model.placements).toHaveLength(2);
+    expect(clashes(model, 'clash.teacher')).toHaveLength(1);
   });
 });
