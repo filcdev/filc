@@ -1107,7 +1107,10 @@ function TimetableEditor({
     <div className="bg-background relative flex h-full min-h-0 flex-col overflow-hidden">
       <div className="border-border flex h-9 shrink-0 items-center gap-1.5 border-b px-2">
         <div className="flex min-w-0 items-center gap-2">
-          <h1 className="max-w-56 truncate text-sm font-semibold">
+          <h1
+            className="max-w-56 truncate text-sm font-semibold"
+            title={payload.timetable.name}
+          >
             {payload.timetable.name}
           </h1>
           <span className="text-muted-foreground hidden text-[11px] xl:inline">
