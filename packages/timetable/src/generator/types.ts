@@ -10,6 +10,12 @@ export type GenerationSubset = {
   subjectIds?: readonly string[];
 };
 
+export type GenerationProgress = {
+  generation: number;
+  bestFitness: number;
+  progressPercent: number;
+};
+
 export type GeneratorOptions = {
   mode: GenerationMode;
   subset: GenerationSubset;
@@ -24,6 +30,8 @@ export type GeneratorOptions = {
   fixedPlacements?: readonly Placement[];
   now?: () => number;
   signal?: AbortSignal;
+  /** Cheap, throttled progress hook; never called more than every 10 generations. */
+  onProgress?: (progress: GenerationProgress) => void;
 };
 
 export type UnplacedReason = {

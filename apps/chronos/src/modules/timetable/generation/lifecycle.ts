@@ -224,8 +224,6 @@ export const cancel = base.timetable.generation.cancel
     }
 
     if (run.status === 'queued' || run.status === 'running') {
-      abortActiveRun(run.id);
-
       const [cancelled] = await db
         .update(generationRun)
         .set({ finishedAt: new Date(), status: 'cancelled' })
@@ -236,6 +234,12 @@ export const cancel = base.timetable.generation.cancel
           )
         )
         .returning();
+
+      // Mark the row first: a worker that finishes in between can then only
+      // store its result on the already-cancelled row.
+      if (cancelled) {
+        abortActiveRun(run.id);
+      }
 
       logger.info('generation run cancelled', {
         requestId: context.requestId,

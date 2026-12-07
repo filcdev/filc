@@ -35,6 +35,7 @@ import {
   Printer,
   Redo2,
   Save,
+  Sparkles,
   Undo2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -49,6 +50,12 @@ import {
   usePlacementHistory,
   useSavePlacements,
 } from '@/hooks/timetable-editor';
+import {
+  type GenerationRun,
+  useApplyGeneration,
+  useGenerationResult,
+  useGenerationRun,
+} from '@/hooks/timetable-generation';
 import { useUnsavedChangesBlocker } from '@/hooks/use-blocker';
 import { useHasPermission } from '@/hooks/use-has-permission';
 import { sortCohorts } from '@/utils/cohort';
@@ -68,9 +75,11 @@ import {
   nextMissingBlock,
   pendingPlacementChanges,
   placementDiff,
+  previewPlacements,
   unplacedBlocks,
   useEditorViewState,
 } from './editor-store';
+import { GenerationPreviewBar } from './generation-preview-bar';
 import { RelatedStrip } from './related-strip';
 import { type GridFocus, TimetableGrid } from './timetable-grid';
 import { type ActiveDrag, type DropResult, useCardDnd } from './use-card-dnd';
@@ -106,6 +115,10 @@ const loadPrintDialog = () =>
 const loadStatisticsDialog = () =>
   import('../statistics-dialog').then((module) => ({
     default: module.StatisticsDialog,
+  }));
+const loadGenerateDialog = () =>
+  import('./generate-dialog').then((module) => ({
+    default: module.GenerateDialog,
   }));
 
 export function TimetablePage({ timetableId }: TimetablePageProps) {
@@ -220,6 +233,8 @@ function TimetableEditor({
   const [compareOn, setCompareOn] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [statisticsOpen, setStatisticsOpen] = useState(false);
+  const [generateOpen, setGenerateOpen] = useState(false);
+  const [previewRunId, setPreviewRunId] = useState<string | null>(null);
   const [panelHeight, setPanelHeight] = useState(200);
   const [panelCollapsed, setPanelCollapsed] = useState(false);
   const [activeViolation, setActiveViolation] = useState<{
@@ -235,14 +250,34 @@ function TimetableEditor({
     setFocus(null);
   }, [applySelection, loadHistory, payload]);
 
+  const previewRunQuery = useGenerationRun(previewRunId);
+  const previewResultQuery = useGenerationResult(
+    previewRunId,
+    previewRunQuery.data?.status === 'done'
+  );
+  const preview = useMemo(() => {
+    const run = previewRunQuery.data;
+    const result = previewResultQuery.data;
+    if (!previewRunId || !run || run.status !== 'done' || !result) {
+      return null;
+    }
+    return {
+      placements: previewPlacements(placements, result.placements),
+      runId: previewRunId,
+    };
+  }, [placements, previewResultQuery.data, previewRunId, previewRunQuery.data]);
+  const previewing = previewRunId !== null;
+  // The grid shows the run over the draft; the draft itself is untouched.
+  const shownPlacements = preview?.placements ?? placements;
+
   // One pass per placements change: model, violations and both indexes.
   const derived = useMemo(() => {
-    const model = buildModel({ ...payload, placements });
+    const model = buildModel({ ...payload, placements: shownPlacements });
     const violations = evaluate(model);
     const diagnostics = diagnose(model);
     const indexes = buildViolationIndexes(model, violations);
     return { diagnostics, indexes, model, violations };
-  }, [payload, placements]);
+  }, [payload, shownPlacements]);
   const { diagnostics, indexes, model, violations } = derived;
 
   const cohorts = useMemo(
@@ -321,6 +356,23 @@ function TimetableEditor({
       setAnnouncement(t('timetable.timetable.toolbar.saved'));
     },
   });
+  const applyGeneration = useApplyGeneration({
+    onSaved: () => {
+      setPreviewRunId(null);
+      void onReload();
+    },
+    onStale: () => {
+      setPreviewRunId(null);
+      setConflictOpen(true);
+    },
+  });
+  const openPreview = useCallback((run: GenerationRun) => {
+    if (run.status !== 'done') {
+      return;
+    }
+    setPreviewRunId(run.id);
+    setGenerateOpen(false);
+  }, []);
   useUnsavedChangesBlocker(pendingChanges.length > 0);
 
   const focusPlacement = useCallback(
@@ -393,7 +445,7 @@ function TimetableEditor({
 
   const applyDrop = useCallback(
     async (result: DropResult) => {
-      if (readOnly) {
+      if (readOnly || previewing) {
         return;
       }
       if (result.type === 'remove') {
@@ -605,6 +657,7 @@ function TimetableEditor({
       model,
       periodIndex,
       placements,
+      previewing,
       readOnly,
       removePlacements,
       selectedCohortId,
@@ -618,7 +671,7 @@ function TimetableEditor({
 
   const beginCardDrag = useCallback(
     (event: React.PointerEvent, placementId: string) => {
-      if (readOnly) {
+      if (readOnly || previewing) {
         return;
       }
       const card = cardByPlacement.get(placementId);
@@ -638,12 +691,12 @@ function TimetableEditor({
         sourceStartIndex: periodIndex.get(first.periodId) ?? null,
       });
     },
-    [beginDrag, cardByPlacement, model, periodIndex, readOnly]
+    [beginDrag, cardByPlacement, model, periodIndex, previewing, readOnly]
   );
 
   const beginChipDrag = useCallback(
     (event: React.PointerEvent, chip: (typeof chips)[number]) => {
-      if (readOnly) {
+      if (readOnly || previewing) {
         return;
       }
       setSelectedRequirementId(chip.requirementId);
@@ -658,7 +711,7 @@ function TimetableEditor({
         sourceStartIndex: null,
       });
     },
-    [beginDrag, readOnly]
+    [beginDrag, previewing, readOnly]
   );
 
   const selectCard = useCallback(
@@ -692,7 +745,7 @@ function TimetableEditor({
 
   const openCardMenu = useCallback(
     (event: React.MouseEvent, placementId: string) => {
-      if (readOnly) {
+      if (readOnly || previewing) {
         return;
       }
       const card = cardByPlacement.get(placementId);
@@ -700,12 +753,12 @@ function TimetableEditor({
         setCardMenu({ card, x: event.clientX, y: event.clientY });
       }
     },
-    [cardByPlacement, readOnly]
+    [cardByPlacement, previewing, readOnly]
   );
 
   const openCellMenu = useCallback(
     (event: React.MouseEvent, dayId: string, periodId: string) => {
-      if (readOnly) {
+      if (readOnly || previewing) {
         return;
       }
       event.preventDefault();
@@ -716,7 +769,7 @@ function TimetableEditor({
         y: event.clientY,
       });
     },
-    [readOnly, targetWeekId]
+    [previewing, readOnly, targetWeekId]
   );
 
   const moveSelection = useCallback(
@@ -877,7 +930,14 @@ function TimetableEditor({
           return;
         }
       }
-      if (readOnly) {
+      if (event.key === 'F5') {
+        event.preventDefault();
+        if (!readOnly && !previewing && lock.status === 'held') {
+          setGenerateOpen(true);
+        }
+        return;
+      }
+      if (readOnly || previewing) {
         return;
       }
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
@@ -921,8 +981,10 @@ function TimetableEditor({
     return () => window.removeEventListener('keydown', handler);
   }, [
     applySelection,
+    lock.status,
     moveFocus,
     moveSelection,
+    previewing,
     readOnly,
     redo,
     removePlacements,
@@ -1150,6 +1212,17 @@ function TimetableEditor({
           </IconButton>
           <IconButton
             className="h-7 w-7"
+            disabled={readOnly || lock.status !== 'held'}
+            hint={`${t('timetable.timetable.generation.title')} · F5`}
+            label={t('timetable.timetable.generation.title')}
+            onClick={() => setGenerateOpen(true)}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <Sparkles />
+          </IconButton>
+          <IconButton
+            className="h-7 w-7"
             label={t('timetable.statistics.title')}
             onClick={() => setStatisticsOpen(true)}
             size="icon-sm"
@@ -1193,6 +1266,17 @@ function TimetableEditor({
             {t('timetable.timetable.lock.retry')}
           </Button>
         </div>
+      ) : null}
+
+      {previewRunId && previewRunQuery.data ? (
+        <GenerationPreviewBar
+          applying={applyGeneration.isPending}
+          onAccept={() => {
+            applyGeneration.mutate({ id: previewRunId });
+          }}
+          onDiscard={() => setPreviewRunId(null)}
+          run={previewRunQuery.data}
+        />
       ) : null}
 
       <RelatedStrip
@@ -1439,6 +1523,27 @@ function TimetableEditor({
           open
           timetableName={payload.timetable.name}
           week={week}
+        />
+      ) : null}
+
+      {generateOpen ? (
+        <Lazy
+          cohorts={cohorts.map((cohort) => ({
+            id: cohort.id,
+            name: cohort.name,
+          }))}
+          enabled={!readOnly && lock.status === 'held'}
+          load={loadGenerateDialog}
+          onOpenChange={setGenerateOpen}
+          onPreview={openPreview}
+          open
+          teachers={payload.teachers.map((teacher) => ({
+            id: teacher.id,
+            name:
+              `${teacher.firstName} ${teacher.lastName}`.trim() ||
+              teacher.short,
+          }))}
+          timetableId={payload.timetable.id}
         />
       ) : null}
 

@@ -3,7 +3,15 @@ import { describe, expect, test } from 'bun:test';
 import { evaluate } from '../src/evaluate';
 import { generate } from '../src/generator';
 import type { GenerationResult } from '../src/generator/types';
-import { card, DAY, mini, PERIOD, requirement, withWideBlock } from './helpers';
+import {
+  card,
+  constraint,
+  DAY,
+  mini,
+  PERIOD,
+  requirement,
+  withWideBlock,
+} from './helpers';
 
 function withoutElapsed(
   result: GenerationResult
@@ -201,14 +209,19 @@ describe('generator', () => {
     };
 
     const normal = generate(model, { ...options, mode: 'normal' });
+    // Repair takes the cards off the grid rather than leave a strict violation.
     expect(
       normal.violations.some((item) => item.code === 'subject.maxPerDay')
-    ).toBe(true);
+    ).toBe(false);
+    expect(
+      normal.violations.find((item) => item.code === 'unplaced')?.severity
+    ).toBe('hard');
 
     const draft = generate(model, { ...options, mode: 'draft' });
     expect(
       draft.violations.some((item) => item.code === 'subject.maxPerDay')
     ).toBe(false);
+    expect(draft.placed).toBe(2);
     expect(draft.relaxedConstraintIds).toEqual([]);
   });
 
@@ -230,6 +243,95 @@ describe('generator', () => {
     });
 
     expect(result.stoppedBy).toBe('cancel');
+  });
+
+  test('a locked card in a double block leaves the rest to generate', () => {
+    const double = requirement({ id: 'double', blockLengths: [2] });
+    const locked = card('locked-double', double, DAY.mon, PERIOD.p1, {
+      locked: true,
+    });
+    const model = withWideBlock({
+      requirements: [double],
+      placements: [locked],
+    });
+
+    const result = generate(model, {
+      mode: 'normal',
+      subset: {},
+      seed: 2024,
+      timeLimitMs: 10_000,
+      maxGenerations: 5,
+      populationSize: 8,
+      fixedPlacements: [locked],
+    });
+
+    expect(result.total).toBe(2);
+    expect(result.placed).toBe(2);
+    expect(result.unplacedReasons).toEqual([]);
+    expect(
+      result.placements.filter((item) => item.key.startsWith('double:'))
+    ).toHaveLength(1);
+    expect(
+      result.violations.filter((item) => item.severity === 'hard')
+    ).toHaveLength(0);
+  });
+
+  test('repair moves a structurally legal card that breaks a strict rule', () => {
+    const spread = requirement({ id: 'spread', blockLengths: [1, 1] });
+    const model = withWideBlock({
+      requirements: [spread],
+      constraints: [
+        constraint(
+          'subject.maxPerDay',
+          { max: 1 },
+          {
+            scopeIds: ['subject-math'],
+            scopeType: 'subject',
+            strict: true,
+          }
+        ),
+      ],
+    });
+
+    const result = generate(model, {
+      mode: 'normal',
+      subset: {},
+      seed: 2024,
+      timeLimitMs: 10_000,
+      maxGenerations: 6,
+      populationSize: 10,
+    });
+
+    expect(result.placed).toBe(2);
+    expect(
+      result.violations.filter((item) => item.severity === 'hard')
+    ).toHaveLength(0);
+  });
+
+  test('reports throttled progress while generations run', () => {
+    const model = withWideBlock({
+      requirements: [requirement({ id: 'progress', blockLengths: [1, 1] })],
+    });
+    const seen: { generation: number; progressPercent: number }[] = [];
+
+    generate(model, {
+      mode: 'normal',
+      subset: {},
+      seed: 2024,
+      timeLimitMs: 10_000,
+      maxGenerations: 20,
+      populationSize: 4,
+      onProgress: (progress) => seen.push(progress),
+    });
+
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.at(-1)?.generation).toBeGreaterThanOrEqual(10);
+    expect(
+      seen.every(
+        (progress) =>
+          progress.progressPercent > 0 && progress.progressPercent < 100
+      )
+    ).toBe(true);
   });
 
   test('unplaced blocks carry a reason and the missing count', () => {

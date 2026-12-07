@@ -913,6 +913,68 @@
         "onlySingle": "Csak egyes",
         "onlyNoTeacher": "Csak tanár nélküli"
       },
+      "generation": {
+        "title": "Órarend generálása",
+        "description": "A generátor a piszkozaton fut. Az előnézet elfogadásáig semmi nem változik.",
+        "modeLabel": "Mód",
+        "mode": {
+          "normal": "Normál — szigorú feltételekkel",
+          "draft": "Vázlat — kapcsolatok nélkül"
+        },
+        "complexityLabel": "Számításigény",
+        "complexity": {
+          "normal": "Normál (60 s)",
+          "large": "Nagy (5 perc)",
+          "max": "Maximum (20 perc)"
+        },
+        "complexityHint": {
+          "normal": "Körülbelül egy perc; elég a hét kitöltéséhez.",
+          "large": "Öt perc a jobb eredményért.",
+          "max": "Húsz perc a legjobb eredményért."
+        },
+        "scopeLabel": "Hatókör",
+        "scope": {
+          "all": "Egész iskola",
+          "class": "Osztály",
+          "teacher": "Tanár"
+        },
+        "test": "Teszt",
+        "testHint": "Rövid, 25 másodperces futás a kiválasztott hatókörön.",
+        "start": "Generálás",
+        "startError": "Nem sikerült elindítani a generálást.",
+        "cancelError": "Nem sikerült megszakítani a generálást.",
+        "applyError": "Nem sikerült alkalmazni a generálást.",
+        "applySuccess": "A generált órarend alkalmazva.",
+        "status": {
+          "queued": "Várakozik",
+          "running": "Fut",
+          "done": "Kész",
+          "failed": "Sikertelen",
+          "cancelled": "Megszakítva"
+        },
+        "progress": "Generálás állapota",
+        "placed": "Elhelyezve",
+        "hard": "Kemény hibák",
+        "bestFitness": "Legjobb pontszám",
+        "generation": "Generáció",
+        "error": "A futás sikertelen: {{error}}",
+        "reasons": {
+          "no-slot": "{{count}} hiányzik — nincs szabad hely",
+          "teacher-busy": "{{count}} hiányzik — a tanár foglalt",
+          "class-busy": "{{count}} hiányzik — az osztály foglalt",
+          "room": "{{count}} hiányzik — nincs terem",
+          "time-off": "{{count}} hiányzik — szabadidő",
+          "block": "{{count}} hiányzik — nem fér egy blokkba"
+        },
+        "cancel": "Megszakítás",
+        "preview": "Előnézet",
+        "again": "Új futás",
+        "previewTitle": "Előnézet — nincs alkalmazva",
+        "previewSummary": "{{placed}} / {{total}} kártya · {{hard}} kemény hiba",
+        "previewUnplaced": "{{count}} elhelyezetlen követelmény",
+        "accept": "Elfogadás",
+        "discard": "Elvetés"
+      },
       "status": {
         "cards": "{{count}} kártya",
         "hard": "{{count}} ütközés",

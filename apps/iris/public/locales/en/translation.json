@@ -932,6 +932,68 @@
         "onlySingle": "Only singles",
         "onlyNoTeacher": "Only without a teacher"
       },
+      "generation": {
+        "title": "Generate timetable",
+        "description": "Run the generator on the draft. Nothing changes until you accept the preview.",
+        "modeLabel": "Mode",
+        "mode": {
+          "normal": "Normal — strict constraints",
+          "draft": "Draft — ignore relations"
+        },
+        "complexityLabel": "Complexity",
+        "complexity": {
+          "normal": "Normal (60 s)",
+          "large": "Large (5 min)",
+          "max": "Max (20 min)"
+        },
+        "complexityHint": {
+          "normal": "About one minute; enough to fill the week.",
+          "large": "Five minutes for a tighter result.",
+          "max": "Twenty minutes for the best result."
+        },
+        "scopeLabel": "Scope",
+        "scope": {
+          "all": "Whole school",
+          "class": "Class",
+          "teacher": "Teacher"
+        },
+        "test": "Test",
+        "testHint": "A short 25 s run on the selected scope.",
+        "start": "Generate",
+        "startError": "Could not start the generation.",
+        "cancelError": "Could not cancel the generation.",
+        "applyError": "Could not apply the generation.",
+        "applySuccess": "The generated timetable was applied.",
+        "status": {
+          "queued": "Queued",
+          "running": "Running",
+          "done": "Done",
+          "failed": "Failed",
+          "cancelled": "Cancelled"
+        },
+        "progress": "Generation progress",
+        "placed": "Placed",
+        "hard": "Hard violations",
+        "bestFitness": "Best fitness",
+        "generation": "Generation",
+        "error": "The run failed: {{error}}",
+        "reasons": {
+          "no-slot": "{{count}} missing — no free slot",
+          "teacher-busy": "{{count}} missing — teacher busy",
+          "class-busy": "{{count}} missing — class busy",
+          "room": "{{count}} missing — no room",
+          "time-off": "{{count}} missing — time off",
+          "block": "{{count}} missing — does not fit a block"
+        },
+        "cancel": "Cancel",
+        "preview": "Preview",
+        "again": "New run",
+        "previewTitle": "Preview — not applied",
+        "previewSummary": "{{placed}} / {{total}} cards · {{hard}} hard",
+        "previewUnplaced": "{{count}} unplaced requirements",
+        "accept": "Accept",
+        "discard": "Discard"
+      },
       "status": {
         "cards": "{{count}} cards",
         "hard": "{{count}} conflicts",

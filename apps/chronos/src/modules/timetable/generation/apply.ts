@@ -109,6 +109,11 @@ export const apply = base.timetable.generation.apply
       if (row.editLockUserId !== userId || isEditLockStale(row)) {
         throw conflict('The edit lock is not held by you');
       }
+      if (row.version !== run.baseVersion) {
+        throw conflict(
+          'The timetable changed after this run started; generate again'
+        );
+      }
 
       const payload = await loadEditorPayload(run.timetableId, tx);
       const placements = run.result ?? [];

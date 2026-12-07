@@ -29,7 +29,7 @@ function fixtureModel(): ReturnType<typeof buildModel> {
 }
 
 describe('2024/25 benchmark', () => {
-  test('gate 1: the seeded fixture has no hard violations', () => {
+  test('fixture cards evaluate clean', () => {
     const model = fixtureModel();
     const result = generate(model, {
       mode: 'normal',
@@ -46,6 +46,21 @@ describe('2024/25 benchmark', () => {
     expect(result.placed).toBe(model.placements.length);
     expect(result.total).toBe(model.placements.length);
   }, 15_000);
+
+  test('gate 1: a seeded normal-preset run has no hard violations', () => {
+    const model = fixtureModel();
+    const result = generate(model, {
+      mode: 'normal',
+      subset: {},
+      seed: 2024,
+      timeLimitMs: 60_000,
+      maxGenerations: 300,
+    });
+
+    expect(
+      result.violations.filter((item) => item.severity === 'hard')
+    ).toHaveLength(0);
+  }, 90_000);
 
   test('gate 2: a scratch run is zero hard and zero unplaced within the budget', () => {
     const budget = Number(process.env.TIMETABLE_BENCH_MS ?? 15_000);

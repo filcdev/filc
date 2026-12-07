@@ -333,9 +333,9 @@ On the full-week fixture (≈2 200 cards, ≈800 requirements), on a modern lapt
 | large  | 1 500       | ≤ 300 s    | 0    | 0        |
 | max    | 5 000       | ≤ 1 200 s  | 0    | 0        |
 
-The CI gate uses `TIMETABLE_BENCH_MS=15000` and only the **seeded** regression (zero hard)
-plus the scratch quality gate (zero hard, zero unplaced). If the scratch gate cannot hold
-15 s on CI, the budget moves, not the assertion.
+The CI gate uses `TIMETABLE_BENCH_MS=15000` for gate 2, and gate 1 is the seeded
+normal-preset run (60 s budget, zero hard). The scratch gate is zero hard and zero
+unplaced. If the scratch gate cannot hold 15 s on CI, the budget moves, not the assertion.
 
 ## Retention
 

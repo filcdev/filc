@@ -1090,6 +1090,31 @@ function samePlacement(left: Placement, right: Placement): boolean {
   );
 }
 
+/**
+ * The preview slice: a run's placements over the draft, with locked and legacy
+ * cards kept from the draft. It is derived for display only; the draft itself
+ * changes on Accept (apply), never before.
+ */
+export type GenerationPreview = {
+  runId: string;
+  placements: readonly Placement[];
+};
+
+export function previewPlacements(
+  draft: readonly Placement[],
+  result: readonly Placement[]
+): Placement[] {
+  const kept = draft.filter(
+    (placement) => placement.locked || placement.requirementId === null
+  );
+  return [
+    ...kept,
+    ...result
+      .filter((placement) => !placement.locked)
+      .map((placement) => ({ ...placement })),
+  ];
+}
+
 export type PlacementDiff = {
   added: Placement[];
   moved: Placement[];

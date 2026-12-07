@@ -47,8 +47,8 @@ constraints/<kind>.test.ts  one file per kind: minimal violation, strict → har
 slots.test.ts            block fits, cohort range, time-off, room rules, caching
 generator.test.ts        determinism, locked/fixed, subset, draft mode, cancel,
                          unplaced reasons, placed/total
-bench-2024-25.test.ts    gate 1 (seeded: 0 hard) and gate 2 (scratch, 15 s: 0 hard,
-                         0 unplaced)
+bench-2024-25.test.ts    fixture-clean check, gate 1 (seeded normal preset: 0 hard) and
+                         gate 2 (scratch, 15 s: 0 hard, 0 unplaced)
 ```
 
 The 30 constraint test files follow one template:

@@ -13,6 +13,7 @@ import {
   loadPlacementHistory,
   pendingPlacementChanges,
   placementDiff,
+  previewPlacements,
   redoPlacementHistory,
   undoPlacementHistory,
   unplacedBlocks,
@@ -49,7 +50,7 @@ const placement = (
   id: string,
   periodId: string,
   weekDefinitionId: string,
-  requirementId = requirement.id
+  requirementId: string | null = requirement.id
 ): Placement => ({
   classroomIds: ['r1'],
   cohortIds: ['c1'],
@@ -269,5 +270,21 @@ describe('timetable editor history', () => {
     expect(reloaded.baseline.map((item) => item.id)).toEqual(['b']);
     expect(reloaded.past).toEqual([]);
     expect(reloaded.future).toEqual([]);
+  });
+
+  test('preview replacements leave the draft untouched', () => {
+    const locked = { ...placement('locked', 'p1', 'w-all'), locked: true };
+    const legacy = {
+      ...placement('legacy', 'p2', 'w-all', null),
+      requirementId: null,
+    };
+    const draft = [locked, legacy, placement('old', 'p3', 'w-all')];
+    const before = structuredClone(draft);
+    const result = [placement('new', 'p4', 'w-all')];
+
+    const preview = previewPlacements(draft, result);
+
+    expect(draft).toEqual(before);
+    expect(preview.map((item) => item.id)).toEqual(['locked', 'legacy', 'new']);
   });
 });

@@ -274,21 +274,32 @@ function buildPlans(
     const blocks = [...requirement.blockLengths];
     const blockIndexes = blocks.map((_, index) => index);
     const runs = fixedRuns(fixedCards, periodIndexById);
-    let matched = true;
+    const partialRuns: number[] = [];
     for (const run of runs) {
       const index = blocks.indexOf(run);
-      if (index < 0) {
-        matched = false;
-        break;
+      if (index >= 0) {
+        blocks.splice(index, 1);
+        blockIndexes.splice(index, 1);
+      } else {
+        partialRuns.push(run);
       }
-      blocks.splice(index, 1);
-      blockIndexes.splice(index, 1);
     }
-    if (!matched) {
-      // A locked card that does not line up with a whole block: keep the
-      // requirement's cards fixed rather than risk duplicating it.
-      blocks.length = 0;
-      blockIndexes.length = 0;
+    // A locked card that does not line up with a whole block still consumes
+    // its periods: shrink the block it sits in and generate the rest as its
+    // own gene, instead of dropping every remaining period.
+    for (const run of partialRuns) {
+      let remaining = run;
+      while (remaining > 0 && blocks.length > 0) {
+        const length = blocks[0] ?? 0;
+        if (length <= remaining) {
+          remaining -= length;
+          blocks.shift();
+          blockIndexes.shift();
+          continue;
+        }
+        blocks[0] = length - remaining;
+        remaining = 0;
+      }
     }
     plans.push({
       requirement,
@@ -1056,6 +1067,29 @@ function greedy(
   return genome;
 }
 
+function geneIds(plan: Plan, block: number, length: number): Set<string> {
+  const ids = new Set<string>();
+  const blockIndex = plan.blockIndexes[block];
+  if (blockIndex === undefined) {
+    return ids;
+  }
+  for (let offset = 0; offset < length; offset += 1) {
+    ids.add(`${plan.requirement.id}:${blockIndex}:${offset}`);
+  }
+  return ids;
+}
+
+function hardNamesGene(
+  evaluated: Evaluated,
+  ids: ReadonlySet<string>
+): boolean {
+  return evaluated.violations.some(
+    (violation) =>
+      violation.severity === 'hard' &&
+      violation.placementIds.some((id) => ids.has(id))
+  );
+}
+
 function repair(
   staticData: Static,
   plans: Plan[],
@@ -1063,7 +1097,10 @@ function repair(
   occ: Occupancy,
   rng: () => number,
   deadline: number,
-  now: () => number
+  now: () => number,
+  model: TimetableModel,
+  fixed: readonly Placement[],
+  options: GeneratorOptions
 ): Genome {
   const order = plans.map((_, index) => index);
   for (let index = order.length - 1; index > 0; index -= 1) {
@@ -1136,6 +1173,108 @@ function repair(
         );
       }
       addGene(staticData, occ, plan, length, candidate);
+    }
+  }
+
+  // Second pass: a gene can be structurally legal and still break a strict
+  // configured rule (for example subject.maxPerDay). Move it to a legal slot
+  // that clears the violation, or take it off the grid.
+  let evaluated = evalGenome(model, staticData, plans, next, fixed, options);
+  for (const planIndex of order) {
+    if (now() >= deadline) {
+      break;
+    }
+    const plan = plans[planIndex];
+    const genes = next[planIndex];
+    if (!plan || !genes) {
+      continue;
+    }
+    const mask = maskBits(staticData.model, plan.requirement.weekDefinitionId);
+    for (let block = 0; block < plan.blocks.length; block += 1) {
+      const length = plan.blocks[block];
+      const gene = genes[block];
+      if (length === undefined || !gene?.placed) {
+        continue;
+      }
+      const ids = geneIds(plan, block, length);
+      if (!hardNamesGene(evaluated, ids)) {
+        continue;
+      }
+      const baseOcc = occupancyFromFixed(staticData, fixed);
+      for (let p = 0; p < plans.length; p += 1) {
+        const otherPlan = plans[p];
+        const otherGenes = next[p];
+        if (!otherPlan || !otherGenes) {
+          continue;
+        }
+        for (let b = 0; b < otherPlan.blocks.length; b += 1) {
+          if (p === planIndex && b === block) {
+            continue;
+          }
+          const otherGene = otherGenes[b];
+          const otherLength = otherPlan.blocks[b];
+          if (!otherGene?.placed || otherLength === undefined) {
+            continue;
+          }
+          addGene(staticData, baseOcc, otherPlan, otherLength, {
+            cost: 0,
+            day: otherGene.day,
+            period: otherGene.period,
+            room: otherGene.room,
+          });
+        }
+      }
+
+      gene.placed = false;
+      let moved = false;
+      for (
+        let day = 0;
+        day < staticData.model.days.length && !moved;
+        day += 1
+      ) {
+        for (
+          let start = 0;
+          start + length <= staticData.periodsPerDay && !moved;
+          start += 1
+        ) {
+          if (now() >= deadline) {
+            break;
+          }
+          const candidate = candidateAt(
+            staticData,
+            plan.requirement,
+            baseOcc,
+            day,
+            start,
+            length,
+            mask,
+            new Set()
+          );
+          if (!candidate) {
+            continue;
+          }
+          gene.day = candidate.day;
+          gene.period = candidate.period;
+          gene.room = candidate.room;
+          gene.placed = true;
+          const candidateEval = evalGenome(
+            model,
+            staticData,
+            plans,
+            next,
+            fixed,
+            options
+          );
+          if (!hardNamesGene(candidateEval, ids)) {
+            evaluated = candidateEval;
+            moved = true;
+          }
+        }
+      }
+      if (!moved) {
+        gene.placed = false;
+        evaluated = evalGenome(model, staticData, plans, next, fixed, options);
+      }
     }
   }
   return next;
@@ -1557,6 +1696,16 @@ function unplacedReasons(
     }
     const mask = maskBits(model, plan.requirement.weekDefinitionId);
     let reason: UnplacedReason['reason'] = 'no-slot';
+    if (plan.blocks.length === 0) {
+      // Every period left is already fixed; a shortfall is a block problem,
+      // not a missing free slot.
+      out.push({
+        requirementId: plan.requirement.id,
+        missing,
+        reason: 'block',
+      });
+      continue;
+    }
     for (let block = 0; block < plan.blocks.length; block += 1) {
       if (genes?.[block]?.placed) {
         continue;
@@ -1761,7 +1910,10 @@ export function generate(
         occupancyFromFixed(staticData, fixed),
         rng,
         deadline,
-        now
+        now,
+        model,
+        fixed,
+        options
       )
     );
   }
@@ -1818,6 +1970,23 @@ export function generate(
     }
     if (generation % 10 === 0) {
       trace.push({ generation, fitness: best.fitness.fitness });
+      if (options.onProgress) {
+        const generationProgress =
+          options.maxGenerations > 0 ? generation / options.maxGenerations : 1;
+        const timeProgress =
+          options.timeLimitMs > 0 ? (now() - t0) / options.timeLimitMs : 0;
+        options.onProgress({
+          bestFitness: best.fitness.fitness,
+          generation,
+          progressPercent: Math.min(
+            99,
+            Math.max(
+              1,
+              Math.floor(Math.max(generationProgress, timeProgress) * 100)
+            )
+          ),
+        });
+      }
     }
 
     const next: Genome[] = evaluated
@@ -1847,7 +2016,10 @@ export function generate(
           occupancyFromFixed(staticData, fixed),
           rng,
           deadline,
-          now
+          now,
+          model,
+          fixed,
+          options
         )
       );
     }

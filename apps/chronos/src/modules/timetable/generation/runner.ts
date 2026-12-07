@@ -1,4 +1,8 @@
-import type { GenerationMode, GenerationSubset } from '@filcdev/timetable';
+import type {
+  GenerationMode,
+  GenerationProgress,
+  GenerationSubset,
+} from '@filcdev/timetable';
 import { buildModel } from '@filcdev/timetable';
 import { getLogger } from '@logtape/logtape';
 import { and, eq, ne } from 'drizzle-orm';
@@ -32,6 +36,7 @@ export type RunInput = {
  */
 export async function executeGeneration(input: RunInput): Promise<void> {
   const startedAt = new Date();
+  const progressTrace: { generation: number; fitness: number }[] = [];
 
   try {
     const [started] = await db
@@ -70,7 +75,33 @@ export async function executeGeneration(input: RunInput): Promise<void> {
         subset: input.subset,
         timeLimitMs: input.timeLimitMs,
       },
-      input.controller.signal
+      input.controller.signal,
+      (progress: GenerationProgress) => {
+        progressTrace.push({
+          fitness: progress.bestFitness,
+          generation: progress.generation,
+        });
+        void db
+          .update(generationRun)
+          .set({
+            bestFitness: progress.bestFitness,
+            progress: progress.progressPercent,
+            trace: [...progressTrace],
+          })
+          .where(
+            and(
+              eq(generationRun.id, input.runId),
+              eq(generationRun.status, 'running')
+            )
+          )
+          .catch((error: unknown) => {
+            logger.warn('generation progress write failed', {
+              error,
+              runId: input.runId,
+              timetableId: input.timetableId,
+            });
+          });
+      }
     );
 
     if (result === null) {
@@ -111,11 +142,13 @@ export async function executeGeneration(input: RunInput): Promise<void> {
       .returning({ id: generationRun.id });
 
     if (!finished) {
-      // Cancelled while the generator was running: keep the status, but store
-      // the best result so the row still explains what the run reached.
+      // Cancelled while the generator was running: keep the status and the
+      // progress it reached, but store the best result so the row still
+      // explains what the run reached.
+      const { progress: _progress, ...cancelledValues } = values;
       await db
         .update(generationRun)
-        .set(values)
+        .set(cancelledValues)
         .where(eq(generationRun.id, input.runId));
     }
 

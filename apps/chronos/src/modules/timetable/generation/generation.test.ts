@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, mock, test } from 'bun:test';
 
 import { ERROR_CODE } from '@filcdev/api/errors';
-import type { GenerationResult } from '@filcdev/timetable';
+import type { GenerationProgress, GenerationResult } from '@filcdev/timetable';
 import { call } from '@orpc/server';
 import { eq } from 'drizzle-orm';
 
@@ -23,8 +23,10 @@ let applyHandler: Apply;
 let state: State;
 let schema: Schema;
 
-let generateImpl: () => GenerationResult | Promise<GenerationResult> = () =>
-  emptyResult();
+let generateImpl: (
+  onProgress?: (progress: GenerationProgress) => void,
+  signal?: AbortSignal
+) => GenerationResult | Promise<GenerationResult> = () => emptyResult();
 
 function emptyResult(): GenerationResult {
   return {
@@ -45,12 +47,17 @@ function emptyResult(): GenerationResult {
 
 let release: (() => void) | null = null;
 
-function gateGeneration() {
+function gateGeneration(emitProgress = false) {
   let resolve: (() => void) | null = null;
   const gate = new Promise<void>((done) => {
     resolve = done;
   });
-  generateImpl = () => gate.then(emptyResult);
+  generateImpl = (onProgress) => {
+    if (emitProgress) {
+      onProgress?.({ bestFitness: 42, generation: 10, progressPercent: 37 });
+    }
+    return gate.then(emptyResult);
+  };
   release = () => resolve?.();
 }
 
@@ -60,7 +67,12 @@ beforeAll(async () => {
   }
 
   mock.module('@/modules/timetable/generation/generator-runner', () => ({
-    runGenerator: () => generateImpl(),
+    runGenerator: (
+      _model: unknown,
+      _options: unknown,
+      signal: AbortSignal,
+      onProgress?: (progress: GenerationProgress) => void
+    ) => generateImpl(onProgress, signal),
   }));
 
   const { ensureTestDatabase, testDatabaseUrl } = await import('../test-db');
@@ -167,7 +179,7 @@ suite('generation lifecycle (W4.2)', () => {
   test('progress moves queued → running → done', async () => {
     await support.seedMiniSchool();
     await support.setLock(support.USER_A, new Date());
-    gateGeneration();
+    gateGeneration(true);
 
     const run = await call(
       lifecycle.start,
@@ -182,8 +194,15 @@ suite('generation lifecycle (W4.2)', () => {
     expect(['queued', 'running']).toContain(run.status);
 
     const running = await waitFor(run.id, (row) => row.status === 'running');
-    expect(running.progress).toBe(1);
+    expect(running.progress).toBeGreaterThanOrEqual(1);
     expect(running.startedAt).not.toBeNull();
+
+    const intermediate = await waitFor(
+      run.id,
+      (row) => row.status === 'running' && row.progress > 1
+    );
+    expect(intermediate.progress).toBe(37);
+    expect(intermediate.bestFitness).toBe(42);
 
     release?.();
     const done = await waitFor(run.id, (row) => row.status === 'done');
@@ -218,6 +237,66 @@ suite('generation lifecycle (W4.2)', () => {
     release?.();
     await Bun.sleep(20);
     expect((await readRun(run.id))?.status).toBe('cancelled');
+  });
+
+  test('cancel while generating stores the best result so far', async () => {
+    const ids = await support.seedMiniSchool();
+    await support.setLock(support.USER_A, new Date());
+
+    generateImpl = async (_onProgress, signal) => {
+      await new Promise<void>((resolve) => {
+        if (signal?.aborted) {
+          resolve();
+          return;
+        }
+        signal?.addEventListener('abort', () => resolve(), { once: true });
+      });
+      return {
+        ...emptyResult(),
+        placed: 1,
+        placements: [
+          {
+            classroomIds: [],
+            cohortIds: ['c1'],
+            dayDefinitionId: 'd1',
+            groupIds: [],
+            key: `${ids.requirementA}:0:0`,
+            locked: false,
+            periodId: 'p1',
+            requirementId: ids.requirementA,
+            subjectId: 's1',
+            teacherIds: ['t1'],
+            weekDefinitionId: 'w1',
+          },
+        ],
+        stoppedBy: 'cancel',
+        total: 1,
+      };
+    };
+
+    const run = await call(
+      lifecycle.start,
+      {
+        complexity: 'normal',
+        mode: 'normal',
+        subset: {},
+        timetableId: support.TIMETABLE_ID,
+      },
+      { context: ctx() }
+    );
+    await waitFor(run.id, (row) => row.status === 'running');
+
+    await call(lifecycle.cancel, { id: run.id }, { context: ctx() });
+
+    const stored = await waitFor(
+      run.id,
+      (row) =>
+        row.status === 'cancelled' &&
+        Array.isArray(row.result) &&
+        row.result.length > 0
+    );
+    expect(stored.result).toHaveLength(1);
+    expect(stored.progress).toBeLessThan(100);
   });
 
   test('apply keeps locked and legacy cards and writes the result', async () => {
@@ -329,6 +408,44 @@ suite('generation lifecycle (W4.2)', () => {
     ).toBe(true);
   });
 
+  test('apply refuses a result generated from an older draft version', async () => {
+    const ids = await support.seedMiniSchool();
+    await support.setLock(support.USER_A, new Date());
+
+    const { db } = await import('@/database');
+    const [run] = await db
+      .insert(schema.generationRun)
+      .values({
+        baseVersion: 0,
+        complexity: 'normal',
+        mode: 'normal',
+        result: [],
+        seed: 1,
+        status: 'done',
+        subset: {},
+        timetableId: ids.timetableId,
+        userId: support.USER_A,
+      })
+      .returning();
+
+    if (!run) {
+      throw new Error('Failed to insert generation run');
+    }
+
+    await db
+      .update(schema.timetable)
+      .set({ version: 1 })
+      .where(eq(schema.timetable.id, ids.timetableId));
+
+    const failure = await call(
+      applyHandler.apply,
+      { id: run.id },
+      { context: ctx() }
+    ).catch((error: unknown) => error);
+
+    expect(failure).toMatchObject({ code: ERROR_CODE.CONFLICT });
+  });
+
   test('apply on a run that is not done is a conflict', async () => {
     await support.seedMiniSchool();
     await support.setLock(support.USER_A, new Date());
@@ -417,6 +534,26 @@ suite('generation lifecycle (W4.2)', () => {
       throw new Error('Failed to insert generation runs');
     }
 
+    const draftLessonId = crypto.randomUUID();
+    await db.insert(schema.lesson).values({
+      classroomIds: [],
+      dayDefinitionId: 'd1',
+      groupsIds: [],
+      id: draftLessonId,
+      locked: false,
+      periodId: 'p3',
+      periodsPerWeek: 1,
+      requirementId: ids.requirementB,
+      subjectId: 's1',
+      teacherIds: ['t1'],
+      timetableId: ids.timetableId,
+      weeksDefinitionId: 'w1',
+    });
+    const beforeLessons = await db
+      .select()
+      .from(schema.lesson)
+      .where(eq(schema.lesson.timetableId, ids.timetableId));
+
     const finished = await call(
       lifecycle.result,
       { id: done.id },
@@ -427,6 +564,12 @@ suite('generation lifecycle (W4.2)', () => {
       id: placements[0]?.key,
       requirementId: ids.requirementA,
     });
+
+    const afterLessons = await db
+      .select()
+      .from(schema.lesson)
+      .where(eq(schema.lesson.timetableId, ids.timetableId));
+    expect(afterLessons).toEqual(beforeLessons);
 
     const interrupted = await call(
       lifecycle.result,

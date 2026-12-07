@@ -9,9 +9,25 @@ declare const self: {
 };
 
 self.onmessage = (event) => {
+  const flags = event.data.cancelBuffer
+    ? new Int32Array(event.data.cancelBuffer)
+    : null;
+  // The engine only reads `.aborted`, so a getter over the shared flag lets it
+  // stop at the next generation boundary instead of being killed mid-run.
+  const signal = flags
+    ? ({
+        get aborted() {
+          return Atomics.load(flags, 0) === 1;
+        },
+      } as AbortSignal)
+    : undefined;
   try {
     self.postMessage({
-      result: generate(event.data.model, event.data.options),
+      result: generate(event.data.model, {
+        ...event.data.options,
+        onProgress: (progress) => self.postMessage({ progress }),
+        signal,
+      }),
     });
   } catch (error) {
     self.postMessage({

@@ -153,5 +153,6 @@ score stays at 7 200 across all three presets — the GA adds no measurable soft
 on this fixture, and local search only runs while hard violations remain, of which there
 are none. Every run places all 1 625 cards with zero hard violations.
 
-The benchmark gates hold: `bun test test/bench-2024-25.test.ts` passes, and gate 2
-(scratch, 15 s) is zero hard and zero unplaced.
+The benchmark gates hold: `bun test test/bench-2024-25.test.ts` passes. Gate 1 is the
+seeded normal-preset run (seed 2024, 60 s budget, zero hard), and gate 2 (scratch, 15 s)
+is zero hard and zero unplaced.
