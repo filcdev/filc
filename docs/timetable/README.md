@@ -129,3 +129,29 @@ The 30 configured kinds have their own soft and strict weights in
 [`constraints.md`](constraints.md). Soft scores are summed; hard penalties are multiplied by
 1 000 in the fitness function so one hard violation always outweighs any number of soft
 ones.
+
+## Measured generator benchmark
+
+Measured on 2026-12-07 on the development machine (AMD Ryzen 7 PRO 5850U, 16 threads,
+Bun 1.4.5) against the committed fixture
+`packages/timetable/test/fixtures/asc-full-week.json`: 663 requirements, 1 111 blocks,
+1 625 cards, no configured constraints and no time-off. `mode: 'normal'`, `seed: 2024`,
+empty subset, no fixed placements, one run per preset. The fixture's collapsed day rows are
+rebuilt from the cards' day ids, exactly as `fixtureModel()` in
+`test/bench-2024-25.test.ts` does.
+
+| Preset | Budget | Generations | Stopped by | Soft score | Hard | Unplaced | Elapsed |
+| ------ | ------ | ----------- | ---------- | ---------- | ---- | -------- | ------- |
+| normal | 60 s   | 12          | time       | 7 200      | 0    | 0        | 52 s    |
+| large  | 5 min  | 57          | time       | 7 200      | 0    | 0        | 255 s   |
+| max    | 20 min | 226         | time       | 7 200      | 0    | 0        | 1 020 s |
+
+The GA stops at 85 % of the preset's `timeLimitMs`, so the wall clock lands under the
+budget. Every preset stops by time rather than by generations: a generation costs roughly
+4.5 s on this machine, so the 300 / 1 500 / 5 000-generation caps are not reached. The soft
+score stays at 7 200 across all three presets — the GA adds no measurable soft improvement
+on this fixture, and local search only runs while hard violations remain, of which there
+are none. Every run places all 1 625 cards with zero hard violations.
+
+The benchmark gates hold: `bun test test/bench-2024-25.test.ts` passes, and gate 2
+(scratch, 15 s) is zero hard and zero unplaced.
