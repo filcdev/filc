@@ -1,6 +1,7 @@
 import type {
   GenerationSubset,
   PlannedPlacement,
+  UnplacedReason,
   Violation,
 } from '@filcdev/timetable';
 import { sql } from 'drizzle-orm';
@@ -455,6 +456,11 @@ export const generationRun = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    /** Requirements the run could not place, with why. */
+    unplacedReasons: jsonb('unplaced_reasons')
+      .$type<UnplacedReason[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     seed: integer('seed').notNull(),
     baseVersion: integer('base_version').notNull(),
     trace: jsonb('trace').$type<{ fitness: number; generation: number }[]>(),

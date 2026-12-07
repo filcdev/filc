@@ -313,6 +313,9 @@ const rows: Record<
       status: 'queued',
       timetableId: TIMETABLE_ID,
       total: 0,
+      unplacedReasons: [
+        { missing: 1, reason: 'no-slot', requirementId: REQUIREMENT_ID },
+      ],
       trace: [{ fitness: 1, generation: 0 }],
       violations: [],
     },

@@ -67193,6 +67193,38 @@
                         "type": "string"
                       }
                     },
+                    "unplacedReasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "requirementId": {
+                            "type": "string"
+                          },
+                          "missing": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "reason": {
+                            "enum": [
+                              "no-slot",
+                              "teacher-busy",
+                              "class-busy",
+                              "room",
+                              "time-off",
+                              "block"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "requirementId",
+                          "missing",
+                          "reason"
+                        ]
+                      }
+                    },
                     "trace": {
                       "type": "array",
                       "items": {
@@ -67338,6 +67370,7 @@
                     "bestFitness",
                     "hardViolations",
                     "relaxedConstraintIds",
+                    "unplacedReasons",
                     "trace",
                     "violations",
                     "seed",
@@ -67646,6 +67679,38 @@
                               "type": "string"
                             }
                           },
+                          "unplacedReasons": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "requirementId": {
+                                  "type": "string"
+                                },
+                                "missing": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "reason": {
+                                  "enum": [
+                                    "no-slot",
+                                    "teacher-busy",
+                                    "class-busy",
+                                    "room",
+                                    "time-off",
+                                    "block"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "requirementId",
+                                "missing",
+                                "reason"
+                              ]
+                            }
+                          },
                           "trace": {
                             "type": "array",
                             "items": {
@@ -67791,6 +67856,7 @@
                           "bestFitness",
                           "hardViolations",
                           "relaxedConstraintIds",
+                          "unplacedReasons",
                           "trace",
                           "violations",
                           "seed",
@@ -68155,6 +68221,38 @@
                         "type": "string"
                       }
                     },
+                    "unplacedReasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "requirementId": {
+                            "type": "string"
+                          },
+                          "missing": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "reason": {
+                            "enum": [
+                              "no-slot",
+                              "teacher-busy",
+                              "class-busy",
+                              "room",
+                              "time-off",
+                              "block"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "requirementId",
+                          "missing",
+                          "reason"
+                        ]
+                      }
+                    },
                     "trace": {
                       "type": "array",
                       "items": {
@@ -68300,6 +68398,7 @@
                     "bestFitness",
                     "hardViolations",
                     "relaxedConstraintIds",
+                    "unplacedReasons",
                     "trace",
                     "violations",
                     "seed",
@@ -68604,6 +68703,38 @@
                         "type": "string"
                       }
                     },
+                    "unplacedReasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "requirementId": {
+                            "type": "string"
+                          },
+                          "missing": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "reason": {
+                            "enum": [
+                              "no-slot",
+                              "teacher-busy",
+                              "class-busy",
+                              "room",
+                              "time-off",
+                              "block"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "requirementId",
+                          "missing",
+                          "reason"
+                        ]
+                      }
+                    },
                     "trace": {
                       "type": "array",
                       "items": {
@@ -68749,12 +68880,319 @@
                     "bestFitness",
                     "hardViolations",
                     "relaxedConstraintIds",
+                    "unplacedReasons",
                     "trace",
                     "violations",
                     "seed",
                     "error",
                     "startedAt",
                     "finishedAt"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ]
+      }
+    },
+    "/timetable/generation/{id}/result": {
+      "get": {
+        "operationId": "getTimetableGenerationResultById",
+        "description": "Read the placements of a finished generation run.",
+        "tags": [
+          "Timetable",
+          "Generation"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "placements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "requirementId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "subjectId": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "dayDefinitionId": {
+                            "type": "string"
+                          },
+                          "periodId": {
+                            "type": "string"
+                          },
+                          "weekDefinitionId": {
+                            "type": "string"
+                          },
+                          "cohortIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "groupIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "teacherIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "classroomIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "requirementId",
+                          "subjectId",
+                          "dayDefinitionId",
+                          "periodId",
+                          "weekDefinitionId",
+                          "cohortIds",
+                          "groupIds",
+                          "teacherIds",
+                          "classroomIds",
+                          "locked"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "placements"
                   ]
                 }
               }
@@ -69053,6 +69491,38 @@
                         "type": "string"
                       }
                     },
+                    "unplacedReasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "requirementId": {
+                            "type": "string"
+                          },
+                          "missing": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "reason": {
+                            "enum": [
+                              "no-slot",
+                              "teacher-busy",
+                              "class-busy",
+                              "room",
+                              "time-off",
+                              "block"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "requirementId",
+                          "missing",
+                          "reason"
+                        ]
+                      }
+                    },
                     "trace": {
                       "type": "array",
                       "items": {
@@ -69198,6 +69668,7 @@
                     "bestFitness",
                     "hardViolations",
                     "relaxedConstraintIds",
+                    "unplacedReasons",
                     "trace",
                     "violations",
                     "seed",

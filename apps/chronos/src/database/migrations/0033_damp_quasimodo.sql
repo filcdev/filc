@@ -1,0 +1,1 @@
+ALTER TABLE "generation_run" ADD COLUMN "unplaced_reasons" jsonb DEFAULT '[]'::jsonb NOT NULL;

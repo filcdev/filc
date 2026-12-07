@@ -454,6 +454,20 @@ export const generationRunSchema = z.object({
   bestFitness: z.number().nullable(),
   hardViolations: z.number().int().nullable(),
   relaxedConstraintIds: z.array(z.uuid()),
+  unplacedReasons: z.array(
+    z.object({
+      requirementId: z.string(),
+      missing: z.number().int(),
+      reason: z.enum([
+        'no-slot',
+        'teacher-busy',
+        'class-busy',
+        'room',
+        'time-off',
+        'block',
+      ]),
+    })
+  ),
   trace: z.array(z.object({ generation: z.number(), fitness: z.number() })),
   violations: z.array(violationSchema),
   seed: z.number().int(),
@@ -469,12 +483,14 @@ export const generationRunSchema = z.object({
 | `test`    | POST `/timetable/generation/test`        | `startGenerationSchema.omit({complexity:true})` | `generationRunSchema`               |
 | `list`    | GET `/timetable/generation`              | `{ timetableId }`                               | `listResponse(generationRunSchema)` |
 | `get`     | GET `/timetable/generation/{id}`         | `{ id }`                                        | `generationRunSchema`               |
+| `result`  | GET `/timetable/generation/{id}/result`  | `{ id }`                                        | `{ placements: placementSchema[] }` |
 | `cancel`  | POST `/timetable/generation/{id}/cancel` | `{ id }`                                        | `generationRunSchema`               |
 | `apply`   | POST `/timetable/generation/{id}/apply`  | `{ id }`                                        | `placementResultSchema`             |
 
-The run row's internal columns (`result`, `subset`, `userId`, `baseVersion`, `createdAt`)
-are not returned; `apply` consumes `result` server-side. The wire payload above is the
-projection the UI polls.
+The run row's internal columns (`subset`, `userId`, `baseVersion`, `createdAt`) are not
+returned by `get`/`list`; `result` exposes the placements of a `done` run for the editor's
+preview and answers an empty list for any other status, so a cancelled run never previews.
+`apply` consumes the same stored result server-side.
 
 `apply` replaces every unlocked placement with a `requirementId` in the run's timetable
 with the run's result, keeps locked and legacy cards, bumps `version`, and releases

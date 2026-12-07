@@ -4,6 +4,7 @@ import { listResponse } from '../../domains/list';
 import {
   generationListQuerySchema,
   generationParamsSchema,
+  generationResultSchema,
   generationRunSchema,
   startGenerationSchema,
 } from '../../domains/timetable/generation';
@@ -66,6 +67,19 @@ export const generationContract = {
       )
       .input(generationParamsSchema)
       .output(generationRunSchema),
+    result: oc
+      .route(
+        filcRoute({
+          auth: true,
+          description: 'Read the placements of a finished generation run.',
+          method: 'GET',
+          operationId: 'getTimetableGenerationResultById',
+          path: '/timetable/generation/{id}/result',
+          tags: ['Timetable', 'Generation'],
+        })
+      )
+      .input(generationParamsSchema)
+      .output(generationResultSchema),
     cancel: oc
       .route(
         filcRoute({

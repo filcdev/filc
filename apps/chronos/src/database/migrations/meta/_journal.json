@@ -232,6 +232,13 @@
       "when": 1796256985060,
       "tag": "0032_chemical_whiplash",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796657476784,
+      "tag": "0033_damp_quasimodo",
+      "breakpoints": true
     }
   ]
 }

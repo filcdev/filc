@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { violationSchema } from './placement';
+import { placementSchema, violationSchema } from './placement';
 
 export const generationSubsetSchema = z.object({
   cohortIds: z.array(z.string()).optional(),
@@ -17,6 +17,23 @@ export const startGenerationSchema = z.object({
   seed: z.number().int().optional(),
 });
 
+export const unplacedReasonSchema = z.object({
+  requirementId: z.string(),
+  missing: z.number().int(),
+  reason: z.enum([
+    'no-slot',
+    'teacher-busy',
+    'class-busy',
+    'room',
+    'time-off',
+    'block',
+  ]),
+});
+
+export const generationResultSchema = z.object({
+  placements: z.array(placementSchema),
+});
+
 export const generationRunSchema = z.object({
   id: z.uuid(),
   timetableId: z.string(),
@@ -29,6 +46,7 @@ export const generationRunSchema = z.object({
   bestFitness: z.number().nullable(),
   hardViolations: z.number().int().nullable(),
   relaxedConstraintIds: z.array(z.string()),
+  unplacedReasons: z.array(unplacedReasonSchema),
   trace: z.array(z.object({ generation: z.number(), fitness: z.number() })),
   violations: z.array(violationSchema),
   seed: z.number().int(),
