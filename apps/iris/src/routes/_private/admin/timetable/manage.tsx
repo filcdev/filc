@@ -26,7 +26,10 @@ import {
   CalendarClock,
   CalendarDays,
   CopyPlus,
+  FileCode2,
   FilePlus2,
+  FileSpreadsheet,
+  ListChecks,
   Pen,
   RefreshCw,
   Trash,
@@ -35,6 +38,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { KretaNameReportDialog } from '@/components/admin/kreta-name-report-dialog';
 import { TableHeaderRow } from '@/components/admin/table-header-row';
 import { TimetableDraftDialog } from '@/components/admin/timetable-draft-dialog';
 import { TimetableEditDialog } from '@/components/admin/timetable-edit-dialog';
@@ -45,6 +49,8 @@ import {
   useCreateTimetableDraft,
   useDeletePreview,
   useDeleteTimetable,
+  useExportAscTimetable,
+  useExportKretaTimetable,
   usePublishTimetable,
   useTimetables,
 } from '@/hooks/timetables-admin';
@@ -297,12 +303,15 @@ function TimetableManagePage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
   const [publishDialogOpen, setPublishDialogOpen] = useState(false);
+  const [nameReportDialogOpen, setNameReportDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<TimetableRow | null>(null);
   const [itemToDelete, setItemToDelete] = useState<TimetableRow | null>(null);
   const [itemToDuplicate, setItemToDuplicate] = useState<TimetableRow | null>(
     null
   );
   const [itemToPublish, setItemToPublish] = useState<TimetableRow | null>(null);
+  const [itemForNameReport, setItemForNameReport] =
+    useState<TimetableRow | null>(null);
 
   const timetablesQuery = useTimetables();
 
@@ -326,6 +335,9 @@ function TimetableManagePage() {
   const publishMutation = usePublishTimetable({
     onConflict: () => setPublishDialogOpen(true),
   });
+
+  const exportKretaMutation = useExportKretaTimetable();
+  const exportAscMutation = useExportAscTimetable();
 
   const formatDate = (date: string | Date | null) => {
     if (!date) {
@@ -541,6 +553,45 @@ function TimetableManagePage() {
                           <CopyPlus className="h-4 w-4" />
                         </IconButton>
                         <IconButton
+                          disabled={exportKretaMutation.isPending}
+                          hint={t('timetable.exportKreta')}
+                          label={`${t('timetable.exportKreta')}: ${item.name}`}
+                          onClick={() =>
+                            exportKretaMutation.mutate({ id: item.id })
+                          }
+                          className="h-8"
+                          size="sm"
+                          variant="outline"
+                        >
+                          <FileSpreadsheet className="h-4 w-4" />
+                        </IconButton>
+                        <IconButton
+                          disabled={exportAscMutation.isPending}
+                          hint={t('timetable.exportAsc')}
+                          label={`${t('timetable.exportAsc')}: ${item.name}`}
+                          onClick={() =>
+                            exportAscMutation.mutate({ id: item.id })
+                          }
+                          className="h-8"
+                          size="sm"
+                          variant="outline"
+                        >
+                          <FileCode2 className="h-4 w-4" />
+                        </IconButton>
+                        <IconButton
+                          hint={t('timetable.nameReport.title')}
+                          label={`${t('timetable.nameReport.title')}: ${item.name}`}
+                          onClick={() => {
+                            setItemForNameReport(item);
+                            setNameReportDialogOpen(true);
+                          }}
+                          className="h-8"
+                          size="sm"
+                          variant="outline"
+                        >
+                          <ListChecks className="h-4 w-4" />
+                        </IconButton>
+                        <IconButton
                           hint={t('timetable.editTitle')}
                           label={`${t('timetable.editTitle')}: ${item.name}`}
                           onClick={() => {
@@ -593,6 +644,14 @@ function TimetableManagePage() {
         item={itemToPublish}
         onOpenChange={setPublishDialogOpen}
         open={publishDialogOpen}
+      />
+
+      <KretaNameReportDialog
+        key={`name-report:${nameReportDialogOpen ? 'open' : 'closed'}:${itemForNameReport?.id ?? 'none'}`}
+        onOpenChange={setNameReportDialogOpen}
+        open={nameReportDialogOpen}
+        timetableId={itemForNameReport?.id ?? null}
+        timetableName={itemForNameReport?.name ?? ''}
       />
 
       <Dialog onOpenChange={setDeleteDialogOpen} open={deleteDialogOpen}>

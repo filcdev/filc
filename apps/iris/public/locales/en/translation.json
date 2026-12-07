@@ -269,6 +269,7 @@
     }
   },
   "timetable": {
+    "colorPicker": "Choose subject colour",
     "lessons": {
       "errors": {
         "save": "Could not save the lesson",
@@ -380,6 +381,7 @@
       "moveDown": "Move down",
       "saving": "Saving…",
       "total": "Total",
+      "partsCount": "{{count}} parts",
       "closeMenu": "Close menu"
     },
     "relations": {
@@ -552,6 +554,7 @@
       "title": "Statistics",
       "description": "Loads and gaps across the timetable.",
       "loadError": "Could not load the statistics.",
+      "print": "Print",
       "name": "Name",
       "periods": "Periods",
       "days": "Days",
@@ -774,6 +777,32 @@
     "publishConflictDescription": "The timetable cannot be published while these strict violations exist. Fix them, or publish anyway.",
     "publishAnyway": "Publish anyway",
     "publishConflictEmpty": "No strict violations could be listed. Try again.",
+    "exportKreta": "Export KRÉTA",
+    "exportAsc": "Export aSc",
+    "exportSuccess": "Export downloaded",
+    "exportError": "Export failed",
+    "nameReport": {
+      "title": "Name report",
+      "description": "How the names of \"{{name}}\" compare with the KRÉTA dictionaries. Missing rows must be fixed before exporting.",
+      "kind": "Kind",
+      "ourName": "Our name",
+      "status": "Status",
+      "suggestion": "Suggestion",
+      "empty": "Every name matches the KRÉTA dictionaries.",
+      "loadError": "Could not load the name report.",
+      "statusLabel": {
+        "match": "Match",
+        "missing": "Missing",
+        "ambiguous": "Ambiguous"
+      },
+      "kindLabel": {
+        "teachers": "Teachers",
+        "classes": "Classes",
+        "groups": "Groups",
+        "subjects": "Subjects",
+        "rooms": "Rooms"
+      }
+    },
     "violation": {
       "block": {
         "broken": "{{runLength}} consecutive periods cannot be split into the required blocks ({{day}}, {{week}})."
@@ -1523,6 +1552,7 @@
       "blogPost": "Blog post",
       "doorlockCardUsed": "Door unlock",
       "cohortReselectionRequired": "Group selection",
+      "timetablePublished": "Timetable published",
       "test": "Test notification"
     }
   },

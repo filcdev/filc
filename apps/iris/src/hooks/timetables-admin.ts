@@ -191,3 +191,56 @@ export function usePublishTimetable({
     })
   );
 }
+
+function saveDownloadedFile(file: File) {
+  const url = URL.createObjectURL(file);
+  const anchor = document.createElement('a');
+  anchor.download = file.name;
+  anchor.href = url;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** Download the timetable as the KRÉTA Excel sheet. */
+export function useExportKretaTimetable() {
+  const { t } = useTranslation();
+  return useMutation(
+    orpc.timetable.timetables.exportKreta.mutationOptions({
+      onError: (error) => {
+        toast.error(error.message || t('timetable.exportError'));
+      },
+      onSuccess: (file) => {
+        saveDownloadedFile(file);
+        toast.success(t('timetable.exportSuccess'));
+      },
+    })
+  );
+}
+
+/** Download the timetable as aSc 2012 XML. */
+export function useExportAscTimetable() {
+  const { t } = useTranslation();
+  return useMutation(
+    orpc.timetable.timetables.exportAsc.mutationOptions({
+      onError: (error) => {
+        toast.error(error.message || t('timetable.exportError'));
+      },
+      onSuccess: (file) => {
+        saveDownloadedFile(file);
+        toast.success(t('timetable.exportSuccess'));
+      },
+    })
+  );
+}
+
+/** Names that do not match the KRÉTA dictionaries. */
+export function useNameReport(timetableId: string | null | undefined) {
+  return useQuery({
+    ...orpc.timetable.timetables.nameReport.queryOptions({
+      input: { id: timetableId ?? '' },
+    }),
+    enabled: !!timetableId,
+  });
+}

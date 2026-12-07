@@ -7,6 +7,7 @@ import {
 } from '@filcdev/ui/components/dropdown-menu';
 import { cn } from '@filcdev/ui/lib/utils';
 import { Palette } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import { CLASS_COLORS } from './helpers';
 
@@ -21,11 +22,13 @@ type ColorPickerProps = {
  * including its tint under the current colour scheme or seasonal skin.
  */
 export function ColorPicker({ currentIndex, onSelect }: ColorPickerProps) {
+  const { t } = useTranslation();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
           <Button
+            aria-label={t('timetable.colorPicker')}
             className="h-6 w-6 p-0 opacity-0 transition-opacity group-hover:opacity-100"
             size="sm"
             variant="ghost"

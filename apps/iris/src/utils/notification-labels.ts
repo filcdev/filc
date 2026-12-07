@@ -21,6 +21,7 @@ export function typeLabel(
     substitution: t('notifications.types.substitution'),
     substitution_teacher: t('notifications.types.substitutionTeacher'),
     system_message: t('notifications.types.systemMessage'),
+    timetable_published: t('notifications.types.timetablePublished'),
     test: t('notifications.types.test'),
   };
   return map[type as NotificationTypeValue] ?? type;

@@ -3,6 +3,11 @@ import { Combobox } from '@filcdev/ui/components/combobox';
 import { Input } from '@filcdev/ui/components/input';
 import { Spinner } from '@filcdev/ui/components/spinner';
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@filcdev/ui/components/tooltip';
+import {
   Copy,
   DoorOpen,
   FolderTree,
@@ -18,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { useConfirm } from '@/components/confirm-provider';
 import {
   parseCountInput,
+  useCurriculumClassrooms,
   useDeleteLesson,
   useJoinLessons,
   useRemoveCell,
@@ -35,7 +41,6 @@ import {
   type CellMap,
   type CellPart,
   cohortTotal,
-  defaultWeekId,
   partCountLabel,
   partKey,
   partTeacher,
@@ -44,7 +49,7 @@ import {
   teacherColor,
   teacherMap,
 } from './helpers';
-import type { GridData, Teacher, Week } from './helpers';
+import type { Cohort, GridData, Subject, Teacher, Week } from './helpers';
 
 type Editing = { key: string; value: string };
 
@@ -78,6 +83,159 @@ function partLabel(
     ? grid.groups.find((item) => item.id === part.groupIds[0])
     : null;
   return { group, teacher };
+}
+
+type CellContentProps = {
+  classroomById: Map<string, { name: string; short: string }>;
+  cohort: Cohort | undefined;
+  grid: GridData;
+  parts: CellPart[];
+  subject: Subject | undefined;
+  teacherById: Map<string, Teacher>;
+  total: number;
+  weeks: Week[];
+};
+
+/**
+ * A cell's count and its first two parts; the full breakdown is a hover
+ * popover so 35 classes stay legible (`editor.md` §1.3).
+ */
+function CellContent({
+  classroomById,
+  cohort,
+  grid,
+  parts,
+  subject,
+  teacherById,
+  total,
+  weeks,
+}: CellContentProps) {
+  const { t } = useTranslation();
+
+  if (parts.length === 0) {
+    return (
+      <div className="flex min-h-7 items-start px-1 py-0.5">
+        <span className="text-muted-foreground/50 hidden text-xs group-hover:block">
+          +
+        </span>
+      </div>
+    );
+  }
+
+  const line = (part: CellPart) => {
+    const { group, teacher } = partLabel(part, grid, teacherById);
+    const strip = teacher ? teacherColor(teacher.short) : null;
+    return (
+      <span
+        className={`flex min-w-0 items-center gap-1 text-[10px] leading-none ${
+          teacher ? '' : 'bg-destructive/10 text-destructive'
+        }`}
+        key={partKey(part)}
+        style={{
+          borderLeft: strip ? `2px solid ${strip}` : undefined,
+          paddingLeft: strip ? '2px' : undefined,
+        }}
+      >
+        {part.cohortIds.length > 1 ? (
+          <span aria-hidden className="text-muted-foreground shrink-0">
+            ⇄
+          </span>
+        ) : null}
+        {group ? (
+          <span className="text-muted-foreground min-w-0 truncate">
+            {group.name.split(' ')[0]?.replace(/\.$/, '') ?? group.name}
+          </span>
+        ) : null}
+        {teacher ? (
+          <span className="shrink-0 font-medium">{teacher.short}</span>
+        ) : null}
+      </span>
+    );
+  };
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <div className="flex h-full min-w-0 flex-col gap-0.5 px-1 py-0.5" />
+        }
+      >
+        <div className="flex min-w-0 items-baseline gap-1">
+          <span className="text-base leading-none font-semibold tabular-nums">
+            {total}
+          </span>
+          {parts.length > 1 ? (
+            <span
+              className="text-muted-foreground ml-auto text-[10px] leading-none tabular-nums"
+              title={t('timetable.lessons.partsCount', '{{count}} parts', {
+                count: parts.length,
+              })}
+            >
+              ×{parts.length}
+            </span>
+          ) : null}
+        </div>
+        <div className="flex min-w-0 flex-col gap-0.5 overflow-hidden">
+          {parts.slice(0, 2).map(line)}
+        </div>
+      </TooltipTrigger>
+      <TooltipContent
+        className="bg-popover text-popover-foreground border-border [&>div]:bg-popover w-64 max-w-[18rem] rounded-md border p-2 text-xs shadow-xl"
+        side="top"
+      >
+        <div className="mb-1.5 font-medium">
+          {subject?.name}
+          {' · '}
+          {cohort?.short || cohort?.name}
+        </div>
+        <div className="space-y-1.5">
+          {parts.map((part) => {
+            const { group, teacher } = partLabel(part, grid, teacherById);
+            const week = weeks.find(
+              (item) => item.id === part.weekDefinitionId
+            );
+            const rooms = part.classroomIds
+              .map(
+                (id) =>
+                  classroomById.get(id)?.short ||
+                  classroomById.get(id)?.name ||
+                  ''
+              )
+              .filter(Boolean);
+            return (
+              <div
+                className="border-l-2 pl-1.5"
+                key={partKey(part)}
+                style={{
+                  borderColor: teacher
+                    ? teacherColor(teacher.short)
+                    : undefined,
+                }}
+              >
+                <div className="flex justify-between gap-2">
+                  <span className="truncate">
+                    {group?.name ??
+                      t('timetable.lessons.wholeClass', 'Whole class')}
+                  </span>
+                  <span className="shrink-0 tabular-nums">
+                    {partCountLabel(part)}
+                  </span>
+                </div>
+                <div className="text-muted-foreground text-[10px]">
+                  {teacher?.short ??
+                    t('timetable.lessons.noTeacherSelected', 'No teacher')}
+                  {' · '}
+                  {week?.short ?? ''}
+                  {' · '}
+                  {rooms.join(', ') || '—'}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 /** The curriculum matrix with inline editing and selection (`editor.md` §1). */
@@ -121,6 +279,10 @@ export function LessonGrid({
   const unjoin = useUnjoinLesson();
 
   const teacherById = teacherMap(teachers);
+  const classrooms = useCurriculumClassrooms().data ?? [];
+  const classroomById = new Map(
+    classrooms.map((classroom) => [classroom.id, classroom])
+  );
   const subjects = grid.subjects;
   const cohorts = grid.cohorts;
 
@@ -376,54 +538,16 @@ export function LessonGrid({
             </span>
           </div>
         ) : null}
-        <div className="flex max-h-20 min-h-7 flex-wrap items-start gap-x-1.5 overflow-hidden px-1 py-0.5">
-          {(cell?.parts ?? []).map((part) => {
-            const { group, teacher } = partLabel(part, grid, teacherById);
-            const strip = teacher ? teacherColor(teacher.short) : null;
-            return (
-              <div
-                className={`flex max-w-full min-w-0 items-center gap-1 overflow-hidden text-xs leading-tight ${
-                  teacher ? '' : 'bg-destructive/10 text-destructive'
-                }`}
-                key={partKey(part)}
-                style={{
-                  borderLeft: strip ? `3px solid ${strip}` : undefined,
-                  paddingLeft: strip ? '3px' : undefined,
-                }}
-              >
-                {part.cohortIds.length > 1 ? (
-                  <span aria-hidden className="text-muted-foreground">
-                    ⇄
-                  </span>
-                ) : null}
-                {group ? (
-                  <span className="text-muted-foreground max-w-10 truncate">
-                    {group.name}
-                  </span>
-                ) : null}
-                <span className="font-semibold tabular-nums">
-                  {partCountLabel(part)}
-                </span>
-                {part.weekDefinitionId !== defaultWeekId(weeks) ? (
-                  <span className="text-muted-foreground text-[10px]">
-                    {weeks.find((week) => week.id === part.weekDefinitionId)
-                      ?.short ?? ''}
-                  </span>
-                ) : null}
-                {teacher ? (
-                  <span className="text-muted-foreground truncate text-[10px]">
-                    {teacher.short}
-                  </span>
-                ) : null}
-              </div>
-            );
-          })}
-          {!cell ? (
-            <span className="text-muted-foreground/50 hidden text-xs group-hover:block">
-              +
-            </span>
-          ) : null}
-        </div>
+        <CellContent
+          classroomById={classroomById}
+          cohort={grid.cohorts.find((item) => item.id === cohortId)}
+          grid={grid}
+          parts={cell?.parts ?? []}
+          subject={grid.subjects.find((item) => item.id === subjectId)}
+          teacherById={teacherById}
+          total={cellCount(cell)}
+          weeks={weeks}
+        />
       </td>
     );
   };

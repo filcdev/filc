@@ -250,6 +250,7 @@
     }
   },
   "timetable": {
+    "colorPicker": "Tantárgyszín kiválasztása",
     "lessons": {
       "errors": {
         "save": "Nem sikerült menteni az órát",
@@ -361,6 +362,7 @@
       "moveDown": "Mozgatás le",
       "saving": "Mentés…",
       "total": "Összesen",
+      "partsCount": "{{count}} rész",
       "closeMenu": "Menü bezárása"
     },
     "relations": {
@@ -533,6 +535,7 @@
       "title": "Statisztika",
       "description": "Terhelés és lyukak az órarendben.",
       "loadError": "Nem sikerült betölteni a statisztikát.",
+      "print": "Nyomtatás",
       "name": "Név",
       "periods": "Órák",
       "days": "Napok",
@@ -755,6 +758,32 @@
     "publishConflictDescription": "Az órarend nem adható ki, amíg ezek a szigorú ütközések fennállnak. Javítsd őket, vagy mégis kiadhatod.",
     "publishAnyway": "Kiadás mégis",
     "publishConflictEmpty": "Nem sikerült listázni a szigorú ütközéseket. Próbáld újra.",
+    "exportKreta": "KRÉTA export",
+    "exportAsc": "aSc export",
+    "exportSuccess": "Az export letöltve",
+    "exportError": "Nem sikerült az export",
+    "nameReport": {
+      "title": "Névellenőrzés",
+      "description": "A(z) \"{{name}}\" neveinek összevetése a KRÉTA szótárakkal. Az export előtt a hiányzó sorokat javítani kell.",
+      "kind": "Fajta",
+      "ourName": "A mi nevünk",
+      "status": "Állapot",
+      "suggestion": "Javaslat",
+      "empty": "Minden név egyezik a KRÉTA szótárakkal.",
+      "loadError": "Nem sikerült betölteni a névellenőrzést.",
+      "statusLabel": {
+        "match": "Egyezik",
+        "missing": "Hiányzik",
+        "ambiguous": "Kétértelmű"
+      },
+      "kindLabel": {
+        "teachers": "Tanárok",
+        "classes": "Osztályok",
+        "groups": "Csoportok",
+        "subjects": "Tantárgyak",
+        "rooms": "Termek"
+      }
+    },
     "violation": {
       "block": {
         "broken": "{{runLength}} egymást követő óra nem osztható fel a szükséges blokkokra ({{day}}, {{week}})."
@@ -1523,6 +1552,7 @@
       "blogPost": "Blogbejegyzés",
       "doorlockCardUsed": "Ajtó kinyitása",
       "cohortReselectionRequired": "Csoportválasztás",
+      "timetablePublished": "Órarend közzétéve",
       "test": "Teszt értesítés"
     }
   },

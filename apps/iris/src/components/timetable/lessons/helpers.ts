@@ -26,6 +26,7 @@ export type CellPart = {
   divisionId: string | null;
   cohortIds: string[];
   weekDefinitionId: string;
+  classroomIds: string[];
 };
 
 export type Cell = {
@@ -72,6 +73,7 @@ export function buildCells(grid: GridData): CellMap {
         }
         add(requirement.subjectId, group.cohortId, {
           blockLengths: requirement.blockLengths,
+          classroomIds: requirement.allowedClassroomIds,
           cohortIds: requirement.cohortIds,
           divisionId: group.divisionId,
           groupIds: [groupId],
@@ -86,6 +88,7 @@ export function buildCells(grid: GridData): CellMap {
     for (const cohortId of requirement.cohortIds) {
       add(requirement.subjectId, cohortId, {
         blockLengths: requirement.blockLengths,
+        classroomIds: requirement.allowedClassroomIds,
         cohortIds: requirement.cohortIds,
         divisionId: null,
         groupIds: [],

@@ -202,6 +202,16 @@ export const NOTIFICATION_MOCKS: Record<
       title: 'Rendszerkarbantartás',
     },
   },
+  timetable_published: {
+    en: {
+      content: 'Timetable v3 is now published, effective from 2026-09-07.',
+      title: 'Timetable published',
+    },
+    hu: {
+      content: 'A v3 órarend közzétéve, 2026.09.07-től érvényes.',
+      title: 'Órarend közzétéve',
+    },
+  },
   test: {
     en: {
       content:
