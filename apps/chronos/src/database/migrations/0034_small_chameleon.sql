@@ -1,0 +1,1 @@
+ALTER TABLE "user_preferences" ALTER COLUMN "notification_preferences" SET DEFAULT '{"announcement":true,"blogPost":false,"channelsEnabled":true,"doorlockCardUsed":false,"movedLesson":true,"substitution":true,"systemMessage":true,"timetablePublished":true}'::jsonb;

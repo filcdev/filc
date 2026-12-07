@@ -22,6 +22,7 @@ const LEGACY_ROW: Omit<NotificationPreferences, 'announcementEmail'> = {
   movedLesson: true,
   substitution: true,
   systemMessage: true,
+  timetablePublished: true,
 };
 
 describe('completePreferences', () => {
@@ -116,6 +117,7 @@ const ALL_OFF: NotificationPreferences = {
   movedLesson: false,
   substitution: false,
   systemMessage: false,
+  timetablePublished: false,
 };
 
 describe('isNotificationAllowed', () => {

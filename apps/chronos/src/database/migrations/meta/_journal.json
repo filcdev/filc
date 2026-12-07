@@ -239,6 +239,13 @@
       "when": 1796657476784,
       "tag": "0033_damp_quasimodo",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796668692773,
+      "tag": "0034_small_chameleon",
+      "breakpoints": true
     }
   ]
 }

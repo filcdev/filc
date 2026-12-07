@@ -33,6 +33,7 @@ export const notificationPreferencesSchema = z.object({
   systemMessage: z
     .boolean()
     .describe('Ignored: system messages are always delivered'),
+  timetablePublished: z.boolean(),
 });
 
 export type NotificationPreferences = z.infer<

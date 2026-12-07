@@ -20,6 +20,7 @@ const serverPrefs = (
   movedLesson: true,
   substitution: true,
   systemMessage: true,
+  timetablePublished: true,
   ...overrides,
 });
 

@@ -32347,6 +32347,9 @@
                         "systemMessage": {
                           "type": "boolean",
                           "description": "Ignored: system messages are always delivered"
+                        },
+                        "timetablePublished": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -32358,7 +32361,8 @@
                         "emailEnabled",
                         "movedLesson",
                         "substitution",
-                        "systemMessage"
+                        "systemMessage",
+                        "timetablePublished"
                       ]
                     },
                     "siteThemeAcknowledged": {
@@ -32672,6 +32676,9 @@
                       "systemMessage": {
                         "type": "boolean",
                         "description": "Ignored: system messages are always delivered"
+                      },
+                      "timetablePublished": {
+                        "type": "boolean"
                       }
                     }
                   },
@@ -32781,6 +32788,9 @@
                         "systemMessage": {
                           "type": "boolean",
                           "description": "Ignored: system messages are always delivered"
+                        },
+                        "timetablePublished": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -32792,7 +32802,8 @@
                         "emailEnabled",
                         "movedLesson",
                         "substitution",
-                        "systemMessage"
+                        "systemMessage",
+                        "timetablePublished"
                       ]
                     },
                     "siteThemeAcknowledged": {

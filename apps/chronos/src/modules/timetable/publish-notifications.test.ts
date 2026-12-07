@@ -151,7 +151,89 @@ suite('timetable publish notifications', () => {
 
     expect(jobs).toHaveLength(1);
     expect(jobs[0]?.userId).toBe(support.USER_A);
-    expect(jobs[0]?.content).toContain('1');
+    expect(jobs[0]?.type).toBe('timetable_published');
+    expect(jobs[0]?.title).toBe('Órarend publikálva');
+    expect(jobs[0]?.content).toContain('1 órád változott.');
+  });
+
+  test('notifies each affected teacher exactly once', async () => {
+    const ids = await seedPublishedWeek();
+    const created = await call(
+      draft.createDraft,
+      { id: ids.timetableId },
+      { context: ctx() }
+    );
+
+    const { db } = await import('@/database');
+    await db
+      .update(schema.lesson)
+      .set({ dayDefinitionId: 'd2' })
+      .where(eq(schema.lesson.timetableId, created.id));
+
+    await call(
+      publish.publish,
+      { force: true, id: created.id, validFrom: '2026-09-01' },
+      { context: ctx() }
+    );
+    await settle();
+
+    expect(jobs).toHaveLength(2);
+    expect(new Set(jobs.map((job) => job.userId))).toEqual(
+      new Set([support.USER_A, support.USER_B])
+    );
+  });
+
+  test('a teacher who opted out gets no notification', async () => {
+    const ids = await seedPublishedWeek();
+    const { db } = await import('@/database');
+    const { userPreferences } = await import('@/modules/notifications/schema');
+    await db.insert(userPreferences).values({
+      notificationPreferences: { timetablePublished: false },
+      userId: support.USER_A,
+    });
+
+    const created = await call(
+      draft.createDraft,
+      { id: ids.timetableId },
+      { context: ctx() }
+    );
+    await db
+      .update(schema.lesson)
+      .set({ dayDefinitionId: 'd2' })
+      .where(
+        and(
+          eq(schema.lesson.timetableId, created.id),
+          eq(schema.lesson.requirementId, ids.requirementA)
+        )
+      );
+
+    await call(
+      publish.publish,
+      { force: true, id: created.id, validFrom: '2026-09-01' },
+      { context: ctx() }
+    );
+    await settle();
+
+    expect(jobs).toHaveLength(0);
+  });
+
+  test('a repeated raise under the same dedupe key delivers once', async () => {
+    const ids = await seedPublishedWeek();
+    const { dispatchPendingNotification } =
+      await import('@/utils/notifications/engine');
+    const payload = {
+      changedCards: 1,
+      teacherId: 't1',
+      timetableId: ids.timetableId,
+      timetableName: 'Teszt órarend',
+      validFrom: '2026-09-01',
+    };
+    const key = `timetable:${ids.timetableId}:teacher:t1`;
+    dispatchPendingNotification(key, 'timetable_published', payload);
+    dispatchPendingNotification(key, 'timetable_published', payload);
+    await settle();
+
+    expect(jobs).toHaveLength(1);
   });
 
   test('a publish with no changes notifies nobody', async () => {

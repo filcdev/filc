@@ -123,16 +123,30 @@ export function countChangedCardsByTeacher(
     const previousSlots = previousGroups.get(identity) ?? new Map();
     const nextSlots = nextGroups.get(identity) ?? new Map();
 
-    // Same identity and slot: unchanged, cancel one card from each side. A
-    // duplicate at the same slot cancels only as many as both sides have.
+    // Same identity, slot and teacher set: unchanged, cancel one card from
+    // each side. A teacher change on the same card is not unchanged, so both
+    // sides stay and pair up as one move below.
     for (const [slot, previousRows] of previousSlots) {
       const nextRows = nextSlots.get(slot);
       if (!nextRows) {
         continue;
       }
-      const common = Math.min(previousRows.length, nextRows.length);
-      previousRows.splice(0, common);
-      nextRows.splice(0, common);
+      for (let i = previousRows.length - 1; i >= 0; i--) {
+        const previousRow = previousRows[i];
+        if (!previousRow) {
+          continue;
+        }
+        const matchIndex = nextRows.findIndex(
+          (nextRow: LessonIdentity) =>
+            [...(nextRow.teacherIds ?? [])].sort().join(',') ===
+            [...(previousRow.teacherIds ?? [])].sort().join(',')
+        );
+        if (matchIndex < 0) {
+          continue;
+        }
+        previousRows.splice(i, 1);
+        nextRows.splice(matchIndex, 1);
+      }
       if (previousRows.length === 0) {
         previousSlots.delete(slot);
       }

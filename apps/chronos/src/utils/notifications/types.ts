@@ -23,6 +23,7 @@ export type NotificationPreferences = {
    */
   announcementEmail: boolean;
   systemMessage: boolean;
+  timetablePublished: boolean;
   blogPost: boolean;
   doorlockCardUsed: boolean;
   /** Legacy master switch, read-only since the channel split. */
@@ -46,6 +47,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   movedLesson: true,
   substitution: true,
   systemMessage: true,
+  timetablePublished: true,
 };
 
 /**
@@ -69,6 +71,7 @@ export const NOTIFICATION_PREFERENCES_COLUMN_DEFAULT: Partial<NotificationPrefer
     movedLesson: true,
     substitution: true,
     systemMessage: true,
+    timetablePublished: true,
   };
 
 /**

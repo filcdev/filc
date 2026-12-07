@@ -43,6 +43,9 @@ const envShape = z.object({
   CHRONOS_KIOSK_WEATHER_LOCATION: z
     .string()
     .default('47.50535837979173,19.090123083749727'),
+  // Operator-supplied KRÉTA name dictionary; defaults to `kreta-names.json`
+  // in the process working directory.
+  CHRONOS_KRETA_NAMES_PATH: z.string().optional(),
   CHRONOS_LOG_LEVEL: z
     .enum(['trace', 'debug', 'info', 'warning', 'error'])
     .default('info'),

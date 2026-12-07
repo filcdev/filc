@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import type { DateRangeQueryInput } from '@filcdev/api/domains/timetable/export';
 import type { editorPayloadSchema } from '@filcdev/api/domains/timetable/placement';
@@ -27,6 +28,7 @@ import {
 import { base } from '@/orpc';
 import { csvFile } from '@/utils/csv';
 import { andAll } from '@/utils/drizzle';
+import { env } from '@/utils/environment';
 import { conflict } from '@/utils/http';
 
 import { loadEditorPayload } from './editor-payload';
@@ -979,12 +981,21 @@ export function buildNameReport(
   return rows;
 }
 
-const KRETA_NAMES_PATH = new URL('../../../kreta-names.json', import.meta.url);
+/**
+ * The dictionary's location is build-stable: the process working directory
+ * (`apps/chronos` in development, `/app` in the image), overridable by the
+ * operator. `import.meta.url` points into `dist` in production, so it cannot
+ * name a file outside the bundle.
+ */
+export const KRETA_NAMES_PATH =
+  env.kretaNamesPath ?? join(process.cwd(), 'kreta-names.json');
 
-async function loadKretaNames(): Promise<KretaNames> {
+export async function loadKretaNames(
+  path = KRETA_NAMES_PATH
+): Promise<KretaNames> {
   try {
     const parsed = JSON.parse(
-      await readFile(KRETA_NAMES_PATH, 'utf8')
+      await readFile(path, 'utf8')
     ) as Partial<KretaNames>;
     return Object.fromEntries(
       KRETA_KINDS.map((kind) => [kind, parsed[kind] ?? []])

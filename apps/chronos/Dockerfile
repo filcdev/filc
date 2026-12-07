@@ -23,6 +23,10 @@ ENV CHRONOS_PORT=3001
 COPY --from=builder /app/apps/chronos/src/database/migrations ./src/database/migrations
 COPY --from=builder /app/apps/chronos/dist ./dist
 
+# Operator-supplied KRÉTA name dictionary; mount it at this path (or point
+# CHRONOS_KRETA_NAMES_PATH elsewhere). Missing file answers CONFLICT.
+ENV CHRONOS_KRETA_NAMES_PATH=/app/kreta-names.json
+
 # run the app
 USER bun
 EXPOSE 3001/tcp

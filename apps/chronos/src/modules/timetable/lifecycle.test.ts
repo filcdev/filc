@@ -220,4 +220,103 @@ suite('timetable lifecycle (W5.2)', () => {
       call(publish.publish, { force: true, id: created.id }, { context: ctx() })
     ).rejects.toMatchObject({ code: ERROR_CODE.CONFLICT });
   });
+
+  test('publish aborts when a substitution card has no match', async () => {
+    const ids = await support.seedMiniSchool();
+    await place(ids.timetableId);
+    await support.setStatus('published');
+
+    const created = await call(
+      draft.createDraft,
+      { id: ids.timetableId },
+      { context: ctx() }
+    );
+
+    const { db } = await import('@/database');
+    await db.insert(schema.substitution).values({
+      date: new Date('2026-09-10T00:00:00.000Z'),
+      id: 'sub-zero',
+    });
+    const previousLesson = (
+      await db
+        .select()
+        .from(schema.lesson)
+        .where(eq(schema.lesson.timetableId, ids.timetableId))
+    )[0];
+    await db.insert(schema.substitutionLessonMTM).values({
+      lessonId: previousLesson?.id ?? '',
+      substitutionId: 'sub-zero',
+    });
+    await db
+      .update(schema.lesson)
+      .set({ requirementId: support.REQ_B })
+      .where(eq(schema.lesson.timetableId, created.id));
+
+    const failure = (await call(
+      publish.publish,
+      { force: true, id: created.id, validFrom: '2026-09-01' },
+      { context: ctx() }
+    ).catch((error: unknown) => error)) as { code?: string; message?: string };
+
+    expect(failure.code).toBe(ERROR_CODE.CONFLICT);
+    expect(failure.message).toContain('sub-zero');
+    expect((await support.readTimetable(ids.timetableId)).status).toBe(
+      'published'
+    );
+    expect((await support.readTimetable(created.id)).status).toBe('draft');
+  });
+
+  test('publish aborts when a substitution card matches twice', async () => {
+    const ids = await support.seedMiniSchool();
+    await place(ids.timetableId);
+    await support.setStatus('published');
+
+    const created = await call(
+      draft.createDraft,
+      { id: ids.timetableId },
+      { context: ctx() }
+    );
+
+    const { db } = await import('@/database');
+    await db.insert(schema.substitution).values({
+      date: new Date('2026-09-10T00:00:00.000Z'),
+      id: 'sub-two',
+    });
+    const previousLesson = (
+      await db
+        .select()
+        .from(schema.lesson)
+        .where(eq(schema.lesson.timetableId, ids.timetableId))
+    )[0];
+    await db.insert(schema.substitutionLessonMTM).values({
+      lessonId: previousLesson?.id ?? '',
+      substitutionId: 'sub-two',
+    });
+    await db.insert(schema.lesson).values({
+      classroomIds: [],
+      dayDefinitionId: 'd1',
+      groupsIds: [],
+      id: crypto.randomUUID(),
+      periodId: 'p1',
+      periodsPerWeek: 1,
+      requirementId: support.REQ_A,
+      subjectId: 's1',
+      teacherIds: ['t1'],
+      timetableId: created.id,
+      weeksDefinitionId: 'w1',
+    });
+
+    const failure = (await call(
+      publish.publish,
+      { force: true, id: created.id, validFrom: '2026-09-01' },
+      { context: ctx() }
+    ).catch((error: unknown) => error)) as { code?: string; message?: string };
+
+    expect(failure.code).toBe(ERROR_CODE.CONFLICT);
+    expect(failure.message).toContain('sub-two');
+    expect((await support.readTimetable(ids.timetableId)).status).toBe(
+      'published'
+    );
+    expect((await support.readTimetable(created.id)).status).toBe('draft');
+  });
 });

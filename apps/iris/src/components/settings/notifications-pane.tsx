@@ -41,6 +41,10 @@ const NOTIFICATION_TYPES: NotificationTypeRow[] = [
   },
   { key: 'movedLesson', labelKey: 'notifications.types.movedLesson' },
   {
+    key: 'timetablePublished',
+    labelKey: 'notifications.types.timetablePublished',
+  },
+  {
     key: 'announcement',
     labelKey: 'notifications.types.announcement',
   },

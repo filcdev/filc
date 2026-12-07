@@ -393,6 +393,7 @@ export const timetableNotifications: readonly NotificationHandler[] = [
         (payload as TimetablePublishedPayload).teacherId,
       ]),
     getDelay: () => 0,
+    preferenceKey: 'timetablePublished',
     type: 'timetable_published',
   },
   {
