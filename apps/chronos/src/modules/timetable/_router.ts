@@ -22,6 +22,7 @@ import { getSubjects } from './lesson';
 import { getPeriodsForTimetable } from './period';
 import { getAvailableClassrooms } from './room';
 import {
+  createTeacher,
   getMyTeacher,
   getTeachers,
   listTeachersAdmin,
@@ -57,6 +58,7 @@ const peopleRouter = {
   },
   subjects: getSubjects,
   teachers: {
+    create: createTeacher,
     getAll: getTeachers,
     list: listTeachersAdmin,
     me: getMyTeacher,

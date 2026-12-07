@@ -107,6 +107,31 @@ async function resolveTeacherEmail(
   return undefined;
 }
 
+/** Manually add a teacher who is not in an imported timetable yet. */
+export const createTeacher = base.timetable.teachers.create
+  .use(requireAuthorization(permissions.teacherManage))
+  .handler(async ({ input }) => {
+    const firstName = input.firstName.trim();
+    const lastName = input.lastName.trim();
+    const short =
+      input.short?.trim() || `${firstName.charAt(0)}${lastName.charAt(0)}`;
+
+    const [row] = await db
+      .insert(teacher)
+      .values({ firstName, id: crypto.randomUUID(), lastName, short })
+      .returning();
+
+    return {
+      email: row.email,
+      firstName: row.firstName,
+      id: row.id,
+      lastName: row.lastName,
+      short: row.short,
+      user: null,
+      userId: row.userId,
+    };
+  });
+
 /** Manually set a teacher's email and/or linked user. */
 export const updateTeacher = base.timetable.teachers.update
   .use(requireAuthorization(permissions.teacherManage))

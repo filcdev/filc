@@ -63,6 +63,29 @@ export function useTeacherUserOptions() {
   });
 }
 
+/** Add a teacher who is not in an imported timetable yet. */
+export function useCreateTeacher({ onSaved }: MutationCallbacks = {}) {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation(
+    orpc.timetable.teachers.create.mutationOptions({
+      onError: () => {
+        toast.error(t('teachers.createError'));
+      },
+      onSuccess: () => {
+        toast.success(t('teachers.createSuccess'));
+        queryClient.invalidateQueries({
+          queryKey: orpc.timetable.teachers.list.key(),
+        });
+        queryClient.invalidateQueries({
+          queryKey: orpc.timetable.teachers.getAll.key(),
+        });
+        onSaved?.();
+      },
+    })
+  );
+}
+
 /** Update a teacher's email and/or linked user. */
 export function useUpdateTeacher({ onSaved }: MutationCallbacks = {}) {
   const queryClient = useQueryClient();

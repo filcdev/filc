@@ -10,10 +10,11 @@ import {
   TableRow,
 } from '@filcdev/ui/components/table';
 import { createFileRoute } from '@tanstack/react-router';
-import { Pen } from 'lucide-react';
+import { Pen, Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { TeacherCreateDialog } from '@/components/admin/teacher-create-dialog';
 import { TeacherDialog } from '@/components/admin/teacher-dialog';
 import { PermissionGuard } from '@/components/util/permission-guard';
 import { QueryBoundary } from '@/components/util/query-boundary';
@@ -64,6 +65,7 @@ function TeachersPage() {
     null
   );
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const teachersQuery = useTeachersAdmin();
 
@@ -100,13 +102,19 @@ function TeachersPage() {
 
   return (
     <div className="space-y-3">
-      <div className="pb-1">
-        <h1 className="text-lg font-semibold tracking-tight">
-          {t('teachers.title')}
-        </h1>
-        <p className="text-muted-foreground text-xs">
-          {t('teachers.description')}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-2 pb-1">
+        <div>
+          <h1 className="text-lg font-semibold tracking-tight">
+            {t('teachers.title')}
+          </h1>
+          <p className="text-muted-foreground text-xs">
+            {t('teachers.description')}
+          </p>
+        </div>
+        <Button className="h-8" onClick={() => setIsCreateOpen(true)} size="sm">
+          <Plus className="size-4" />
+          {t('teachers.create')}
+        </Button>
       </div>
 
       <div className="border-border flex min-h-11 flex-wrap items-center gap-2 border-y px-1 py-1">
@@ -232,16 +240,16 @@ function TeachersPage() {
                     </TableCell>
                     <TableCell>
                       <Button
-                        className="h-8"
+                        aria-label={t('teachers.edit')}
                         onClick={() => {
                           setSelectedTeacher(teacher);
                           setIsDialogOpen(true);
                         }}
-                        size="sm"
-                        variant="outline"
+                        size="icon-sm"
+                        title={t('teachers.edit')}
+                        variant="ghost"
                       >
                         <Pen className="size-4" />
-                        {t('teachers.edit')}
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -251,6 +259,7 @@ function TeachersPage() {
           </div>
         )}
       </QueryBoundary>
+      <TeacherCreateDialog onOpenChange={setIsCreateOpen} open={isCreateOpen} />
       {selectedTeacher && (
         <TeacherDialog
           key={selectedTeacher.id}

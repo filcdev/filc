@@ -1426,7 +1426,14 @@
     "emailPlaceholder": "tanar@iskola.hu",
     "save": "Mentés",
     "updateSuccess": "Tanár sikeresen frissítve",
-    "updateError": "Nem sikerült frissíteni a tanárt"
+    "updateError": "Nem sikerült frissíteni a tanárt",
+    "create": "Új tanár",
+    "createTitle": "Új tanár",
+    "createSuccess": "Tanár létrehozva",
+    "createError": "Nem sikerült létrehozni a tanárt",
+    "firstName": "Utónév",
+    "lastName": "Vezetéknév",
+    "shortPlaceholder": "Alapértelmezés: a kezdőbetűk"
   },
   "users": {
     "title": "Felhasználók kezelése",

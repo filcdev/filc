@@ -1426,7 +1426,14 @@
     "emailPlaceholder": "teacher@school.hu",
     "save": "Save",
     "updateSuccess": "Teacher updated successfully",
-    "updateError": "Failed to update teacher"
+    "updateError": "Failed to update teacher",
+    "create": "New teacher",
+    "createTitle": "New teacher",
+    "createSuccess": "Teacher created",
+    "createError": "Failed to create teacher",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "shortPlaceholder": "Defaults to the initials"
   },
   "users": {
     "title": "User Management",

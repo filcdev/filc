@@ -39,6 +39,15 @@ export const getTeacherParamsSchema = z.object({
 export type GetTeacherParamsInput = z.infer<typeof getTeacherParamsSchema>;
 
 /** Manual overwrite of a teacher's email and/or linked user. */
+export const createTeacherPayload = z.object({
+  firstName: z.string().trim().min(1),
+  lastName: z.string().trim().min(1),
+  /** Falls back to the initials, like the timetable import. */
+  short: z.string().trim().min(1).optional(),
+});
+
+export type CreateTeacherInput = z.infer<typeof createTeacherPayload>;
+
 export const updateTeacherPayload = z.object({
   email: z.email().nullable().optional(),
   userId: z.uuid().nullable().optional(),

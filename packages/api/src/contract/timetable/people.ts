@@ -26,6 +26,7 @@ import {
 } from '../../domains/timetable/room';
 import { subjectSelectSchema } from '../../domains/timetable/subject';
 import {
+  createTeacherPayload,
   getTeacherParamsSchema,
   publicTeacherSchema,
   teacherListItemSchema,
@@ -160,6 +161,20 @@ export const peopleContract = {
     )
     .output(listResponse(subjectSelectSchema)),
   teachers: {
+    create: oc
+      .route(
+        filcRoute({
+          auth: true,
+          description: 'Create a teacher.',
+          method: 'POST',
+          operationId: 'postTimetableTeachers',
+          path: '/timetable/teachers',
+          tags: ['Teacher'],
+          successStatus: 201,
+        })
+      )
+      .input(createTeacherPayload)
+      .output(teacherListItemSchema),
     getAll: oc
       .route(
         filcRoute({
