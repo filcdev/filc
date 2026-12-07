@@ -112,6 +112,7 @@ export const notificationTypeValues = [
   'substitution_teacher',
   'moved_lesson',
   'moved_lesson_teacher',
+  'timetable_published',
   'announcement',
   'system_message',
   'blog_post',

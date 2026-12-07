@@ -18,6 +18,7 @@ import {
 import { base } from '@/orpc';
 import { toDateOnlyString } from '@/utils/date';
 import { badRequest, conflict, notFound } from '@/utils/http';
+import { dispatchPendingNotification } from '@/utils/notifications/engine';
 
 import { loadEditorPayload } from './editor-payload';
 
@@ -68,6 +69,98 @@ const cardKey = (row: LessonIdentity): string => {
     [...(row.teacherIds ?? [])].sort().join(','),
   ].join('|');
 };
+
+/**
+ * Card identity without its slot: a requirement, or subject + teachers for a
+ * legacy card (the same fallback substitution remapping uses).
+ */
+const cardIdentity = (row: LessonIdentity): string =>
+  row.requirementId
+    ? `requirement|${row.requirementId}`
+    : `card|${row.subjectId ?? ''}|${[...(row.teacherIds ?? [])].sort().join(',')}`;
+
+const cardSlot = (row: LessonIdentity): string =>
+  `${row.dayDefinitionId}|${row.periodId}|${row.weeksDefinitionId}`;
+
+/**
+ * The number of added, removed or moved cards per teacher (pipeline.md §6
+ * step 5). Cards of the same identity are matched by slot first — those are
+ * unchanged — then the leftovers pair up as moves, and whatever remains is an
+ * added or removed card. A move counts once, not once per slot.
+ */
+export function countChangedCardsByTeacher(
+  previous: LessonIdentity[],
+  next: LessonIdentity[]
+): Map<string, number> {
+  const group = (rows: LessonIdentity[]) => {
+    const byIdentity = new Map<string, Map<string, LessonIdentity[]>>();
+    for (const row of rows) {
+      const identity = cardIdentity(row);
+      const slots = byIdentity.get(identity) ?? new Map();
+      const slot = cardSlot(row);
+      const bucket = slots.get(slot) ?? [];
+      bucket.push(row);
+      slots.set(slot, bucket);
+      byIdentity.set(identity, slots);
+    }
+    return byIdentity;
+  };
+
+  const previousGroups = group(previous);
+  const nextGroups = group(next);
+  const counts = new Map<string, number>();
+
+  const add = (teacherIds: string[] | null) => {
+    for (const teacherId of new Set(teacherIds ?? [])) {
+      counts.set(teacherId, (counts.get(teacherId) ?? 0) + 1);
+    }
+  };
+
+  for (const identity of new Set([
+    ...previousGroups.keys(),
+    ...nextGroups.keys(),
+  ])) {
+    const previousSlots = previousGroups.get(identity) ?? new Map();
+    const nextSlots = nextGroups.get(identity) ?? new Map();
+
+    // Same identity and slot: unchanged, cancel one card from each side. A
+    // duplicate at the same slot cancels only as many as both sides have.
+    for (const [slot, previousRows] of previousSlots) {
+      const nextRows = nextSlots.get(slot);
+      if (!nextRows) {
+        continue;
+      }
+      const common = Math.min(previousRows.length, nextRows.length);
+      previousRows.splice(0, common);
+      nextRows.splice(0, common);
+      if (previousRows.length === 0) {
+        previousSlots.delete(slot);
+      }
+      if (nextRows.length === 0) {
+        nextSlots.delete(slot);
+      }
+    }
+
+    const previousLeft = [...previousSlots.values()].flat();
+    const nextLeft = [...nextSlots.values()].flat();
+    const moved = Math.min(previousLeft.length, nextLeft.length);
+
+    for (let index = 0; index < moved; index++) {
+      add([
+        ...(previousLeft[index]?.teacherIds ?? []),
+        ...(nextLeft[index]?.teacherIds ?? []),
+      ]);
+    }
+    for (const row of previousLeft.slice(moved)) {
+      add(row.teacherIds);
+    }
+    for (const row of nextLeft.slice(moved)) {
+      add(row.teacherIds);
+    }
+  }
+
+  return counts;
+}
 
 const chunk = <T>(values: T[], size = 500): T[][] => {
   const result: T[][] = [];
@@ -172,8 +265,8 @@ async function remapSubstitutions(
 
 export const publish = base.timetable.timetables.publish
   .use(requireAuthorization(permissions.timetablePublish))
-  .handler(async ({ context, input }) =>
-    db.transaction(async (tx) => {
+  .handler(async ({ context, input }) => {
+    const result = await db.transaction(async (tx) => {
       const [row] = await tx
         .select()
         .from(timetable)
@@ -215,6 +308,21 @@ export const publish = base.timetable.timetables.publish
         )
         .for('update');
       const previous = previousRows[0];
+
+      const previousLessons = previous
+        ? await tx
+            .select(lessonIdentitySelection)
+            .from(lesson)
+            .where(eq(lesson.timetableId, previous.id))
+        : [];
+      const nextLessons = await tx
+        .select(lessonIdentitySelection)
+        .from(lesson)
+        .where(eq(lesson.timetableId, input.id));
+      const changedCardsByTeacher = countChangedCardsByTeacher(
+        previousLessons,
+        nextLessons
+      );
 
       let remappedSubstitutions = 0;
       if (previous) {
@@ -267,8 +375,6 @@ export const publish = base.timetable.timetables.publish
           .onConflictDoNothing();
       }
 
-      // pipeline.md §6 step 6: `timetable_published` notifications land in a
-      // later notification pass; this one records the publish only.
       await recordActivity(
         context,
         {
@@ -278,7 +384,7 @@ export const publish = base.timetable.timetables.publish
           metadata: {
             archivedTimetableId: previous?.id ?? null,
             forced: input.force === true,
-            notifiedTeachers: 0,
+            notifiedTeachers: changedCardsByTeacher.size,
             remappedSubstitutions,
             strictViolations: strict.length,
             validFrom,
@@ -287,16 +393,44 @@ export const publish = base.timetable.timetables.publish
         tx
       );
 
-      logger.info('timetable published', {
+      return {
         archivedTimetableId: previous?.id ?? null,
+        changedCardsByTeacher,
         forced: input.force === true,
+        published,
         remappedSubstitutions,
-        requestId: context.requestId,
         strictViolations: strict.length,
-        timetableId: input.id,
         validFrom,
-      });
+      };
+    });
 
-      return published;
-    })
-  );
+    // pipeline.md §6 step 6: one notification per affected teacher, after the
+    // publish has committed. The dedupe key is the engine's timer key, so two
+    // raises for the same timetable and teacher collapse into one.
+    for (const [teacherId, changedCards] of result.changedCardsByTeacher) {
+      dispatchPendingNotification(
+        `timetable:${result.published.id}:teacher:${teacherId}`,
+        'timetable_published',
+        {
+          changedCards,
+          teacherId,
+          timetableId: result.published.id,
+          timetableName: result.published.name,
+          validFrom: result.validFrom,
+        }
+      );
+    }
+
+    logger.info('timetable published', {
+      archivedTimetableId: result.archivedTimetableId,
+      changedTeachers: result.changedCardsByTeacher.size,
+      forced: result.forced,
+      remappedSubstitutions: result.remappedSubstitutions,
+      requestId: context.requestId,
+      strictViolations: result.strictViolations,
+      timetableId: input.id,
+      validFrom: result.validFrom,
+    });
+
+    return result.published;
+  });

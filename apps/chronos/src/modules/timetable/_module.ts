@@ -3,7 +3,7 @@ import { timetableNotifications } from '@/modules/timetable/_notifications';
 import { cleanUpOldGenerationRuns } from '@/modules/timetable/generation/retention';
 
 /**
- * The timetable: lessons, substitutions and moved lessons, and the four
+ * The timetable: lessons, substitutions and moved lessons, and the
  * notifications it raises. The daily cleanup job is gone in v0
  * (`validation.md` V8); generation runs are trimmed on the same daily tick.
  *

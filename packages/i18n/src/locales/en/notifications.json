@@ -29,6 +29,12 @@
     "newTimeSlotInRoom": "a new time slot (in room {{room}})",
     "multipleSuffix": "Check your timetable for all updates."
   },
+  "timetablePublished": {
+    "title": "Timetable published",
+    "body": "The timetable \"{{name}}\" was published, valid from {{date}}.",
+    "changed_one": "{{count}} of your lessons changed.",
+    "changed_other": "{{count}} of your lessons changed."
+  },
   "cohortReselection": {
     "title": "Cohort Reselection Required",
     "body": "Your cohort is no longer available. Please go to Settings to select a new cohort."
@@ -68,6 +74,7 @@
     "doorlock_card_used": "Door lock",
     "moved_lesson": "Lesson moved",
     "moved_lesson_teacher": "Your moved lesson",
+    "timetable_published": "Timetable published",
     "substitution": "Substitution",
     "substitution_teacher": "Teacher substitution",
     "system_message": "System message",

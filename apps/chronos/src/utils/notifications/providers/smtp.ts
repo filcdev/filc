@@ -168,6 +168,7 @@ const typeAccents: Record<NotificationType, EmailAccent> = {
   substitution_teacher: 'indigo',
   system_message: 'slate',
   test: 'teal',
+  timetable_published: 'teal',
 };
 
 export function generateUnsubscribeToken(userId: string): string {

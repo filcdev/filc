@@ -1,5 +1,6 @@
 import {
   createTranslator,
+  formatMailDate,
   formatMailDateWithWeekday,
   type Locale,
   normalizeLocale,
@@ -26,6 +27,7 @@ import {
   resolveSubstituteTeacherAudience,
   type SubstitutionTeacherPayload,
 } from '@/utils/notifications/substitution-teacher';
+import { resolveTeacherUserAudience } from '@/utils/notifications/teacher-audience';
 import type {
   NotificationContent,
   NotificationHandler,
@@ -339,15 +341,60 @@ export function buildMovedLessonTeacherContent(
   };
 }
 
+/** One teacher's share of a publish: what changed on their cards. */
+export type TimetablePublishedPayload = {
+  changedCards: number;
+  teacherId: string;
+  timetableId: string;
+  timetableName: string;
+  validFrom: string;
+};
+
+/** The complete publish notification, shared by the pipeline and preview. */
+export function buildTimetablePublishedContent(
+  payload: TimetablePublishedPayload,
+  locale: string
+): NotificationContent {
+  const resolved = normalizeLocale(locale);
+  const t = createTranslator(resolved);
+  const date = formatMailDate(
+    new Date(`${payload.validFrom}T00:00:00.000Z`),
+    resolved
+  );
+
+  return {
+    content: `${t('timetablePublished.body', {
+      date,
+      name: payload.timetableName,
+    })} ${t('timetablePublished.changed', { count: payload.changedCards })}`,
+    details: [{ label: t('labels.date'), value: date }],
+    highlights: [date],
+    title: t('timetablePublished.title'),
+  };
+}
+
 /**
  * The notifications the timetable owns. A substitution or a moved lesson goes
  * to the cohorts that own the affected lessons, the substitute is told what
  * they now cover, the teachers of a moved lesson are told the same lesson
- * moved, and a user whose cohort disappeared is asked to pick a new one — that
- * last one reaches a single addressed user and is not gated on a notification
- * preference.
+ * moved, a publish tells each teacher whose cards changed, and a user whose
+ * cohort disappeared is asked to pick a new one — that last one reaches a
+ * single addressed user and is not gated on a notification preference.
  */
 export const timetableNotifications: readonly NotificationHandler[] = [
+  {
+    buildContent: (payload, locale) =>
+      buildTimetablePublishedContent(
+        payload as TimetablePublishedPayload,
+        locale
+      ),
+    getAudience: (payload) =>
+      resolveTeacherUserAudience([
+        (payload as TimetablePublishedPayload).teacherId,
+      ]),
+    getDelay: () => 0,
+    type: 'timetable_published',
+  },
   {
     buildContent: (payload, locale) =>
       buildSubstitutionNotificationContent(

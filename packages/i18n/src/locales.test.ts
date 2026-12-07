@@ -68,6 +68,7 @@ describe('locale key parity', () => {
       'substitution',
       'systemMessage',
       'test',
+      'timetablePublished',
       'types',
     ]);
     expect(Object.keys(hu).sort()).toEqual(Object.keys(en).sort());

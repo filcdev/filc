@@ -29,6 +29,12 @@
     "newTimeSlotInRoom": "másik időpontra ({{room}} terem)",
     "multipleSuffix": "Nézd meg az órárendedben a további változásokat!"
   },
+  "timetablePublished": {
+    "title": "Órarend publikálva",
+    "body": "A(z) \"{{name}}\" órarend publikálásra került, érvényes {{date}} napjától.",
+    "changed_one": "{{count}} órád változott.",
+    "changed_other": "{{count}} órád változott."
+  },
   "cohortReselection": {
     "title": "Csoport újraválasztása szükséges",
     "body": "A csoportod már nem elérhető. Kérjük, válassz új csoportot a Beállítások menüben."
@@ -68,6 +74,7 @@
     "doorlock_card_used": "Ajtózár",
     "moved_lesson": "Óra áthelyezve",
     "moved_lesson_teacher": "A te áthelyezett órád",
+    "timetable_published": "Órarend publikálva",
     "substitution": "Helyettesítés",
     "substitution_teacher": "Tanári helyettesítés",
     "system_message": "Rendszerüzenet",
