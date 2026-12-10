@@ -2,12 +2,14 @@ import type { ExportQueryInput } from '@filcdev/api/domains/doorlock/export';
 import { permissions } from '@filcdev/api/permissions';
 import type { SQL } from 'drizzle-orm';
 import { desc, eq, gte, ilike, lte, or } from 'drizzle-orm';
-import { db } from '#database';
-import { user } from '#database/schema/authentication';
-import { requireAuthorization } from '#middleware/auth';
-import { auditLog, card, device } from '#modules/doorlock/schema';
-import { base } from '#orpc';
-import { andAll } from '#utils/drizzle';
+
+import { db } from '@/database';
+import { user } from '@/database/schema/authentication';
+import { requireAuthorization } from '@/middleware/auth';
+import { auditLog, card, device } from '@/modules/doorlock/schema';
+import { base } from '@/orpc';
+import { csvFile } from '@/utils/csv';
+import { andAll } from '@/utils/drizzle';
 
 const appendBaseFilters = (
   filters: SQL<unknown>[],
@@ -64,20 +66,6 @@ const buildWhereClause = (
   return andAll(filters);
 };
 
-const CSV_SPECIAL_CHARS = /[",\n\r]/;
-const CSV_QUOTE = /"/g;
-
-const escapeCsvField = (value: unknown): string => {
-  if (value === null || value === undefined) {
-    return '';
-  }
-  const str = String(value);
-  if (CSV_SPECIAL_CHARS.test(str)) {
-    return `"${str.replace(CSV_QUOTE, '""')}"`;
-  }
-  return str;
-};
-
 const getTriggeredBy = (row: {
   buttonPressed: boolean;
   cardId: string | null;
@@ -86,48 +74,6 @@ const getTriggeredBy = (row: {
     return row.cardId ? 'Virtual card' : 'Physical button';
   }
   return 'Card swipe';
-};
-
-const toCsv = (
-  rows: Array<{
-    timestamp: Date;
-    deviceName: string | null;
-    ownerName: string | null;
-    ownerNickname: string | null;
-    ownerEmail: string | null;
-    cardName: string | null;
-    cardData: string | null;
-    cardId: string | null;
-    buttonPressed: boolean;
-    result: boolean;
-  }>
-): string => {
-  const header = [
-    'timestamp',
-    'device',
-    'user',
-    'card',
-    'card_uid',
-    'triggered_by',
-    'result',
-  ];
-
-  const lines = rows.map((row) => {
-    const triggeredBy = getTriggeredBy(row);
-    return [
-      row.timestamp.toISOString(),
-      row.deviceName,
-      row.ownerNickname || row.ownerName || row.ownerEmail || '',
-      row.cardName,
-      row.cardData,
-      triggeredBy,
-      row.result ? 'granted' : 'denied',
-    ]
-      .map(escapeCsvField)
-      .join(',');
-  });
-
-  return [header.join(','), ...lines].join('\n');
 };
 
 export const exportLogs = base.doorlock.logs.export
@@ -153,16 +99,27 @@ export const exportLogs = base.doorlock.logs.export
       .where(buildWhereClause(query))
       .orderBy(desc(auditLog.timestamp));
 
-    const csv = toCsv(
+    const csv = csvFile(
+      'doorlock',
+      [
+        'timestamp',
+        'device',
+        'user',
+        'card',
+        'card_uid',
+        'triggered_by',
+        'result',
+      ],
       rows.map((row) => ({
-        ...row,
-        cardName: row.cardId ? (row.cardName ?? 'Unknown card') : null,
-        deviceName: row.deviceName ?? 'Unknown device',
-        ownerName: row.ownerName ?? 'Unknown user',
+        card: row.cardId ? (row.cardName ?? 'Unknown card') : null,
+        card_uid: row.cardData,
+        device: row.deviceName ?? 'Unknown device',
+        result: row.result ? 'granted' : 'denied',
+        timestamp: row.timestamp.toISOString(),
+        triggered_by: getTriggeredBy(row),
+        user: row.ownerNickname || row.ownerName || 'Unknown user',
       }))
     );
 
-    const filename = `doorlock-export-${new Date().toISOString().slice(0, 10)}.csv`;
-
-    return new File([csv], filename, { type: 'text/csv; charset=utf-8' });
+    return csv;
   });

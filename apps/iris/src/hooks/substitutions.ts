@@ -3,7 +3,9 @@ import { isDefinedError } from '@orpc/client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+
 import { type api, orpc } from '@/utils/orpc';
+
 import type { MutationCallbacks } from './types';
 
 type SubstitutionsResponse = Awaited<
@@ -15,9 +17,10 @@ export type SubstitutionItem = SubstitutionsResponse[number];
 export type Teacher = NonNullable<SubstitutionItem['teacher']>;
 
 /** Full substitution list. */
-export function useSubstitutions() {
+export function useSubstitutions(enabled = true) {
   return useQuery({
     ...orpc.timetable.substitutions.list.queryOptions(),
+    enabled,
     select: (data) => data.items,
   });
 }

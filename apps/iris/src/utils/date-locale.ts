@@ -34,6 +34,17 @@ export function parseDateOnly(value: string | Date): Date {
   return new Date(year, month - 1, day);
 }
 
+/**
+ * `YYYY-MM-DD` for a local calendar day — an ISO date-only label with no
+ * locale involved, for values the API or a picker keys on rather than shows.
+ */
+export function formatIsoDateOnly(value: string | Date): string {
+  const date = parseDateOnly(value);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 export function formatLocalizedDate(
   value: DateInput,
   language: string | undefined,
@@ -42,6 +53,40 @@ export function formatLocalizedDate(
   return new Intl.DateTimeFormat(getIntlLocale(language), options).format(
     toDate(value)
   );
+}
+
+/**
+ * Canonical Hungarian weekday abbreviations used by the timetable, Monday
+ * first. `Intl`'s Hungarian `short` form emits `H`, `K`, `Sz`, … which is too
+ * terse for the change badges; the school timetable uses these two-letter
+ * (where possible) labels instead.
+ */
+const HUNGARIAN_WEEKDAY_SHORT = [
+  'Hé',
+  'Ke',
+  'Sze',
+  'Csü',
+  'Pé',
+  'Szo',
+  'Va',
+] as const;
+
+/** Short weekday label for a concrete calendar day. */
+export function formatShortWeekday(
+  value: DateInput,
+  language: string | undefined
+): string {
+  if (getLanguageCode(language) !== 'hu') {
+    return formatLocalizedDate(value, language, { weekday: 'short' });
+  }
+
+  const date = parseDateOnly(typeof value === 'string' ? value : toDate(value));
+  return HUNGARIAN_WEEKDAY_SHORT[(date.getDay() + 6) % 7] ?? '';
+}
+
+/** Day-picker header formatter, which passes a Date already on the weekday. */
+export function formatHungarianWeekdayName(weekday: Date): string {
+  return HUNGARIAN_WEEKDAY_SHORT[(weekday.getDay() + 6) % 7] ?? '';
 }
 
 export function normalizeDayText(value: string): string {
@@ -133,6 +178,9 @@ export function getLocalizedWeekdayName(
   const order = getDayOrder(dayName, dayShort);
   if (order === 999) {
     return dayShort ?? dayName;
+  }
+  if (format === 'short' && getLanguageCode(language) === 'hu') {
+    return HUNGARIAN_WEEKDAY_SHORT[order] ?? dayShort ?? dayName;
   }
 
   const jsWeekdayIndex = (order + 1) % 7; // Convert Monday-based order to JS Sunday-based order.

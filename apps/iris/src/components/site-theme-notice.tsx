@@ -11,6 +11,7 @@ import {
 import { DEFAULT_SITE_THEME } from '@filcdev/ui/lib/site-theme';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import {
   useNotificationSettings,
   useUpdateNotificationSettings,
@@ -24,8 +25,9 @@ const hasSeasonalCopy = (theme: string): theme is SiteTheme =>
 /**
  * Tells a signed-in visitor once that an admin has switched the site's seasonal
  * skin on, and offers the two answers worth having: "nice, keep it" or "never
- * for me". The acknowledgement is per skin, so the next season asks again, and
- * turning seasonal skins off silences this for good.
+ * for me". The acknowledgement is per season (skin + the year it started in),
+ * so next year's occurrence asks again, and turning seasonal skins off silences
+ * this for good.
  *
  * Signed-out visitors are not asked: there is nowhere to remember the answer,
  * so the dialog would either nag on every page load or lie about permanence.
@@ -39,6 +41,9 @@ export function SiteThemeNotice() {
   const [dismissed, setDismissed] = useState(false);
 
   const theme = siteTheme?.theme ?? DEFAULT_SITE_THEME;
+  const seasonYear = siteTheme?.seasonYear;
+  const acknowledgementKey =
+    seasonYear === undefined ? theme : `${theme}:${seasonYear}`;
   const settings = settingsQuery.data;
 
   const open =
@@ -47,11 +52,14 @@ export function SiteThemeNotice() {
     !!settings &&
     settings.siteThemeEnabled &&
     hasSeasonalCopy(theme) &&
-    settings.siteThemeAcknowledged !== theme;
+    settings.siteThemeAcknowledged !== acknowledgementKey;
 
   const acknowledge = (siteThemeEnabled: boolean) => {
     setDismissed(true);
-    saveSettings.mutate({ siteThemeAcknowledged: theme, siteThemeEnabled });
+    saveSettings.mutate({
+      siteThemeAcknowledged: acknowledgementKey,
+      siteThemeEnabled,
+    });
   };
 
   if (!hasSeasonalCopy(theme)) {
@@ -79,11 +87,11 @@ export function SiteThemeNotice() {
           })}
         </DialogDescription>
         <DialogFooter>
-          <Button onClick={() => acknowledge(true)} variant="outline">
-            {t('siteTheme.notice.thanks')}
-          </Button>
-          <Button onClick={() => acknowledge(false)}>
+          <Button onClick={() => acknowledge(false)} variant="outline">
             {t('siteTheme.notice.disable')}
+          </Button>
+          <Button onClick={() => acknowledge(true)}>
+            {t('siteTheme.notice.thanks')}
           </Button>
         </DialogFooter>
       </DialogContent>

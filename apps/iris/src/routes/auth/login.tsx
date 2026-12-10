@@ -13,13 +13,21 @@ import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
+import {
+  callbackUrlWithRedirect,
+  redirectSearchSchema,
+  resolveReturnTo,
+} from '@/utils/auth-redirect';
+
 export const Route = createFileRoute('/auth/login')({
   component: RouteComponent,
+  validateSearch: redirectSearchSchema,
 });
 
 function RouteComponent() {
   const [isLoading, setIsLoading] = useState(false);
   const { t } = useTranslation();
+  const { redirect } = Route.useSearch();
 
   const handleMicrosoftSignIn = async (e: FormEvent) => {
     e.preventDefault();
@@ -29,12 +37,19 @@ function RouteComponent() {
 
     setIsLoading(true);
 
+    // Only a same-origin path is honoured; anything else would make the login
+    // page an open redirect through the OAuth callback.
+    const returnTo = resolveReturnTo(redirect);
+    // OAuth forbids a fragment in its redirect URLs, so the hash stays behind
+    // and everything else (path and query) comes back after the round trip.
+    const callbackUrl = new URL(returnTo, window.location.origin);
+    callbackUrl.hash = '';
+
     try {
       await authClient.signIn.social({
-        callbackURL: new URL('/', window.location.origin).href,
-        errorCallbackURL: new URL('/auth/error', window.location.origin).href,
-        newUserCallbackURL: new URL('/auth/welcome', window.location.origin)
-          .href,
+        callbackURL: callbackUrl.href,
+        errorCallbackURL: callbackUrlWithRedirect('/auth/error', returnTo),
+        newUserCallbackURL: callbackUrlWithRedirect('/auth/welcome', returnTo),
         provider: 'microsoft',
       });
     } catch (err) {
@@ -47,17 +62,17 @@ function RouteComponent() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
+    <main className="bg-background flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-md space-y-8">
         <div className="space-y-4 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-            <Shield className="h-8 w-8 text-primary" />
+          <div className="bg-primary/10 mx-auto flex h-16 w-16 items-center justify-center rounded-full">
+            <Shield className="text-primary h-8 w-8" />
           </div>
           <div className="space-y-2">
-            <h1 className="font-bold text-3xl text-foreground">
+            <h1 className="text-foreground text-3xl font-bold">
               {t('microsoft.signInTitle')}
             </h1>
-            <p className="text-balance text-muted-foreground">
+            <p className="text-muted-foreground text-balance">
               {t('microsoft.signInSubtitle')}
             </p>
           </div>
@@ -90,18 +105,18 @@ function RouteComponent() {
           </CardContent>
         </Card>
 
-        <div className="text-center text-muted-foreground text-xs">
+        <div className="text-muted-foreground text-center text-xs">
           <p>
             {t('login.byContinuing')}{' '}
             <a
-              className="underline transition-colors hover:text-foreground"
+              className="hover:text-foreground underline transition-colors"
               href="/legal/tos"
             >
               {t('termsOfService')}
             </a>{' '}
             {t('and')}{' '}
             <Link
-              className="underline transition-colors hover:text-foreground"
+              className="hover:text-foreground underline transition-colors"
               preload="intent"
               to="/policy"
             >

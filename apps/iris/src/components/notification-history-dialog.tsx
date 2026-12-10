@@ -18,10 +18,14 @@ import {
   SelectValue,
 } from '@filcdev/ui/components/select';
 import { Skeleton } from '@filcdev/ui/components/skeleton';
-import { MailCheck, MailX } from 'lucide-react';
+import { MailCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NotificationViewerDialog } from '@/components/notification-viewer-dialog';
+
+import {
+  NotificationHighlights,
+  NotificationViewerDialog,
+} from '@/components/notification-viewer-dialog';
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -34,6 +38,9 @@ type NotificationHistoryDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
+
+/** Highlights shown per row before the rest collapse into a `+N` badge. */
+const MAX_ROW_HIGHLIGHTS = 3;
 
 export function NotificationHistoryDialog({
   open,
@@ -140,7 +147,7 @@ export function NotificationHistoryDialog({
             )}
 
             {ready && items.length === 0 ? (
-              <div className="py-12 text-center text-muted-foreground">
+              <div className="text-muted-foreground py-12 text-center">
                 {t('notifications.history.noNotifications')}
               </div>
             ) : null}
@@ -149,7 +156,7 @@ export function NotificationHistoryDialog({
               <div className="space-y-2">
                 {items.map((notif) => (
                   <Card
-                    className="cursor-pointer transition-colors hover:bg-muted/50"
+                    className="hover:bg-muted/50 cursor-pointer transition-colors"
                     key={notif.id}
                     onClick={() => setSelectedId(notif.id)}
                   >
@@ -159,8 +166,8 @@ export function NotificationHistoryDialog({
                           <span
                             className={
                               notif.read
-                                ? 'font-normal text-sm'
-                                : 'font-medium text-sm'
+                                ? 'text-sm font-normal'
+                                : 'text-sm font-medium'
                             }
                           >
                             {notif.title}
@@ -169,10 +176,15 @@ export function NotificationHistoryDialog({
                             {typeLabel(notif.type, t)}
                           </Badge>
                         </div>
-                        <p className="mt-1 line-clamp-2 text-muted-foreground text-xs">
+                        <NotificationHighlights
+                          className="mt-1"
+                          highlights={notif.metadata?.highlights ?? []}
+                          max={MAX_ROW_HIGHLIGHTS}
+                        />
+                        <p className="text-muted-foreground mt-1 line-clamp-2 text-xs">
                           {notif.content}
                         </p>
-                        <p className="mt-1 text-muted-foreground text-xs">
+                        <p className="text-muted-foreground mt-1 text-xs">
                           {formatLocalizedDate(notif.createdAt, i18n.language, {
                             dateStyle: 'short',
                             timeStyle: 'short',
@@ -180,20 +192,19 @@ export function NotificationHistoryDialog({
                           })}
                         </p>
                       </div>
-                      <Button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          markReadMutation.mutate({ id: notif.id });
-                        }}
-                        size="sm"
-                        variant="ghost"
-                      >
-                        {notif.read ? (
-                          <MailX className="h-4 w-4" />
-                        ) : (
+                      {notif.read ? null : (
+                        <Button
+                          aria-label={t('notifications.history.markRead')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            markReadMutation.mutate({ id: notif.id });
+                          }}
+                          size="sm"
+                          variant="ghost"
+                        >
                           <MailCheck className="h-4 w-4" />
-                        )}
-                      </Button>
+                        </Button>
+                      )}
                     </CardContent>
                   </Card>
                 ))}

@@ -9,7 +9,7 @@ This guide gets you from a fresh clone to a running dev environment, then covers
 
   - **Disposable container (recommended)**: the [`pg-dispo`](https://gist.github.com/nemvince/89c8f12e8dd4f4eec8d31aa9a9018a73#file-pg-dispo) script — a single command that starts a Postgres 16+ container with defaults `postgresql://postgres:postgres@localhost:5432/postgres`.
 
-  - **Compose stack**: `docker compose up -d` at the repo root runs Postgres 18 (Alpine) and [Mailpit](https://mailpit.axllent.org) (SMTP capture). Uncomment the SMTP block in [`apps/chronos/.env.example`](apps/chronos/.env.example) to route Chronos email through Mailpit; the web UI is at <http://localhost:8025>. Only use one Postgres source at a time — both bind host port 5432.
+  - **Compose stack**: `docker compose up -d` at the repo root runs Postgres 18 (Alpine) and [Mailpit](https://mailpit.axllent.org) (SMTP capture). Uncomment the SMTP block in [`apps/chronos/.env.example`](apps/chronos/.env.example) to route Chronos email through Mailpit; the web UI is at <http://localhost:8025>. Only use one Postgres source at a time — both bind host port 5432. Production does not use Mailpit: there Chronos sends through Microsoft Graph, documented in [`docs/email-setup.md`](docs/email-setup.md).
 
 1. Clone and install:
 
@@ -52,8 +52,8 @@ This guide gets you from a fresh clone to a running dev environment, then covers
 
 4. **Optional** - Apply migrations:
 
-    > [!tip]
-    > Chronos applies migrations on startup, and seeding should not be necessary to log in.
+   > [!tip]
+   > Chronos applies migrations on startup, and seeding should not be necessary to log in.
 
    ```bash
    cd apps/chronos
@@ -82,7 +82,8 @@ This guide gets you from a fresh clone to a running dev environment, then covers
 - Validation order before opening a PR:
 
   ```bash
-  bun run lint       # biome check --write (auto-fixes)
+  bun fmt                              # rewrite files with Bun's formatter
+  bun run lint                         # oxlint --fix (auto-fixes)
   bun run typecheck  # tsc across all workspaces
   bun run build      # required if you touched bundler config, routers, or server entrypoints
 

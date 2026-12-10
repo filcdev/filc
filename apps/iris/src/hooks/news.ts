@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+
 import { sortCohorts } from '@/utils/cohort';
 import { type api, orpc } from '@/utils/orpc';
+
 import type { MutationCallbacks } from './types';
 
 type AnnouncementsResponse = Awaited<
@@ -30,7 +32,7 @@ type CohortsResponse = Awaited<ReturnType<typeof api.cohort.cohort>>['items'];
 export type Cohort = CohortsResponse[number];
 
 /** Full announcement list including expired entries. */
-export function useAnnouncements() {
+export function useAnnouncements(enabled = true) {
   return useQuery({
     ...orpc.news.announcements.list.queryOptions({
       // The admin table is the one place kiosk-only items stay visible.
@@ -40,6 +42,7 @@ export function useAnnouncements() {
         includeKioskOnly: 'true',
       },
     }),
+    enabled,
     select: (payload) => payload.items,
   });
 }

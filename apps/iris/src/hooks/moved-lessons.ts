@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+
 import type { SubstitutionItem } from '@/hooks/substitutions';
 import { sortCohorts } from '@/utils/cohort';
 import { api, orpc } from '@/utils/orpc';
@@ -38,9 +39,10 @@ export type MutationCallbacks = {
 };
 
 /** Full moved-lesson list. */
-export function useMovedLessons() {
+export function useMovedLessons(enabled = true) {
   return useQuery({
     ...orpc.timetable.movedLessons.list.queryOptions(),
+    enabled,
     select: (data) => data.items,
   });
 }

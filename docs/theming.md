@@ -6,20 +6,20 @@ three calls, and owns no palette of its own.
 
 ## The layers, and which one wins
 
-| layer | file | keyed on | set by |
-| --- | --- | --- | --- |
-| everyday light/dark | `packages/ui/src/styles/globals.css` | `:root` / `.dark` | next-themes |
-| the visitor's palette | `packages/ui/src/styles/schemes.css` | `data-color-scheme="<id>"` | the visitor, in Settings → Appearance |
-| the seasonal skin | `packages/ui/src/styles/themes.css` | `data-site-theme="<id>"` | an admin, site-wide |
-| seasonal motifs (emoji) | `lib/site-theme-art.ts` + `components/site-theme-art.tsx` | same ids | the active skin |
+| layer                   | file                                                      | keyed on                   | set by                                        |
+| ----------------------- | --------------------------------------------------------- | -------------------------- | --------------------------------------------- |
+| everyday light/dark     | `packages/ui/src/styles/globals.css`                      | `:root` / `.dark`          | next-themes                                   |
+| the visitor's palette   | `packages/ui/src/styles/schemes.css`                      | `data-color-scheme="<id>"` | the visitor, in Settings → Appearance         |
+| the seasonal skin       | `packages/ui/src/styles/themes.css`                       | `data-site-theme="<id>"`   | an admin, site-wide (manual pick or schedule) |
+| seasonal motifs (emoji) | `lib/site-theme-art.ts` + `components/site-theme-art.tsx` | same ids                   | the active skin                               |
 
 Every layer declares the same ~32 token names at the same specificity
 (`[attr]:not(.dark)` and `[attr].dark`), so **precedence is import order**:
 
 ```css
-@import "@filcdev/ui/globals.css";   /* everyday */
-@import "@filcdev/ui/schemes.css";   /* the visitor's palette */
-@import "@filcdev/ui/themes.css";    /* the seasonal skin */
+@import '@filcdev/ui/globals.css'; /* everyday */
+@import '@filcdev/ui/schemes.css'; /* the visitor's palette */
+@import '@filcdev/ui/themes.css'; /* the seasonal skin */
 ```
 
 An imported stylesheet that reverses these loses the whole precedence model, so
@@ -60,7 +60,46 @@ the backdrop and the class colours are all data-driven from the id list.
 The settings picker iterates the ids and renders each swatch with the palette
 itself (`data-color-scheme` on the swatch), so no colours are copied into TS.
 Use the palette's published values rather than derived shades — that is the
-point of naming it after a known theme.
+point of naming it after a known theme. The `default` id has no block, so its
+swatch also carries `data-site-theme="default"`: that pins the preview to the
+everyday palette instead of letting it inherit the active seasonal skin from
+`<html>`.
+
+## Scheduled skins
+
+The site-wide skin is resolved on every request from two admin-owned sources:
+the `site_theme` singleton row (`GET`/`PATCH /theme`) and the annual schedule
+(`/theme/schedule`). A row of `site_theme_schedule` is a skin plus a window of
+month/day pairs that repeats every year; the picker's "Scheduled skins" section
+edits them.
+
+`GET /theme` resolves in this order:
+
+1. **Easter** — the one rule in code. Easter Sunday (Gregorian computus) −7 days
+   through +1 day, so Palm Sunday to Easter Monday. It wins over every row,
+   because a movable feast cannot be written as a month/day pair.
+2. **An annual window containing today**, measured on the school's wall clock
+   (`CHRONOS_TIME_ZONE`, default `Europe/Budapest`). That row's skin is served.
+3. **The manual pick** in `site_theme.theme` — the behaviour that predates the
+   schedule.
+
+A window may wrap the year end (`12-28 → 01-02`) and a single-day window
+(`03-15 → 03-15`) is legal. **29 February is not offered**: an annual window
+cannot express a leap day consistently — the same row would cover a day that
+exists in one year in four — so February stops at the 28th in the API and in the
+dialog alike. Two rows may never share a day: create and update check the
+overlap and write the row inside one transaction that holds a table lock, answer
+`409 CONFLICT` when it fails, and the dialog only offers days the chosen month
+actually has. Easter is not checked against rows — it is code, and it always
+wins.
+
+There is **no cron job and no stored "current skin"**. Resolution happens inside
+`GET /theme`, so a schedule edit applies on the next request and a window
+boundary flips as soon as the date does.
+
+Clients cache `GET /theme` for five minutes (`staleTime` in
+`apps/iris/src/hooks/site-theme.ts`), so a tab left open can keep the previous
+skin for up to that long after a boundary or an admin edit.
 
 ## Subject colours come along for free
 
@@ -72,12 +111,12 @@ stored slot index to `bg-[var(--class-N)]`; the picker shares that one list.
 
 ## Unknown ids degrade, they don't break
 
-| where | behaviour |
-| --- | --- |
-| `GET /theme` | `siteThemeSchema.catch('default')` + a `warning` log with the stored value: the endpoint is in every first paint and must not 500 over one bad row |
-| settings read | `colorSchemeSchema.catch('default')` in `withCompletePreferences` |
-| `siteThemeArtFor(id)` | falls back to the everyday spec (no motifs) |
-| attribute with no matching block | inherits `:root` / `.dark` |
+| where                            | behaviour                                                                                                                                          |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /theme`                     | `siteThemeSchema.catch('default')` + a `warning` log with the stored value: the endpoint is in every first paint and must not 500 over one bad row |
+| settings read                    | `colorSchemeSchema.catch('default')` in `withCompletePreferences`                                                                                  |
+| `siteThemeArtFor(id)`            | falls back to the everyday spec (no motifs)                                                                                                        |
+| attribute with no matching block | inherits `:root` / `.dark`                                                                                                                         |
 
 ## What admin-defined (custom) themes would still need
 
@@ -87,7 +126,7 @@ current design fights them:
 1. **A palette becomes data.** Today the values live in CSS files, which a
    runtime-defined palette cannot reach. The change that needs no new asset
    pipeline: store tokens as JSON (a table, admin CRUD, one migration), and have
-   the server render the *active* palette as a scoped style block —
+   the server render the _active_ palette as a scoped style block —
    `[data-site-theme="<id>"]{…}` / `[data-color-scheme="<id>"]{…}`. The cascade,
    the precedence and every helper keep working unchanged, because the token
    names are the whole contract.

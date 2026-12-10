@@ -13,6 +13,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { Pen } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
 import { TeacherDialog } from '@/components/admin/teacher-dialog';
 import { PermissionGuard } from '@/components/util/permission-guard';
 import { QueryBoundary } from '@/components/util/query-boundary';
@@ -36,6 +37,11 @@ export const Route = createFileRoute('/_private/admin/timetable/teachers')({
 
 type SortColumn = 'name' | 'short' | 'email' | 'user';
 
+/** The teacher's own address, falling back to the assigned account's. */
+function teacherEmail(teacher: AdminTeacher): string {
+  return teacher.email ?? teacher.user?.email ?? '';
+}
+
 function getSortValue(teacher: AdminTeacher, column: SortColumn): string {
   switch (column) {
     case 'name':
@@ -43,7 +49,7 @@ function getSortValue(teacher: AdminTeacher, column: SortColumn): string {
     case 'short':
       return teacher.short;
     case 'email':
-      return teacher.email ?? '';
+      return teacherEmail(teacher);
     case 'user':
       return teacher.user ? `${teacher.user.name} ${teacher.user.email}` : '';
     default:
@@ -75,7 +81,7 @@ function TeachersPage() {
           .toLowerCase()
           .includes(term) ||
         teacher.short.toLowerCase().includes(term) ||
-        (teacher.email ?? '').toLowerCase().includes(term) ||
+        teacherEmail(teacher).toLowerCase().includes(term) ||
         (teacher.user
           ? `${teacher.user.name} ${teacher.user.email}`
               .toLowerCase()
@@ -95,7 +101,7 @@ function TeachersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-bold text-3xl tracking-tight">
+        <h1 className="text-3xl font-bold tracking-tight">
           {t('teachers.title')}
         </h1>
         <p className="text-muted-foreground">{t('teachers.description')}</p>
@@ -121,7 +127,7 @@ function TeachersPage() {
                     className="select-none"
                   >
                     <button
-                      className="flex w-full cursor-pointer items-center gap-2 hover:text-foreground"
+                      className="hover:text-foreground flex w-full cursor-pointer items-center gap-2"
                       onClick={() => handleSort('name')}
                       type="button"
                     >
@@ -138,7 +144,7 @@ function TeachersPage() {
                     className="select-none"
                   >
                     <button
-                      className="flex w-full cursor-pointer items-center gap-2 hover:text-foreground"
+                      className="hover:text-foreground flex w-full cursor-pointer items-center gap-2"
                       onClick={() => handleSort('short')}
                       type="button"
                     >
@@ -155,7 +161,7 @@ function TeachersPage() {
                     className="select-none"
                   >
                     <button
-                      className="flex w-full cursor-pointer items-center gap-2 hover:text-foreground"
+                      className="hover:text-foreground flex w-full cursor-pointer items-center gap-2"
                       onClick={() => handleSort('email')}
                       type="button"
                     >
@@ -172,7 +178,7 @@ function TeachersPage() {
                     className="select-none"
                   >
                     <button
-                      className="flex w-full cursor-pointer items-center gap-2 hover:text-foreground"
+                      className="hover:text-foreground flex w-full cursor-pointer items-center gap-2"
                       onClick={() => handleSort('user')}
                       type="button"
                     >
@@ -203,9 +209,9 @@ function TeachersPage() {
                     <TableCell>{teacher.short}</TableCell>
                     <TableCell
                       className="max-w-56 truncate"
-                      title={teacher.email ?? ''}
+                      title={teacherEmail(teacher)}
                     >
-                      {teacher.email ?? '-'}
+                      {teacherEmail(teacher) || '-'}
                     </TableCell>
                     <TableCell
                       className="max-w-64 truncate"

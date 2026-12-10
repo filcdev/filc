@@ -3,42 +3,41 @@ import { permissions } from '@filcdev/api/permissions';
 import { getLogger } from '@logtape/logtape';
 import { ORPCError } from '@orpc/server';
 import { and, count, eq, type SQL, sql } from 'drizzle-orm';
-import type { ChronosContext } from '#_types/globals';
-import { db } from '#database';
-import { user } from '#database/schema/authentication';
-import { requireAuthentication, requireAuthorization } from '#middleware/auth';
-import {
-  diffActivity,
-  recordActivity,
-} from '#modules/activity-log/utils/record';
+
+import type { ChronosContext } from '@/_types/globals';
+import { db } from '@/database';
+import { user } from '@/database/schema/authentication';
+import { requireAuthentication, requireAuthorization } from '@/middleware/auth';
+import { recordActivity } from '@/modules/activity-log/utils/record';
 import {
   announcement,
   announcementCohortMtm,
   announcementKioskMtm,
-} from '#modules/news/schema';
-import { activeAnnouncementConditions } from '#modules/news/utils/announcements';
+} from '@/modules/news/schema';
+import { activeAnnouncementConditions } from '@/modules/news/utils/announcements';
 import {
   cohortVisibilityCondition,
   validateCohortIds,
-} from '#modules/news/utils/cohort';
-import { validateKioskIds } from '#modules/news/utils/kiosks';
+} from '@/modules/news/utils/cohort';
+import { validateKioskIds } from '@/modules/news/utils/kiosks';
 import {
   announcementSelect,
   authorSelect,
   resolveTitle,
-} from '#modules/news/utils/shared';
-import { base } from '#orpc';
-import { badRequest, notFound, serviceUnavailable } from '#utils/http';
+} from '@/modules/news/utils/shared';
+import { base } from '@/orpc';
+import { badRequest, notFound, serviceUnavailable } from '@/utils/http';
 import {
   cancelPendingNotification,
   dispatchPendingNotification,
-} from '#utils/notifications/engine';
+} from '@/utils/notifications/engine';
 import {
   announcementImageKey,
   deleteObject,
   isObjectStorageConfigured,
   putObject,
-} from '#utils/storage/s3';
+} from '@/utils/storage/s3';
+import { diffActivity } from '@/utils/values';
 
 const logger = getLogger(['chronos', 'news']);
 
@@ -82,7 +81,8 @@ async function auditAnnouncementUpdate(
   context: ChronosContext,
   id: string,
   body: AnnouncementUpdateInput,
-  existing: typeof announcement.$inferSelect
+  existing: typeof announcement.$inferSelect,
+  targetingBefore: { cohortIds?: string[]; kioskIds?: string[] }
 ) {
   const diff = diffActivity(existing, body, [
     'content',
@@ -95,16 +95,16 @@ async function auditAnnouncementUpdate(
   const after = {
     ...(body.cohortIds === undefined ? {} : { cohortIds: body.cohortIds }),
     ...(body.kioskIds === undefined ? {} : { kioskIds: body.kioskIds }),
-    ...(diff?.after ?? {}),
+    ...diff?.after,
   };
   const before = {
     ...(body.cohortIds === undefined
       ? {}
-      : { cohortIds: await announcementCohortIds(id) }),
+      : { cohortIds: targetingBefore.cohortIds }),
     ...(body.kioskIds === undefined
       ? {}
-      : { kioskIds: await announcementKioskIds(id) }),
-    ...(diff?.before ?? {}),
+      : { kioskIds: targetingBefore.kioskIds }),
+    ...diff?.before,
   };
   if (Object.keys(after).length > 0) {
     await recordActivity(context, {
@@ -412,12 +412,25 @@ export const updateAnnouncement = base.news.announcements.update
       updated = row;
     }
 
+    // Read the stored targeting before the write, or the audit records the new
+    // lists as both `before` and `after`.
+    const targetingBefore = {
+      cohortIds:
+        body.cohortIds === undefined
+          ? undefined
+          : await announcementCohortIds(id),
+      kioskIds:
+        body.kioskIds === undefined
+          ? undefined
+          : await announcementKioskIds(id),
+    };
+
     await setAnnouncementTargeting(id, {
       cohortIds: body.cohortIds,
       kioskIds: body.kioskIds,
     });
 
-    await auditAnnouncementUpdate(context, id, body, existing);
+    await auditAnnouncementUpdate(context, id, body, existing, targetingBefore);
 
     const cohortIds = body.cohortIds ?? (await announcementCohortIds(id));
     const kioskIds = body.kioskIds ?? (await announcementKioskIds(id));

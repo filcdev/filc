@@ -10,6 +10,7 @@ import { CalendarOff, CalendarX } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type z from 'zod';
+
 import { FilterBar } from '@/components/timetable/filter-bar';
 import { TimetableGrid } from '@/components/timetable/grid';
 import {
@@ -18,6 +19,12 @@ import {
   filterLessonsForWeek,
   type WeekFilter,
 } from '@/components/timetable/helpers';
+import {
+  buildLessonOverlayLookup,
+  buildOverlayLessonExtras,
+  getSchoolWeekDates,
+  type LessonOverlayLookup,
+} from '@/components/timetable/lesson-overlay';
 import { PrintDialog } from '@/components/timetable/print-dialog';
 import { TimetableCardView } from '@/components/timetable/secondary';
 import type { SecondaryTimetableHeader } from '@/components/timetable/secondary/types';
@@ -38,6 +45,8 @@ import {
   useClassrooms,
   useLatestValidTimetable,
   useMyTeacher,
+  usePublicMovedLessons,
+  usePublicSubstitutions,
   useTeachers,
   useTimetableCohorts,
   useTimetableLessons,
@@ -47,7 +56,9 @@ import {
 } from '@/hooks/timetable-public';
 import { useTimetableView } from '@/hooks/use-timetable-view';
 import { Route } from '@/routes/_public/index';
+import { formatIsoDateOnly, parseDateOnly } from '@/utils/date-locale';
 import { orpc } from '@/utils/orpc';
+import { getNow } from '@/utils/time-sync';
 
 // Helpers
 /** The URL search params that seed the initial filter and selection. */
@@ -138,6 +149,7 @@ type TimetableCardRender = {
   header: SecondaryTimetableHeader;
   language: string | undefined;
   lessons: LessonItem[];
+  overlays: LessonOverlayLookup;
   periods: PeriodItem[];
 };
 
@@ -147,6 +159,7 @@ type TimetableGridRender = {
   model: TimetableViewModel;
   handleColorChange?: (subject: string, colorIndex: number) => void;
   isAuthenticated: boolean;
+  overlays: LessonOverlayLookup;
   selectedDivisionTags: Set<string>;
   selectedGroupIds: Set<string>;
   userColors: Record<string, number>;
@@ -163,6 +176,7 @@ const renderTimetableBody = (
       header={card.header}
       language={card.language}
       lessons={card.lessons}
+      overlays={card.overlays}
       periods={card.periods}
     />
   ) : (
@@ -171,9 +185,11 @@ const renderTimetableBody = (
       groupDisplay={grid.groupDisplay}
       model={grid.model}
       onColorChange={grid.isAuthenticated ? grid.handleColorChange : undefined}
+      overlays={grid.overlays}
       selectedDivisionTags={grid.selectedDivisionTags}
       selectedGroupIds={grid.selectedGroupIds}
       userColors={grid.userColors}
+      now={getNow()}
     />
   );
 
@@ -185,8 +201,8 @@ const renderTimetableBody = (
  */
 function TimetableLoadingPlaceholder() {
   return (
-    <div className="w-full rounded-xl border border-border bg-card">
-      <div className="border-border border-b bg-muted/40 px-4 py-3">
+    <div className="border-border bg-card w-full rounded-xl border">
+      <div className="border-border bg-muted/40 border-b px-4 py-3">
         <Skeleton className="h-4 w-32" />
       </div>
       <div className="grid grid-cols-5 gap-px p-px">
@@ -359,10 +375,12 @@ const isSelectorLoading = (
 const buildSelectionSearch = ({
   activeFilter,
   activeSelectionId,
+  selectedDate,
   selectedTimetableId,
 }: {
   activeFilter: FilterType;
   activeSelectionId: string | null;
+  selectedDate: Date;
   selectedTimetableId: string | null;
 }): z.Infer<typeof publicTimetableSearchSchema> | null => {
   if (!activeSelectionId) {
@@ -371,6 +389,7 @@ const buildSelectionSearch = ({
 
   const params: z.Infer<typeof publicTimetableSearchSchema> = {
     cohort: undefined,
+    date: formatIsoDateOnly(selectedDate),
     room: undefined,
     teacher: undefined,
     timetable: selectedTimetableId ?? undefined,
@@ -592,6 +611,12 @@ function useTimetablePageData() {
 
   const periodsQuery = useTimetablePeriods(selectedTimetableId);
 
+  // The grid is date-free, so the toolbar's week (kept in the URL) picks the
+  // school week whose timetable changes are overlaid on the recurring lessons.
+  // Both lists are public, like the timetable itself.
+  const substitutionsQuery = usePublicSubstitutions(true);
+  const movedLessonsQuery = usePublicMovedLessons(true);
+
   const myTeacherQuery = useMyTeacher(isAuthenticated, session?.user?.id);
   const myTeacher = myTeacherQuery.data ?? null;
 
@@ -621,6 +646,23 @@ function useTimetablePageData() {
   });
 
   const [weekFilter, setWeekFilter] = useState<WeekFilter>('all');
+  const today = useMemo(() => parseDateOnly(formatIsoDateOnly(new Date())), []);
+  const selectedDate = useMemo(
+    () => (search.date ? parseDateOnly(search.date) : today),
+    [search.date, today]
+  );
+  const setSelectedDate = useCallback(
+    (date: Date) => {
+      navigate({
+        replace: true,
+        search: (previous) => ({
+          ...previous,
+          date: formatIsoDateOnly(date),
+        }),
+      });
+    },
+    [navigate]
+  );
 
   // Fetch lessons
   const lessonsQuery = useTimetableLessons(
@@ -643,17 +685,24 @@ function useTimetablePageData() {
       settingsQuery.data?.timetableGroupDisplay
     );
 
-  // Mirror the selection into the URL so a link is shareable.
+  // Mirror the selection and week into the URL so a link is shareable.
   useEffect(() => {
     const params = buildSelectionSearch({
       activeFilter,
       activeSelectionId,
+      selectedDate,
       selectedTimetableId,
     });
     if (params) {
       navigate({ replace: true, search: () => params });
     }
-  }, [activeFilter, activeSelectionId, selectedTimetableId, navigate]);
+  }, [
+    activeFilter,
+    activeSelectionId,
+    selectedDate,
+    selectedTimetableId,
+    navigate,
+  ]);
 
   const weekFilteredLessons = useMemo(
     () =>
@@ -664,25 +713,96 @@ function useTimetablePageData() {
     [lessonsQuery.data, weekFilter]
   );
 
-  const model = useMemo(
+  // Overlay cards for entities the changed lesson does not point at (the
+  // substitute teacher, a move's target slot) are built separately so the PDF
+  // keeps using a model made only of real lessons.
+  const weekDates = useMemo(
+    () => getSchoolWeekDates(selectedDate),
+    [selectedDate]
+  );
+  const timetableCohortIds = useMemo(
+    () => new Set((cohortsQuery.data ?? []).map((cohort) => cohort.id)),
+    [cohortsQuery.data]
+  );
+
+  const baseLessonOverlays = useMemo(
+    () =>
+      buildLessonOverlayLookup(
+        substitutionsQuery.data,
+        movedLessonsQuery.data,
+        weekDates,
+        i18n.language,
+        t
+      ),
+    [
+      substitutionsQuery.data,
+      movedLessonsQuery.data,
+      weekDates,
+      i18n.language,
+      t,
+    ]
+  );
+
+  const overlayExtras = useMemo(
+    () =>
+      buildOverlayLessonExtras({
+        activeFilter,
+        activeSelectionId,
+        language: i18n.language,
+        movedLessons: movedLessonsQuery.data,
+        substitutions: substitutionsQuery.data,
+        t,
+        timetableCohortIds,
+        weekDates,
+      }),
+    [
+      activeFilter,
+      activeSelectionId,
+      i18n.language,
+      movedLessonsQuery.data,
+      substitutionsQuery.data,
+      t,
+      timetableCohortIds,
+      weekDates,
+    ]
+  );
+
+  const lessonOverlays = useMemo(() => {
+    const merged = new Map(baseLessonOverlays);
+    for (const [id, overlays] of overlayExtras.overlays) {
+      merged.set(id, overlays);
+    }
+    return merged;
+  }, [baseLessonOverlays, overlayExtras]);
+
+  const displayLessons = useMemo(
+    () =>
+      filterLessonsForWeek(
+        [...weekFilteredLessons, ...overlayExtras.lessons],
+        weekFilter
+      ),
+    [weekFilteredLessons, overlayExtras.lessons, weekFilter]
+  );
+
+  const overlayModel = useMemo(
     () =>
       buildViewModel(
-        weekFilteredLessons,
+        displayLessons,
         i18n.language,
         (periodsQuery.data ?? []) as PeriodItem[]
       ),
-    [weekFilteredLessons, periodsQuery.data, i18n.language]
+    [displayLessons, periodsQuery.data, i18n.language]
   );
 
   const cardLessons = useMemo(
     () =>
       filterLessonsForGroupDisplay(
-        weekFilteredLessons,
+        displayLessons,
         groupDisplay,
         selectedGroupIds,
         selectedDivisionTags
       ),
-    [weekFilteredLessons, groupDisplay, selectedGroupIds, selectedDivisionTags]
+    [displayLessons, groupDisplay, selectedGroupIds, selectedDivisionTags]
   );
 
   // Secondary (paper-like) view: the class code shown in the corner cell.
@@ -715,11 +835,17 @@ function useTimetablePageData() {
     });
 
     // Deliberately dynamic: keeps the heavy PDF renderer out of the entry
-    // chunk until the user actually requests a printout.
+    // chunk until the user actually requests a printout. The PDF uses only
+    // real lessons, not the overlay extras.
     const [{ pdf }, { TimetablePDF }] = await Promise.all([
       import('@react-pdf/renderer'),
       import('@/components/timetable/pdf/document'),
     ]);
+    const model = buildViewModel(
+      weekFilteredLessons,
+      i18n.language,
+      (periodsQuery.data ?? []) as PeriodItem[]
+    );
 
     const blob = await pdf(
       <TimetablePDF
@@ -746,9 +872,11 @@ function useTimetablePageData() {
     selectorLoading || lessonsQuery.isLoading || !activeSelectionId;
   const hasError = Boolean(
     cohortsQuery.error ??
-      teachersQuery.error ??
-      classroomsQuery.error ??
-      lessonsQuery.error
+    teachersQuery.error ??
+    classroomsQuery.error ??
+    lessonsQuery.error ??
+    substitutionsQuery.error ??
+    movedLessonsQuery.error
   );
 
   return {
@@ -765,15 +893,18 @@ function useTimetablePageData() {
     isAuthenticated,
     isLoading,
     language: i18n.language,
-    lessonCount: weekFilteredLessons.length,
-    model,
+    lessonCount: displayLessons.length,
+    lessonOverlays,
+    overlayModel,
     periods: (periodsQuery.data ?? []) as PeriodItem[],
+    selectedDate,
     selectedDivisionTags,
     selectedGroupIds,
     selectedTimetableId,
     selections,
     selectorLoading,
     setActiveFilter,
+    setSelectedDate,
     setSelectedTimetableId,
     setSelections,
     setWeekFilter,
@@ -803,17 +934,20 @@ export function TimetableView() {
     isLoading,
     language,
     lessonCount,
-    model,
+    overlayModel,
     periods,
+    selectedDate,
     selectedDivisionTags,
     selectedGroupIds,
     selectedTimetableId,
     selections,
     selectorLoading,
     setActiveFilter,
+    setSelectedDate,
     setSelectedTimetableId,
     setSelections,
     setWeekFilter,
+    lessonOverlays,
     t,
     teachers,
     timetables,
@@ -830,6 +964,7 @@ export function TimetableView() {
       header: cardHeader,
       language,
       lessons: cardLessons,
+      overlays: lessonOverlays,
       periods,
     },
     {
@@ -837,7 +972,8 @@ export function TimetableView() {
       groupDisplay,
       handleColorChange,
       isAuthenticated,
-      model,
+      model: overlayModel,
+      overlays: lessonOverlays,
       selectedDivisionTags,
       selectedGroupIds,
       userColors,
@@ -878,7 +1014,7 @@ export function TimetableView() {
 
   return (
     <div className="flex grow flex-col items-center p-4">
-      <div className="flex w-full min-w-0 max-w-7xl flex-col gap-4">
+      <div className="flex w-full max-w-7xl min-w-0 flex-col gap-4">
         <FilterBar
           activeFilter={activeFilter}
           classrooms={classrooms}
@@ -887,6 +1023,7 @@ export function TimetableView() {
           onFilterChange={setActiveFilter}
           onPrint={() => setPrintDialogOpen(true)}
           onSelectClass={(id) => setSelections((s) => ({ ...s, class: id }))}
+          onSelectDate={setSelectedDate}
           onSelectRoom={(id) => setSelections((s) => ({ ...s, classroom: id }))}
           onSelectTeacher={(id) =>
             setSelections((s) => ({ ...s, teacher: id }))
@@ -896,6 +1033,7 @@ export function TimetableView() {
           selectedByClass={selections.class}
           selectedByRoom={selections.classroom}
           selectedByTeacher={selections.teacher}
+          selectedDate={selectedDate}
           selectedTimetableId={selectedTimetableId}
           selectorLoading={selectorLoading}
           teachers={teachers}

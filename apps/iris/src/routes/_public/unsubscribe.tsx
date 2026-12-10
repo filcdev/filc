@@ -1,5 +1,8 @@
+import { Button } from '@filcdev/ui/components/button';
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
 import { useUnsubscribe } from '@/hooks/notifications';
 
 export const Route = createFileRoute('/_public/unsubscribe')({
@@ -7,6 +10,7 @@ export const Route = createFileRoute('/_public/unsubscribe')({
 });
 
 function UnsubscribePage() {
+  const { t } = useTranslation();
   const unsubscribeMutation = useUnsubscribe();
   const [status, setStatus] = useState<'loading' | 'error' | 'done'>('loading');
   const [message, setMessage] = useState('');
@@ -14,18 +18,21 @@ function UnsubscribePage() {
   const [userId, setUserId] = useState('');
 
   useEffect(() => {
+    // Read the raw query string rather than the route's search params: this
+    // link comes from an email footer and its token is a bare number, which a
+    // typed search schema would coerce (or reject) before it reaches us.
     const params = new URLSearchParams(window.location.search);
-    const t = params.get('token');
-    const u = params.get('userId');
-    if (!(t && u)) {
+    const nextToken = params.get('token');
+    const nextUserId = params.get('userId');
+    if (!(nextToken && nextUserId)) {
       setStatus('error');
-      setMessage('Invalid or expired unsubscribe link');
+      setMessage(t('unsubscribe.invalidToken'));
       return;
     }
-    setToken(t);
-    setUserId(u);
+    setToken(nextToken);
+    setUserId(nextUserId);
     setStatus('done');
-  }, []);
+  }, [t]);
 
   const handleUnsubscribe = () => {
     setStatus('loading');
@@ -35,39 +42,43 @@ function UnsubscribePage() {
       {
         onError: () => {
           setStatus('error');
-          setMessage('Failed to update preferences');
+          setMessage(t('unsubscribe.error'));
         },
         onSuccess: () => {
           setStatus('done');
-          setMessage('Preferences updated successfully');
+          setMessage(t('unsubscribe.success'));
         },
       }
     );
   };
 
   const titleMap: Record<string, string> = {
-    done: 'Notification Preferences',
-    error: 'Error',
-    loading: 'Loading...',
+    done: t('unsubscribe.title'),
+    error: t('unsubscribe.errorTitle'),
+    loading: t('common.loading'),
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/50 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-card p-8 text-center shadow-2xl">
-        <h1 className="font-bold text-2xl">{titleMap[status]}</h1>
-        <p className="mt-4 text-muted-foreground">
+    <div className="bg-muted/50 flex min-h-screen items-center justify-center p-4">
+      <div className="bg-card w-full max-w-md rounded-2xl p-8 text-center shadow-2xl">
+        <h1 className="text-2xl font-bold">{titleMap[status]}</h1>
+        <p className="text-muted-foreground mt-4">
           {status === 'loading'
-            ? 'Loading...'
-            : message || 'Manage your notification preferences'}
+            ? t('common.loading')
+            : message || t('unsubscribe.description')}
+        </p>
+        <p className="text-muted-foreground mt-2 text-xs">
+          {t('unsubscribe.systemMessageNote')}
         </p>
         {status === 'done' && token && userId && !message && (
-          <button
-            className="mt-6 rounded-lg bg-destructive px-6 py-2 text-destructive-foreground hover:opacity-90"
+          <Button
+            className="mt-6"
             onClick={handleUnsubscribe}
             type="button"
+            variant="destructive"
           >
-            Unsubscribe from all notifications
-          </button>
+            {t('unsubscribe.action')}
+          </Button>
         )}
       </div>
     </div>

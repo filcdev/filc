@@ -2,15 +2,17 @@
 
 Sign-in via Microsoft Entra ID (formerly Azure Active Directory) is the app's social login provider, backed by better-auth.
 
+Notification email is a separate integration, with its own Entra app and Exchange mailbox scope: see [email-setup.md](email-setup.md).
+
 ## 1. Register an application
 
 Follow only the **Register an application** section of the [Microsoft Entra ID quickstart](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) — sign in with the organization's Microsoft account.
 
-| Field | Value |
-| --- | --- |
-| Name | `Filc indev` |
-| Supported account types | Accounts in this organizational directory only |
-| Redirect URI | Web: `http://localhost:3000/api/auth/callback/microsoft` |
+| Field                   | Value                                                    |
+| ----------------------- | -------------------------------------------------------- |
+| Name                    | `Filc indev`                                             |
+| Supported account types | Accounts in this organizational directory only           |
+| Redirect URI            | Web: `http://localhost:3000/api/auth/callback/microsoft` |
 
 After registering, note the **Application (client) ID** and **Directory (tenant) ID** from the overview page.
 
@@ -57,7 +59,7 @@ authenticate through the production origin using better-auth's OAuth proxy:
    cannot forge production sessions. Without both values the plugin is not
    registered and nothing changes.
 
-The flow: the preview redirects to Entra asking for the *production* callback →
+The flow: the preview redirects to Entra asking for the _production_ callback →
 production exchanges the code, then redirects the browser to the preview's
 `/api/auth/oauth-proxy-callback` with an encrypted profile → the preview
 decrypts it and creates the user and session in its own database. Production
@@ -102,11 +104,14 @@ route ever runs — which is what a preview deployment hits when the browser
 follows production's redirect back to it. Removing the profile photo is not
 enough on its own; the tokens alone are most of the payload.
 
-Bun only accepts that cap as a runtime flag (`Bun.serve({ maxHeaderSize })` and
-`NODE_OPTIONS` are both ignored), so it is set where the process is launched:
-the image entrypoint and the `dev` script pass
-`--max-http-header-size=${CHRONOS_MAX_HTTP_HEADER_SIZE:-65536}`. Set
-`CHRONOS_MAX_HTTP_HEADER_SIZE` to override it — 65536 covers the payloads
-measured above with room to spare; drop it to `16384` to return to Bun's
-default, which nothing in the API needs except this flow. An environment with
-its own launch command has to pass the same flag itself.
+The API raises that cap in code: at startup it sets node:http's `maxHeaderSize`
+from `CHRONOS_MAX_HTTP_HEADER_SIZE` (see `apps/chronos/src/index.ts`),
+defaulting to 65536. That setter is undocumented and verified on Bun 1.4.4; the
+image pins `oven/bun:1.4.3`. If a future Bun drops it, the 431s come back and
+the only trace is the startup `request head cap applied` debug line and the
+`maxHeaderSize` it reads back. 65536 covers the payloads measured above with
+room to spare; drop it to `16384` to return to Bun's default, which nothing in
+the API needs except this flow. The image entrypoint also passes
+`--max-http-header-size=${CHRONOS_MAX_HTTP_HEADER_SIZE:-65536}` as a
+launch-level default; the value set in code wins. An environment with its own
+launch command needs nothing special beyond running the app.
