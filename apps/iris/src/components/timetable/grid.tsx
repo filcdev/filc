@@ -98,16 +98,19 @@ function getBudapestNow(ms: number) {
     ),
   };
 }
-
 // State of every time slot in today's column. A slot without a lesson is
 // 'none', so an empty cell (e.g. after your last lesson) is never highlighted.
+// The lesson that is running is 'current'. In a break or a free period nothing
+// is running, so the next lesson of the day is marked 'current' instead; after
+// the last lesson nothing is.
 function getTodaySlotStates(
   timeSlots: TimeSlot[],
   hasLesson: (slot: TimeSlot) => boolean,
   minutes: number
 ): SlotState[] {
-  return timeSlots.map((slot) => {
-    if (!hasLesson(slot)) {
+  const lessonSlots = timeSlots.map((slot) => hasLesson(slot));
+  const states = timeSlots.map((slot, i): SlotState => {
+    if (!lessonSlots[i]) {
       return 'none';
     }
     const start = slot.start.hour() * 60 + slot.start.minute();
@@ -117,6 +120,16 @@ function getTodaySlotStates(
     }
     return start <= minutes ? 'current' : 'none';
   });
+  if (!states.includes('current')) {
+    const nextIndex = timeSlots.findIndex(
+      (slot, i) =>
+        lessonSlots[i] && slot.start.hour() * 60 + slot.start.minute() > minutes
+    );
+    if (nextIndex !== -1) {
+      states[nextIndex] = 'current';
+    }
+  }
+  return states;
 }
 
 type TimetableGridProps = {
