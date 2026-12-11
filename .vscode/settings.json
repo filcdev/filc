@@ -16,5 +16,8 @@
   "i18n-ally.enabledFrameworks": ["react"],
 
   // mise
-  "mise.configureExtensionsAutomatically": false
+  "mise.configureExtensionsAutomatically": false,
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }
