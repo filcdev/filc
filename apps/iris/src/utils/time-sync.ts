@@ -44,6 +44,7 @@ export async function resync(): Promise<void> {
     notify();
   } catch {
     // Keep the old offset if the request fails; the clock stays usable.
+    // console.log('timeSync.resync failed, keeping the old offset', error);
   }
 }
 
@@ -59,17 +60,26 @@ export const debug = {
     notify();
   },
   // Pretends it is `date` right now; time keeps running from there.
+  // An unparsable value is rejected and the current time setup is kept.
   set(date: Date | string | number) {
-    debugOffset = new Date(date).getTime() - Date.now();
+    const ms = new Date(date).getTime();
+    if (Number.isNaN(ms)) {
+      // console.log(
+      //   `Error: timeSync.debug.set: invalid date format (${String(date)}), nothing changed`
+      // );
+      return;
+    }
+    debugOffset = ms - Date.now();
     notify();
   },
 };
 
 // Console access for development only (stripped from production builds).
-if (import.meta.env.DEV) {
+// `window` does not exist during server-side rendering, so check for it first.
+if (import.meta.env.DEV && typeof window !== 'undefined') {
   (window as unknown as { timeSync: unknown }).timeSync = {
-    debug,
     getNow,
     resync,
+    debug,
   };
 }
