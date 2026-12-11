@@ -3,6 +3,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { usePinchZoom } from '@/hooks/use-pinch-zoom';
+import { Route } from '@/routes/_public/index';
+import { formatIsoDateOnly, parseDateOnly } from '@/utils/date-locale';
 
 import {
   filterLessonsForGroupDisplay,
@@ -10,7 +12,7 @@ import {
   type GroupDisplay,
 } from './helpers';
 import { LessonCard } from './lesson-card';
-import type { LessonOverlayLookup } from './lesson-overlay';
+import { getSchoolWeekDates, type LessonOverlayLookup } from './lesson-overlay';
 import type {
   DayColumn,
   FilterType,
@@ -385,7 +387,19 @@ export function TimetableGrid({
   );
 
   // Highlight only on weekdays; on the weekend nothing is marked.
-  const budapestNow = now === undefined ? null : getBudapestNow(now);
+  // Only the current week is highlighted: when another week is picked in the
+  // date picker (the `date` search param) nothing is marked or dimmed.
+  const { date: selectedDateParam } = Route.useSearch();
+  const isCurrentWeek =
+    now === undefined ||
+    !selectedDateParam ||
+    getSchoolWeekDates(parseDateOnly(selectedDateParam)).has(
+      formatIsoDateOnly(new Date(now))
+    );
+
+  // Highlight only on weekdays; on the weekend nothing is marked.
+  const budapestNow =
+    now === undefined || !isCurrentWeek ? null : getBudapestNow(now);
   const todayWeekday =
     budapestNow && budapestNow.weekday < 5 ? budapestNow.weekday : null;
   const todayMinutes = budapestNow?.minutes ?? 0;
