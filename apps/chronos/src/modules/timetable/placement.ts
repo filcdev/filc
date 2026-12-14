@@ -1,6 +1,7 @@
 import type { savePlacementsSchema } from '@filcdev/api/domains/timetable/placement';
 import { permissions } from '@filcdev/api/permissions';
 import {
+  blockPlacementIds,
   buildModel,
   evaluate,
   legalSlots,
@@ -521,9 +522,14 @@ export const suggestSlots = base.timetable.placements.suggestSlots
       throw badRequest(`Unknown requirementId: ${input.requirementId}`);
     }
 
-    const items = legalSlots(model, requirement, { limit: input.limit }).map(
-      (slot) => ({ ...slot, classroomIds: [...slot.classroomIds] })
-    );
+    const excludePlacementIds = input.placementId
+      ? blockPlacementIds(model, input.placementId)
+      : [];
+    const items = legalSlots(model, requirement, {
+      blockLength: input.blockLength,
+      excludePlacementIds,
+      limit: input.limit,
+    }).map((slot) => ({ ...slot, classroomIds: [...slot.classroomIds] }));
     logger.debug('slots suggested', {
       requestId: context.requestId,
       requirementId: input.requirementId,

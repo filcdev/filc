@@ -100,6 +100,10 @@ export const placementTimetableParamsSchema = z.object({
 export const suggestSlotsQuerySchema = z.object({
   timetableId: z.string(),
   requirementId: z.uuid(),
+  /** The card being moved; its consecutive block is left out of occupancy. */
+  placementId: z.string().optional(),
+  /** Block length of the card being moved; defaults to the longest missing. */
+  blockLength: z.coerce.number().int().min(1).max(12).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 

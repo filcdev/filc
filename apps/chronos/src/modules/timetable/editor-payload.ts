@@ -211,7 +211,11 @@ export async function loadEditorPayload(
       weekDefinitionId: row.weekDefinitionId,
     })),
     days: [...days]
-      .sort((a, b) => Number(a.days?.[0] ?? 0) - Number(b.days?.[0] ?? 0))
+      .sort(
+        (a, b) =>
+          Number(a.days?.[0] ?? Number.MAX_SAFE_INTEGER) -
+          Number(b.days?.[0] ?? Number.MAX_SAFE_INTEGER)
+      )
       .map((row, index) => ({
         id: row.id,
         index,

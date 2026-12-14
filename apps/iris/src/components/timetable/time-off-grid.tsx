@@ -30,6 +30,8 @@ type TimeOffGridProps = {
   weekDefinitionId: string;
   days: Day[];
   periods: Period[];
+  /** Viewing without `timetableSettings` shows the matrix without edits. */
+  readOnly?: boolean;
 };
 
 type CellState = 'allowed' | TimeOffState;
@@ -90,6 +92,7 @@ export function TimeOffGrid({
   weekDefinitionId,
   days,
   periods,
+  readOnly = false,
 }: TimeOffGridProps) {
   const { t } = useTranslation();
   const cellsQuery = useTimeOff(scope, scopeId, weekDefinitionId);
@@ -111,6 +114,9 @@ export function TimeOffGrid({
     stateBySlot.get(cellKey(dayDefinitionId, periodId)) ?? 'allowed';
 
   const save = (cells: TimeOffCell[], state: CellState) => {
+    if (readOnly) {
+      return;
+    }
     setMutation.mutate({
       cells,
       scope,
@@ -200,7 +206,7 @@ export function TimeOffGrid({
                       day: day.name,
                     })}
                     className="hover:bg-background/60 w-full px-2 py-1 text-xs font-medium disabled:opacity-50"
-                    disabled={setMutation.isPending}
+                    disabled={readOnly || setMutation.isPending}
                     onClick={() => toggleColumn(day.id)}
                     title={t('timetable.timeOff.toggleDay', { day: day.name })}
                     type="button"
@@ -224,7 +230,7 @@ export function TimeOffGrid({
                       period: period.period,
                     })}
                     className="hover:bg-muted flex w-full items-center gap-2 px-2 py-1 text-start whitespace-nowrap disabled:opacity-50"
-                    disabled={setMutation.isPending}
+                    disabled={readOnly || setMutation.isPending}
                     onClick={() => toggleRow(period.id)}
                     title={t('timetable.timeOff.togglePeriod', {
                       period: period.period,
@@ -254,10 +260,11 @@ export function TimeOffGrid({
                           state: label,
                         })}
                         aria-pressed={state !== 'allowed'}
-                        disabled={setMutation.isPending}
+                        disabled={readOnly || setMutation.isPending}
                         className={cn(
                           'group flex h-8 w-full items-center justify-center transition-colors',
-                          stateClasses[state]
+                          stateClasses[state],
+                          readOnly && 'cursor-default'
                         )}
                         onClick={() => cycleCell(day.id, period.id)}
                         title={`${day.name} · ${period.period}. ${label}`}

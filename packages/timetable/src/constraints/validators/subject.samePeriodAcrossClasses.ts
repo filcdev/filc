@@ -1,5 +1,5 @@
 import type { Placement } from '../../types';
-import { cardsInCohort, cardsInWeek, draft, WEEK_TOKENS } from '../helpers';
+import { cardsInCohort, cardsInWeek, draft, weekTokensFor } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
 function periodsByCohort(
@@ -21,7 +21,7 @@ export const validate: Validator = (ctx, row) => {
   ).filter((id): id is string => typeof id === 'string');
   for (const subjectId of row.scopeIds) {
     const cards = ctx.cardsBySubject.get(subjectId) ?? [];
-    for (const week of WEEK_TOKENS) {
+    for (const week of weekTokensFor(ctx, row)) {
       const weekCards = cardsInWeek(ctx, cards, week);
       for (const day of ctx.model.days) {
         const byCohort = new Map<Id, Map<number, string[]>>();

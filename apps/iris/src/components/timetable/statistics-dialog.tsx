@@ -32,6 +32,8 @@ type Column<T> = {
   label: string;
   numeric?: boolean;
   value: (row: T) => number | string;
+  /** Display override when the cell shows a unit the sort value omits. */
+  format?: (row: T) => string;
 };
 
 function StatTable<T extends { id: string }>({
@@ -109,7 +111,7 @@ function StatTable<T extends { id: string }>({
                 }
                 key={column.key}
               >
-                {column.value(row)}
+                {column.format ? column.format(row) : column.value(row)}
               </TableCell>
             ))}
           </TableRow>
@@ -296,7 +298,8 @@ export function StatisticsDialog({
       key: 'utilisation',
       label: t('timetable.statistics.room.utilisation'),
       numeric: true,
-      value: (row) => `${row.utilisation}%`,
+      value: (row) => row.utilisation,
+      format: (row) => `${row.utilisation}%`,
     },
   ];
 
@@ -355,7 +358,7 @@ export function StatisticsDialog({
                     className={`border p-1 ${column.numeric ? 'text-right tabular-nums' : ''}`}
                     key={column.key}
                   >
-                    {column.value(row)}
+                    {column.format ? column.format(row) : column.value(row)}
                   </td>
                 ))}
               </tr>

@@ -207,6 +207,17 @@ suite('timetable constraints (W3.2)', () => {
     ).rejects.toMatchObject({ status: 400 });
   });
 
+  test('unknown scope ids are rejected instead of stored', async () => {
+    await support.seedMiniSchool();
+    await expect(
+      call(
+        constraint.createConstraint,
+        create({ scopeIds: ['missing-class'] }) as never,
+        { context: ctx() }
+      )
+    ).rejects.toMatchObject({ status: 400 });
+  });
+
   test('an update is validated on the merged row', async () => {
     await support.seedMiniSchool();
     const created = await call(constraint.createConstraint, create() as never, {

@@ -1,12 +1,17 @@
 import { permissions } from '@filcdev/api/permissions';
 import { type ConstraintKind, validateParamsByKind } from '@filcdev/timetable';
 import { getLogger } from '@logtape/logtape';
-import { and, arrayContains, desc, eq } from 'drizzle-orm';
+import { and, arrayContains, desc, eq, inArray } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
 import { recordActivity } from '@/modules/activity-log/utils/record';
+import { classroom } from '@/modules/campus/schema';
 import {
+  cohort,
+  lessonRequirement,
+  subject,
+  teacher,
   timetableConstraint,
   weekDefinition,
 } from '@/modules/timetable/schema';
@@ -71,6 +76,50 @@ function assertScope(
   }
 }
 
+async function assertScopeIds(
+  scopeType: ScopeType,
+  scopeIds: readonly string[]
+): Promise<void> {
+  const unique = [...new Set(scopeIds)];
+  if (scopeType === 'school' || unique.length === 0) {
+    return;
+  }
+  let found: { id: string }[];
+  if (scopeType === 'class') {
+    found = await db
+      .select({ id: cohort.id })
+      .from(cohort)
+      .where(inArray(cohort.id, unique));
+  } else if (scopeType === 'teacher') {
+    found = await db
+      .select({ id: teacher.id })
+      .from(teacher)
+      .where(inArray(teacher.id, unique));
+  } else if (scopeType === 'subject') {
+    found = await db
+      .select({ id: subject.id })
+      .from(subject)
+      .where(inArray(subject.id, unique));
+  } else if (scopeType === 'room') {
+    found = await db
+      .select({ id: classroom.id })
+      .from(classroom)
+      .where(inArray(classroom.id, unique));
+  } else if (scopeType === 'lesson') {
+    found = await db
+      .select({ id: lessonRequirement.id })
+      .from(lessonRequirement)
+      .where(inArray(lessonRequirement.id, unique));
+  } else {
+    return;
+  }
+  if (found.length !== unique.length) {
+    const present = new Set(found.map((row) => row.id));
+    const missing = unique.find((id) => !present.has(id));
+    throw badRequest(`Unknown ${scopeType} scope id: ${missing ?? '?'}`);
+  }
+}
+
 async function assertWeekExists(
   weekDefinitionId: string | null
 ): Promise<void> {
@@ -119,6 +168,7 @@ export const createConstraint = base.timetable.constraints.create
   .use(requireAuthorization(permissions.timetableSettings))
   .handler(async ({ context, input }) => {
     assertScope(input.kind, input.scopeType, input.scopeIds, input.params);
+    await assertScopeIds(input.scopeType, input.scopeIds);
     await assertWeekExists(input.weekDefinitionId);
 
     const [row] = await db
@@ -168,6 +218,7 @@ export const updateConstraint = base.timetable.constraints.update
     const scopeIds = input.scopeIds ?? existing.scopeIds;
     const params = input.params ?? existing.params;
     assertScope(kind, scopeType, scopeIds, params);
+    await assertScopeIds(scopeType, scopeIds);
     if (input.weekDefinitionId !== undefined) {
       await assertWeekExists(input.weekDefinitionId);
     }

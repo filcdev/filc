@@ -124,6 +124,9 @@ export function useApplyGeneration({ onSaved, onStale }: ApplyCallbacks = {}) {
         queryClient.invalidateQueries({
           queryKey: orpc.timetable.generation.key(),
         });
+        queryClient.invalidateQueries({
+          queryKey: orpc.timetable.timetables.key(),
+        });
         onSaved?.();
       },
     })

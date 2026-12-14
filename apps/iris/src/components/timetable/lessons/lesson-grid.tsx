@@ -368,15 +368,9 @@ export function LessonGrid({
       return;
     }
     if (editing.value.trim() === '0') {
-      const affected = new Set([
-        ...selectedRequirementIds(
-          cells,
-          selection.has(editing.key) ? selection : new Set([editing.key])
-        ),
-        ...(cell ? selectedRequirementIds(cells, new Set([editing.key])) : []),
-      ]);
+      const affected = selectedRequirementIds(cells, new Set([editing.key]));
       if (
-        (selection.size > 1 || affected.size > 1) &&
+        affected.length > 1 &&
         !(await confirm({
           title: t(
             'timetable.lessons.deleteConfirm',

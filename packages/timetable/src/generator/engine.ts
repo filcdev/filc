@@ -10,7 +10,7 @@ import {
   score,
   type Violation,
 } from '../evaluate';
-import type { TimetableModel } from '../model';
+import { deriveEducationBlocks, type TimetableModel } from '../model';
 import type { Id, Placement, Requirement } from '../types';
 import type {
   GenerationResult,
@@ -34,8 +34,25 @@ type Plan = {
   /** Original `blockLengths` indexes, so a key names the same block. */
   blockIndexes: number[];
   fixedCards: Placement[];
+  /** Index in `blocks` that must start at the requirement's pin, if any. */
+  pinBlock: number | null;
   totalPeriods: number;
 };
+
+/**
+ * A pinned requirement needs one block at the pin, not every block; this
+ * returns the requirement as the given block sees it.
+ */
+function geneRequirement(plan: Plan, block: number): Requirement {
+  const requirement = plan.requirement;
+  if (!requirement.pinnedDayId || !requirement.pinnedPeriodId) {
+    return requirement;
+  }
+  if (plan.pinBlock === block) {
+    return requirement;
+  }
+  return { ...requirement, pinnedDayId: null, pinnedPeriodId: null };
+}
 
 type CohortEntry = { mask: number; groupIds: readonly Id[] };
 
@@ -301,11 +318,26 @@ function buildPlans(
         remaining = 0;
       }
     }
+    const pinSatisfied =
+      requirement.pinnedDayId !== null &&
+      requirement.pinnedPeriodId !== null &&
+      fixedCards.some(
+        (card) =>
+          card.dayDefinitionId === requirement.pinnedDayId &&
+          card.periodId === requirement.pinnedPeriodId
+      );
     plans.push({
       requirement,
       blocks,
       blockIndexes,
       fixedCards,
+      pinBlock:
+        requirement.pinnedDayId &&
+        requirement.pinnedPeriodId &&
+        !pinSatisfied &&
+        blocks.length > 0
+          ? 0
+          : null,
       totalPeriods,
     });
   }
@@ -984,7 +1016,13 @@ function greedy(
       index,
       length === 0
         ? 0
-        : candidateCount(staticData, plan.requirement, occ, length, mask(plan))
+        : candidateCount(
+            staticData,
+            geneRequirement(plan, plan.blocks.indexOf(length)),
+            occ,
+            length,
+            mask(plan)
+          )
     );
   }
   const order = plans
@@ -1042,7 +1080,7 @@ function greedy(
       }
       const candidate = bestCandidate(
         staticData,
-        plan.requirement,
+        geneRequirement(plan, block),
         occ,
         length,
         mask(plan),
@@ -1127,11 +1165,12 @@ function repair(
       if (length === undefined || !gene) {
         continue;
       }
+      const requirementForBlock = geneRequirement(plan, block);
       let candidate: Candidate | null = null;
       if (gene.placed) {
         candidate = candidateAt(
           staticData,
-          plan.requirement,
+          requirementForBlock,
           occ,
           gene.day,
           gene.period,
@@ -1142,7 +1181,7 @@ function repair(
         if (!candidate) {
           candidate = bestCandidate(
             staticData,
-            plan.requirement,
+            requirementForBlock,
             occ,
             length,
             mask,
@@ -1152,7 +1191,7 @@ function repair(
       } else {
         candidate = bestCandidate(
           staticData,
-          plan.requirement,
+          requirementForBlock,
           occ,
           length,
           mask,
@@ -1242,7 +1281,7 @@ function repair(
           }
           const candidate = candidateAt(
             staticData,
-            plan.requirement,
+            geneRequirement(plan, block),
             baseOcc,
             day,
             start,
@@ -1316,7 +1355,7 @@ function mutate(
           );
           const candidate = candidateAt(
             staticData,
-            plan.requirement,
+            geneRequirement(plan, block),
             occ,
             day,
             start,
@@ -1335,7 +1374,12 @@ function mutate(
       } else if (op === 1 && genes.length > 1) {
         const otherIndex = Math.floor(rng() * genes.length);
         const other = genes[otherIndex];
-        if (other && otherIndex !== block) {
+        if (
+          other &&
+          otherIndex !== block &&
+          block !== plan.pinBlock &&
+          otherIndex !== plan.pinBlock
+        ) {
           const swap = { ...gene };
           gene.day = other.day;
           gene.period = other.period;
@@ -1365,7 +1409,7 @@ function mutate(
         const direction = rng() < 0.5 ? -1 : 1;
         const candidate = candidateAt(
           staticData,
-          plan.requirement,
+          geneRequirement(plan, block),
           occ,
           gene.day,
           gene.period + direction,
@@ -1601,7 +1645,7 @@ function localSearch(
       ) {
         const candidate = candidateAt(
           staticData,
-          plan.requirement,
+          geneRequirement(plan, block),
           occ,
           day,
           period,
@@ -1838,29 +1882,28 @@ function unplacedReasons(
 }
 
 export function generate(
-  model: TimetableModel,
+  inputModel: TimetableModel,
   options: GeneratorOptions
 ): GenerationResult {
   const now = options.now ?? (() => performance.now());
   const t0 = now();
   const rng = mulberry32(options.seed);
-  const staticData = buildStatic(model);
 
   const fixedById = new Map<Id, Placement>();
   for (const card of options.fixedPlacements ?? []) {
     fixedById.set(card.id, card);
   }
   const cohortsByGroup = new Map<Id, Id>();
-  for (const group of model.groups.values()) {
+  for (const group of inputModel.groups.values()) {
     cohortsByGroup.set(group.id, group.cohortId);
   }
   const subsetCache = new Map<Id, boolean>();
-  for (const card of model.placements) {
+  for (const card of inputModel.placements) {
     if (!card.requirementId) {
       fixedById.set(card.id, card);
       continue;
     }
-    const requirement = model.requirements.get(card.requirementId);
+    const requirement = inputModel.requirements.get(card.requirementId);
     if (!requirement) {
       fixedById.set(card.id, card);
       continue;
@@ -1875,6 +1918,24 @@ export function generate(
     }
   }
   const fixed = [...fixedById.values()];
+
+  // The derived education block must come from the cards that stay fixed; an
+  // unlocked draft card in the subset is regenerated and must not narrow it.
+  const model: TimetableModel = {
+    ...inputModel,
+    educationBlock: deriveEducationBlocks(
+      {
+        cohorts: inputModel.cohorts.values(),
+        constraints: inputModel.constraints,
+        days: inputModel.days,
+        groups: inputModel.groups,
+        periods: inputModel.periods,
+        requirements: inputModel.requirements.values(),
+      },
+      fixed
+    ),
+  };
+  const staticData = buildStatic(model);
 
   const plans = buildPlans(model, options, fixedById);
   const occ = occupancyFromFixed(staticData, fixed);

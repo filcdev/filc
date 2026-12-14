@@ -1,4 +1,4 @@
-import { cardsInWeek, draft, subjectNameOf, WEEK_TOKENS } from '../helpers';
+import { cardsInWeek, draft, subjectNameOf, weekTokensFor } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
 export const validate: Validator = (ctx, row) => {
@@ -10,7 +10,7 @@ export const validate: Validator = (ctx, row) => {
     }
     const name = subjectNameOf(ctx, requirement.subjectId);
     const cards = ctx.cardsByRequirement.get(requirementId) ?? [];
-    for (const week of WEEK_TOKENS) {
+    for (const week of weekTokensFor(ctx, row)) {
       const roomNames = new Map<string, string>();
       const ids: string[] = [];
       for (const card of cardsInWeek(ctx, cards, week)) {

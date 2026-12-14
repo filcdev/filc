@@ -466,6 +466,32 @@ describe('aSc 2012 XML export', () => {
   });
 });
 
+describe('aSc export block boundaries', () => {
+  test('a double period touching its single block keeps two lessons', () => {
+    const source = base();
+    const first = source.requirements[0];
+    if (!first) {
+      throw new Error('base source has no requirement');
+    }
+    source.requirements = [{ ...first, blockLengths: [2, 1] }];
+    source.placements = [
+      placement('c1', 'd1', 'p1'),
+      placement('c2', 'd1', 'p2'),
+      placement('c3', 'd1', 'p3'),
+    ];
+
+    const parsed = parseAsc(buildAscXml(source));
+    const lessonByCard = new Map(
+      parsed.lessons.map((lesson) => [lesson.id, lesson.periodsPerCard])
+    );
+    const lengths = parsed.cards.map(
+      (card) => lessonByCard.get(card.lessonId) ?? 0
+    );
+
+    expect(lengths).toEqual([2, 2, 1]);
+  });
+});
+
 describe('name conformance report', () => {
   test('loads the dictionary from the configured path', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'filc-kreta-names-'));

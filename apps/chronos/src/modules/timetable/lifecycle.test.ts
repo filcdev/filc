@@ -91,6 +91,23 @@ suite('timetable lifecycle (W5.2)', () => {
     expect(links.map((row) => row.cohortId)).toEqual(['c1']);
   });
 
+  test('a draft forked from a published timetable starts without a validity date', async () => {
+    const ids = await support.seedMiniSchool();
+    await support.setStatus('published');
+    const { db } = await import('@/database');
+    await db
+      .update(schema.timetable)
+      .set({ validFrom: '2025-09-01' })
+      .where(eq(schema.timetable.id, ids.timetableId));
+
+    const created = await call(
+      draft.createDraft,
+      { id: ids.timetableId },
+      { context: ctx() }
+    );
+    expect(created.validFrom).toBeNull();
+  });
+
   test('createDraft refuses a draft source', async () => {
     await support.seedMiniSchool();
 

@@ -29,6 +29,7 @@ import {
   TooltipTrigger,
 } from '@filcdev/ui/components/tooltip';
 import { cn } from '@filcdev/ui/lib/utils';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   ChartNoAxesColumn,
   GitCompare,
@@ -59,6 +60,7 @@ import {
 import { useUnsavedChangesBlocker } from '@/hooks/use-blocker';
 import { useHasPermission } from '@/hooks/use-has-permission';
 import { sortCohorts } from '@/utils/cohort';
+import { orpc } from '@/utils/orpc';
 
 import { IconButton } from '../icon-button';
 import { BottomPanel } from './bottom-panel';
@@ -185,8 +187,13 @@ function TimetableEditor({
   const { t } = useTranslation();
   const confirm = useConfirm();
   const { data: session } = useSession();
+  const queryClient = useQueryClient();
   const canTakeOver = useHasPermission(
     permissions.timetablePublish,
+    session?.user.permissions
+  );
+  const canGenerate = useHasPermission(
+    permissions.timetableGenerate,
     session?.user.permissions
   );
   const { colorBy, setColorBy, setView, setWeek, view, week } =
@@ -242,8 +249,22 @@ function TimetableEditor({
     placementIds: string[];
   } | null>(null);
   const readOnly = payload.timetable.status !== 'draft';
+  const loadedRef = useRef<{ id: string; version: number } | null>(null);
+  const savedSnapshotRef = useRef<readonly Placement[] | null>(null);
 
   useEffect(() => {
+    // The save path writes the saved placements into the payload cache; that
+    // update must not reload the editor and drop edits made while saving.
+    if (
+      loadedRef.current?.id === payload.timetable.id &&
+      payload.version <= loadedRef.current.version
+    ) {
+      return;
+    }
+    loadedRef.current = {
+      id: payload.timetable.id,
+      version: payload.version,
+    };
     loadHistory(payload.placements);
     setVersion(payload.version);
     applySelection([]);
@@ -351,8 +372,40 @@ function TimetableEditor({
   const saveMutation = useSavePlacements({
     onConflict: () => setConflictOpen(true),
     onSaved: (result) => {
-      markHistorySaved();
+      const snapshot = savedSnapshotRef.current;
+      savedSnapshotRef.current = null;
+      if (snapshot) {
+        markHistorySaved(snapshot);
+      }
+      loadedRef.current = {
+        id: payload.timetable.id,
+        version: result.version,
+      };
       setVersion(result.version);
+      if (snapshot) {
+        queryClient.setQueryData(
+          orpc.timetable.placements.getForTimetable.queryOptions({
+            input: { timetableId: payload.timetable.id },
+          }).queryKey,
+          (old) =>
+            old
+              ? {
+                  ...old,
+                  placements: snapshot.map((placement) => ({
+                    ...placement,
+                    classroomIds: [...placement.classroomIds],
+                    cohortIds: [...placement.cohortIds],
+                    groupIds: [...placement.groupIds],
+                    teacherIds: [...placement.teacherIds],
+                  })),
+                  timetable: { ...old.timetable, version: result.version },
+                }
+              : old
+        );
+      }
+      queryClient.invalidateQueries({
+        queryKey: orpc.timetable.timetables.key(),
+      });
       setAnnouncement(t('timetable.timetable.toolbar.saved'));
     },
   });
@@ -400,12 +453,15 @@ function TimetableEditor({
 
   const save = useCallback(() => {
     if (
+      readOnly ||
+      previewing ||
       pendingChanges.length === 0 ||
       lock.status !== 'held' ||
       saveMutation.isPending
     ) {
       return;
     }
+    savedSnapshotRef.current = placements;
     saveMutation.mutate({
       changes: pendingChanges,
       timetableId: payload.timetable.id,
@@ -415,19 +471,28 @@ function TimetableEditor({
     lock.status,
     payload.timetable.id,
     pendingChanges,
+    placements,
+    previewing,
+    readOnly,
     saveMutation,
     version,
   ]);
   const undo = useCallback(() => {
+    if (readOnly || previewing) {
+      return;
+    }
     undoHistory();
     applySelection([]);
     setAnnouncement(t('timetable.timetable.toolbar.undo'));
-  }, [applySelection, undoHistory, t]);
+  }, [applySelection, previewing, readOnly, undoHistory, t]);
   const redo = useCallback(() => {
+    if (readOnly || previewing) {
+      return;
+    }
     redoHistory();
     applySelection([]);
     setAnnouncement(t('timetable.timetable.toolbar.redo'));
-  }, [applySelection, redoHistory, t]);
+  }, [applySelection, previewing, readOnly, redoHistory, t]);
 
   const removePlacements = useCallback(
     (ids: readonly string[]) => {
@@ -875,12 +940,17 @@ function TimetableEditor({
             ),
           };
         }
+        // Entity views lay days and periods out as one horizontal strip of
+        // `day * periodCount + period` columns.
+        const periodCount = model.periods.length;
+        const column = Math.min(
+          Math.max(base.dayIndex * periodCount + base.periodIndex + dx, 0),
+          model.days.length * periodCount - 1
+        );
         return {
           ...base,
-          periodIndex: Math.min(
-            Math.max(base.periodIndex + dx, 0),
-            model.periods.length - 1
-          ),
+          dayIndex: Math.floor(column / periodCount),
+          periodIndex: column % periodCount,
           rowIndex: Math.min(
             Math.max(base.rowIndex + dy, 0),
             layout.rows.length - 1
@@ -932,7 +1002,7 @@ function TimetableEditor({
       }
       if (event.key === 'F5') {
         event.preventDefault();
-        if (!readOnly && !previewing && lock.status === 'held') {
+        if (!readOnly && !previewing && canGenerate && lock.status === 'held') {
           setGenerateOpen(true);
         }
         return;
@@ -981,6 +1051,7 @@ function TimetableEditor({
     return () => window.removeEventListener('keydown', handler);
   }, [
     applySelection,
+    canGenerate,
     lock.status,
     moveFocus,
     moveSelection,
@@ -1155,7 +1226,7 @@ function TimetableEditor({
         <div className="ml-auto flex items-center gap-1">
           <IconButton
             className="h-7 w-7"
-            disabled={!canUndo}
+            disabled={!canUndo || readOnly || previewing}
             hint={`${t('timetable.timetable.toolbar.undo')} · Ctrl+Z`}
             label={t('timetable.timetable.toolbar.undo')}
             onClick={undo}
@@ -1166,7 +1237,7 @@ function TimetableEditor({
           </IconButton>
           <IconButton
             className="h-7 w-7"
-            disabled={!canRedo}
+            disabled={!canRedo || readOnly || previewing}
             hint={`${t('timetable.timetable.toolbar.redo')} · Ctrl+Shift+Z`}
             label={t('timetable.timetable.toolbar.redo')}
             onClick={redo}
@@ -1182,6 +1253,8 @@ function TimetableEditor({
                   aria-label={saveLabel}
                   className="h-7 px-2 text-xs"
                   disabled={
+                    readOnly ||
+                    previewing ||
                     pendingChanges.length === 0 ||
                     lock.status !== 'held' ||
                     saveMutation.isPending
@@ -1215,7 +1288,9 @@ function TimetableEditor({
           </IconButton>
           <IconButton
             className="h-7 w-7"
-            disabled={readOnly || lock.status !== 'held'}
+            disabled={
+              readOnly || previewing || !canGenerate || lock.status !== 'held'
+            }
             hint={`${t('timetable.timetable.generation.title')} · F5`}
             label={t('timetable.timetable.generation.title')}
             onClick={() => setGenerateOpen(true)}
@@ -1462,6 +1537,26 @@ function TimetableEditor({
             return;
           }
           if (whatFits.placementId) {
+            const movedPlacement = placementById.get(whatFits.placementId);
+            const movedRequirement = movedPlacement?.requirementId
+              ? model.requirements.get(movedPlacement.requirementId)
+              : undefined;
+            let suggestionEntity: string | null = null;
+            if (view === 'whole') {
+              suggestionEntity = movedPlacement?.cohortIds[0] ?? null;
+            } else if (view === 'teacher') {
+              suggestionEntity =
+                movedPlacement?.teacherIds[0] ??
+                movedRequirement?.teacherIds[0] ??
+                null;
+            } else if (view === 'room') {
+              suggestionEntity = movedPlacement?.classroomIds[0] ?? null;
+            } else if (view === 'subject') {
+              suggestionEntity =
+                movedPlacement?.subjectId ??
+                movedRequirement?.subjectId ??
+                null;
+            }
             void applyDrop({
               dayId: slot.dayId,
               drag: {
@@ -1483,7 +1578,7 @@ function TimetableEditor({
                       ''
                   ) ?? null,
               },
-              entity: null,
+              entity: suggestionEntity,
               periodIndex: periodIndex.get(slot.periodId) ?? 0,
               type: 'place',
             });
@@ -1535,7 +1630,9 @@ function TimetableEditor({
             id: cohort.id,
             name: cohort.name,
           }))}
-          enabled={!readOnly && lock.status === 'held'}
+          enabled={
+            !readOnly && !previewing && canGenerate && lock.status === 'held'
+          }
           load={loadGenerateDialog}
           onOpenChange={setGenerateOpen}
           onPreview={openPreview}

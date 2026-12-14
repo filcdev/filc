@@ -2,6 +2,7 @@ import {
   capacityNeed,
   type Id,
   type Placement,
+  remainingBlockLengths,
   suggestRooms,
   type TimetableModel,
   type Violation,
@@ -859,32 +860,13 @@ export function unplacedBlocks(
   model: TimetableModel,
   colorBy: EditorColorBy = 'teacher'
 ): UnplacedBlock[] {
-  const cardsPerRequirement = new Map<Id, number>();
-  for (const placement of model.placements) {
-    if (placement.requirementId) {
-      cardsPerRequirement.set(
-        placement.requirementId,
-        (cardsPerRequirement.get(placement.requirementId) ?? 0) + 1
-      );
-    }
-  }
-
   const out: UnplacedBlock[] = [];
   for (const requirement of model.requirements.values()) {
-    const total = requirement.blockLengths.reduce((sum, n) => sum + n, 0);
-    let missing = Math.max(
-      0,
-      total - (cardsPerRequirement.get(requirement.id) ?? 0)
-    );
-    if (missing === 0) {
+    const missing = remainingBlockLengths(model, requirement);
+    if (missing.length === 0) {
       continue;
     }
-    const blocks = [...requirement.blockLengths].sort((a, b) => b - a);
-    let index = 0;
-    for (const blockLength of blocks) {
-      if (blockLength > missing) {
-        continue;
-      }
+    for (const [index, blockLength] of missing.entries()) {
       const subject = model.subjects.get(requirement.subjectId);
       const teachers = requirement.teacherIds
         .map((id) => model.teachers.get(id)?.short ?? '')
@@ -922,8 +904,6 @@ export function unplacedBlocks(
         teacherIds: requirement.teacherIds,
         teacherLabel: teachers.join(', '),
       });
-      index += 1;
-      missing -= blockLength;
     }
   }
 
@@ -948,24 +928,7 @@ export function nextMissingBlock(
   if (!requirement) {
     return null;
   }
-  const cards = model.placements.filter(
-    (placement) => placement.requirementId === requirementId
-  ).length;
-  let missing = Math.max(
-    0,
-    requirement.blockLengths.reduce((sum, n) => sum + n, 0) - cards
-  );
-  for (const blockLength of [...requirement.blockLengths].sort(
-    (a, b) => b - a
-  )) {
-    if (blockLength <= missing) {
-      missing -= blockLength;
-      if (missing === 0) {
-        return blockLength;
-      }
-    }
-  }
-  return null;
+  return remainingBlockLengths(model, requirement)[0] ?? null;
 }
 
 /**
@@ -1257,11 +1220,15 @@ export function redoPlacementHistory(
   };
 }
 
-/** A successful save moves the baseline; the undo stack survives. */
+/**
+ * A successful save moves the baseline to the snapshot that was sent. Edits
+ * made while the request was in flight stay pending; the undo stack survives.
+ */
 export function markPlacementHistorySaved(
-  state: PlacementHistoryState
+  state: PlacementHistoryState,
+  baseline: readonly Placement[] = state.current
 ): PlacementHistoryState {
-  return { ...state, baseline: state.current };
+  return { ...state, baseline };
 }
 
 /** A reload or a version conflict replaces everything, stack included. */

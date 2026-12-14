@@ -134,6 +134,10 @@ function useInvalidateCurriculum() {
     queryClient.invalidateQueries({
       queryKey: orpc.timetable.groups.key(),
     });
+    // The editor payload embeds requirements, divisions and groups.
+    queryClient.invalidateQueries({
+      queryKey: orpc.timetable.placements.key(),
+    });
   };
 }
 

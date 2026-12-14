@@ -254,3 +254,27 @@ describe('placementCandidates', () => {
     ).toEqual([]);
   });
 });
+
+describe('legalSlots block length', () => {
+  test('does not offer a double-period block at the last period', () => {
+    const req = requirement({ blockLengths: [2] });
+    const model = mini({ requirements: [req] });
+    const slots = legalSlots(model, req);
+    expect(slots.length).toBeGreaterThan(0);
+    expect(slots.some((slot) => slot.periodId === PERIOD.p7)).toBe(false);
+  });
+
+  test("does not offer a slot occupied by the requirement's own card", () => {
+    const req = requirement({ blockLengths: [1, 1] });
+    const model = mini({
+      requirements: [req],
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+    });
+    expect(
+      legalSlots(model, req).some(
+        (slot) =>
+          slot.dayDefinitionId === DAY.mon && slot.periodId === PERIOD.p1
+      )
+    ).toBe(false);
+  });
+});

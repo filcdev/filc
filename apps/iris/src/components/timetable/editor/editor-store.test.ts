@@ -11,6 +11,7 @@ import {
   buildEditorLayout,
   createPlacementHistory,
   loadPlacementHistory,
+  nextMissingBlock,
   pendingPlacementChanges,
   placementDiff,
   previewPlacements,
@@ -179,6 +180,36 @@ describe('timetable editor blocks', () => {
       .filter((chip) => chip.requirementId === blockRequirement.id)
       .map((chip) => chip.blockLength);
     expect(chips).toEqual([2, 1]);
+  });
+
+  test('a placed long block is consumed before shorter chips are emitted', () => {
+    const long = {
+      ...requirement,
+      blockLengths: [4, 3, 3],
+      id: '00000000-0000-4000-8000-000000000004',
+    };
+    const placed = {
+      ...model,
+      periods: [1, 2, 3, 4].map((period) => ({
+        endTime: `${8 + period}:45`,
+        id: `p${period}`,
+        period,
+        startTime: `${7 + period}:00`,
+      })),
+      placements: ['p1', 'p2', 'p3', 'p4'].map((periodId) =>
+        placement(periodId, periodId, 'w-all', long.id)
+      ),
+      requirements: new Map([[long.id, long]]),
+    };
+    const chips = unplacedBlocks(placed)
+      .filter((chip) => chip.requirementId === long.id)
+      .map((chip) => chip.blockLength);
+    expect(chips).toEqual([3, 3]);
+  });
+
+  test('nextMissingBlock returns the longest missing block', () => {
+    const empty = { ...model, placements: [] };
+    expect(nextMissingBlock(empty, blockRequirement.id)).toBe(2);
   });
 });
 

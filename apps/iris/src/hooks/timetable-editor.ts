@@ -44,7 +44,7 @@ type HistoryAction =
     }
   | { type: 'undo' }
   | { type: 'redo' }
-  | { type: 'saved' };
+  | { type: 'saved'; baseline?: readonly Placement[] };
 
 function historyReducer(
   state: PlacementHistoryState,
@@ -62,7 +62,7 @@ function historyReducer(
   if (action.type === 'redo') {
     return redoPlacementHistory(state);
   }
-  return markPlacementHistorySaved(state);
+  return markPlacementHistorySaved(state, action.baseline);
 }
 
 /**
@@ -88,7 +88,10 @@ export function usePlacementHistory(initial: readonly Placement[]) {
   );
   const undo = useCallback(() => dispatch({ type: 'undo' }), []);
   const redo = useCallback(() => dispatch({ type: 'redo' }), []);
-  const markSaved = useCallback(() => dispatch({ type: 'saved' }), []);
+  const markSaved = useCallback(
+    (baseline?: readonly Placement[]) => dispatch({ type: 'saved', baseline }),
+    []
+  );
 
   return {
     baseline: state.baseline,

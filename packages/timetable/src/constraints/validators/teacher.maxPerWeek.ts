@@ -1,4 +1,4 @@
-import { cardsInWeek, draft, teacherName, WEEK_TOKENS } from '../helpers';
+import { cardsInWeek, draft, teacherName, weekTokensFor } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
 export const validate: Validator = (ctx, row) => {
@@ -10,7 +10,7 @@ export const validate: Validator = (ctx, row) => {
       continue;
     }
     const cards = ctx.cardsByTeacher.get(teacherId) ?? [];
-    for (const week of WEEK_TOKENS) {
+    for (const week of weekTokensFor(ctx, row)) {
       const weekCards = cardsInWeek(ctx, cards, week);
       if (weekCards.length > max) {
         out.push(

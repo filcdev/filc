@@ -130,9 +130,18 @@ const rows = (root: Node, ...wrappers: string[]): Node[] =>
       .flatMap(([, value]) => asArray(value).map(node));
   });
 
+/** A 2012 card or day names its day as a bitstring; the first set bit is the day. */
+const dayFromMask = (mask: null | string): number => {
+  const index = (mask ?? '').indexOf('1');
+  return index < 0 ? 0 : index + 1;
+};
+
 function parseDays(root: Node): AscDay[] {
   return rows(root, 'days', 'daysdefs').map((row) => ({
-    day: integer(row.day, 0),
+    day:
+      row.day !== undefined
+        ? integer(row.day, 0)
+        : dayFromMask(optionalText(row.days)),
     name: text(row.name),
     short: text(row.short),
   }));
@@ -236,12 +245,6 @@ function parseLessons(root: Node): AscLesson[] {
     weeksDefinitionId: optionalText(row.weeksdefid),
   }));
 }
-
-/** A 2012 card names its day as a bitstring; the first set bit is the day. */
-const dayFromMask = (mask: null | string): number => {
-  const index = (mask ?? '').indexOf('1');
-  return index < 0 ? 0 : index + 1;
-};
 
 function parseCards(root: Node): AscCard[] {
   return rows(root, 'cards').map((row) => ({

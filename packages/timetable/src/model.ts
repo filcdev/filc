@@ -80,6 +80,7 @@ function mergeCoTaught(placements: readonly Placement[]): readonly Placement[] {
       continue;
     }
     const key = JSON.stringify([
+      placement.requirementId,
       placement.subjectId,
       [...new Set(placement.cohortIds)].sort(),
       [...new Set(placement.groupIds)].sort(),
@@ -115,6 +116,7 @@ function mergeCoTaught(placements: readonly Placement[]): readonly Placement[] {
         classroomIds: [
           ...new Set([...target.classroomIds, ...placement.classroomIds]),
         ],
+        locked: target.locked || placement.locked,
         requirementId: target.requirementId ?? placement.requirementId,
         teacherIds: [
           ...new Set([...target.teacherIds, ...placement.teacherIds]),
@@ -124,6 +126,106 @@ function mergeCoTaught(placements: readonly Placement[]): readonly Placement[] {
     merged.push(...clusters);
   }
   return merged;
+}
+
+export type EducationBlock = {
+  earliest: number;
+  latest: number;
+  minPerDay: number;
+  maxPerDay: number;
+};
+
+/**
+ * The education block of every class, derived from placed cards unless an
+ * explicit `class.educationBlock` relation overrides it. The generator calls
+ * this with only its fixed cards, so an unlocked draft card does not narrow
+ * the window the generator may place a regenerated class into.
+ */
+export function deriveEducationBlocks(
+  input: {
+    cohorts: Iterable<Cohort>;
+    constraints: readonly Constraint[];
+    days: readonly Day[];
+    groups: ReadonlyMap<Id, Group>;
+    periods: readonly Period[];
+    requirements: Iterable<Requirement>;
+  },
+  placements: readonly Placement[]
+): Map<Id, EducationBlock> {
+  const cohorts = [...input.cohorts];
+  const requirements = [...input.requirements];
+  const periods = input.periods;
+  const lastPeriodNumber = periods.at(-1)?.period ?? 1;
+  const dayCount = Math.max(input.days.length, 1);
+
+  const loadByCohort = new Map<Id, number>();
+  for (const requirement of requirements) {
+    const total = requirement.blockLengths.reduce((sum, n) => sum + n, 0);
+    for (const cohortId of requirement.cohortIds) {
+      loadByCohort.set(cohortId, (loadByCohort.get(cohortId) ?? 0) + total);
+    }
+  }
+
+  const earliestByCohort = new Map<Id, number>();
+  const latestByCohort = new Map<Id, number>();
+  const periodNumberById = new Map(periods.map((p) => [p.id, p.period]));
+
+  for (const placement of placements) {
+    const period = periodNumberById.get(placement.periodId);
+    if (period === undefined) {
+      continue;
+    }
+    const cohortIds = new Set<Id>(placement.cohortIds);
+    for (const groupId of placement.groupIds) {
+      const group = input.groups.get(groupId);
+      if (group) {
+        cohortIds.add(group.cohortId);
+      }
+    }
+    for (const cohortId of cohortIds) {
+      const earliest = earliestByCohort.get(cohortId);
+      const latest = latestByCohort.get(cohortId);
+      if (earliest === undefined || period < earliest) {
+        earliestByCohort.set(cohortId, period);
+      }
+      if (latest === undefined || period > latest) {
+        latestByCohort.set(cohortId, period);
+      }
+    }
+  }
+
+  const educationBlock = new Map<Id, EducationBlock>();
+  for (const cohort of cohorts) {
+    const load = loadByCohort.get(cohort.id) ?? 0;
+    educationBlock.set(cohort.id, {
+      earliest: earliestByCohort.get(cohort.id) ?? 1,
+      latest: latestByCohort.get(cohort.id) ?? lastPeriodNumber,
+      minPerDay: Math.floor(load / dayCount),
+      maxPerDay: Math.ceil(load / dayCount),
+    });
+  }
+
+  // An explicit class.educationBlock replaces the derived values for its class.
+  const numericParam = (value: unknown, fallback: number): number =>
+    typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+  for (const row of input.constraints) {
+    if (!row.enabled || row.kind !== 'class.educationBlock') {
+      continue;
+    }
+    for (const cohortId of row.scopeIds) {
+      if (!cohorts.some((cohort) => cohort.id === cohortId)) {
+        continue;
+      }
+      educationBlock.set(cohortId, {
+        earliest: numericParam(row.params.earliest, 1),
+        latest: numericParam(row.params.latest, lastPeriodNumber),
+        minPerDay: numericParam(row.params.minPerDay, 0),
+        maxPerDay: numericParam(row.params.maxPerDay, lastPeriodNumber),
+      });
+    }
+  }
+
+  return educationBlock;
 }
 
 export function buildModel(input: ModelInput): TimetableModel {
@@ -155,78 +257,17 @@ export function buildModel(input: ModelInput): TimetableModel {
     }
   }
 
-  const lastPeriodNumber = periods.at(-1)?.period ?? 1;
-  const dayCount = Math.max(days.length, 1);
-
-  const loadByCohort = new Map<Id, number>();
-  for (const requirement of input.requirements) {
-    const total = requirement.blockLengths.reduce((sum, n) => sum + n, 0);
-    for (const cohortId of requirement.cohortIds) {
-      loadByCohort.set(cohortId, (loadByCohort.get(cohortId) ?? 0) + total);
-    }
-  }
-
-  const earliestByCohort = new Map<Id, number>();
-  const latestByCohort = new Map<Id, number>();
-  const periodNumberById = new Map(periods.map((p) => [p.id, p.period]));
-
-  for (const placement of inputPlacements) {
-    const period = periodNumberById.get(placement.periodId);
-    if (period === undefined) {
-      continue;
-    }
-    const cohortIds = new Set<Id>(placement.cohortIds);
-    for (const groupId of placement.groupIds) {
-      const group = groups.get(groupId);
-      if (group) {
-        cohortIds.add(group.cohortId);
-      }
-    }
-    for (const cohortId of cohortIds) {
-      const earliest = earliestByCohort.get(cohortId);
-      const latest = latestByCohort.get(cohortId);
-      if (earliest === undefined || period < earliest) {
-        earliestByCohort.set(cohortId, period);
-      }
-      if (latest === undefined || period > latest) {
-        latestByCohort.set(cohortId, period);
-      }
-    }
-  }
-
-  const educationBlock = new Map<
-    Id,
-    { earliest: number; latest: number; minPerDay: number; maxPerDay: number }
-  >();
-  for (const cohort of input.cohorts) {
-    const load = loadByCohort.get(cohort.id) ?? 0;
-    educationBlock.set(cohort.id, {
-      earliest: earliestByCohort.get(cohort.id) ?? 1,
-      latest: latestByCohort.get(cohort.id) ?? lastPeriodNumber,
-      minPerDay: Math.floor(load / dayCount),
-      maxPerDay: Math.ceil(load / dayCount),
-    });
-  }
-
-  // An explicit class.educationBlock replaces the derived values for its class.
-  const numericParam = (value: unknown, fallback: number): number =>
-    typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-  for (const row of input.constraints) {
-    if (!row.enabled || row.kind !== 'class.educationBlock') {
-      continue;
-    }
-    for (const cohortId of row.scopeIds) {
-      if (!cohorts.has(cohortId)) {
-        continue;
-      }
-      educationBlock.set(cohortId, {
-        earliest: numericParam(row.params.earliest, 1),
-        latest: numericParam(row.params.latest, lastPeriodNumber),
-        minPerDay: numericParam(row.params.minPerDay, 0),
-        maxPerDay: numericParam(row.params.maxPerDay, lastPeriodNumber),
-      });
-    }
-  }
+  const educationBlock = deriveEducationBlocks(
+    {
+      cohorts: input.cohorts,
+      constraints: input.constraints,
+      days,
+      groups,
+      periods,
+      requirements: input.requirements,
+    },
+    inputPlacements
+  );
 
   return {
     cohorts,

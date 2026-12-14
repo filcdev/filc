@@ -21,6 +21,7 @@ import { useDivisions, useSplitLesson } from '@/hooks/timetable-curriculum';
 import type { Requirement } from './helpers';
 
 type SplitDialogProps = {
+  canManageDivisions: boolean;
   onOpenChange: (open: boolean) => void;
   open: boolean;
   requirement: Requirement | null;
@@ -29,6 +30,7 @@ type SplitDialogProps = {
 
 /** Pick the division a whole-class lesson splits into (`editor.md` §1.7). */
 export function SplitDialog({
+  canManageDivisions,
   onOpenChange,
   open,
   requirement,
@@ -79,17 +81,19 @@ export function SplitDialog({
           )}
         </div>
         <DialogFooter className="border-border border-t px-4 py-2 sm:flex-row sm:justify-end">
-          <Button
-            className="h-8"
-            onClick={() => {
-              onOpenChange(false);
-              onOpenManager();
-            }}
-            size="sm"
-            variant="outline"
-          >
-            {t('timetable.lessons.manageDivisions', 'Manage divisions')}
-          </Button>
+          {canManageDivisions ? (
+            <Button
+              className="h-8"
+              onClick={() => {
+                onOpenChange(false);
+                onOpenManager();
+              }}
+              size="sm"
+              variant="outline"
+            >
+              {t('timetable.lessons.manageDivisions', 'Manage divisions')}
+            </Button>
+          ) : null}
           <Button
             className="h-8"
             disabled={!requirement || !activeId || split.isPending}

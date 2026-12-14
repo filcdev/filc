@@ -3,7 +3,7 @@ import {
   draft,
   periodNumbersOf,
   teacherName,
-  WEEK_TOKENS,
+  weekTokensFor,
 } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
@@ -16,7 +16,7 @@ export const validate: Validator = (ctx, row) => {
       continue;
     }
     const cards = ctx.cardsByTeacher.get(teacherId) ?? [];
-    for (const week of WEEK_TOKENS) {
+    for (const week of weekTokensFor(ctx, row)) {
       const weekCards = cardsInWeek(ctx, cards, week);
       for (const day of ctx.model.days) {
         const dayCards = weekCards.filter(

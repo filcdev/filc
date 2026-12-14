@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { orpc } from '@/utils/orpc';
 
-import { nextMissingBlock } from './editor-store';
+import { blockPlacements, nextMissingBlock } from './editor-store';
 
 export type WhatFitsTarget =
   | {
@@ -109,10 +109,17 @@ export function WhatFitsMenu({
     }),
     enabled: target !== null && slotMode,
   });
+  const movingBlockLength =
+    target?.mode === 'requirement' && target.placementId
+      ? blockPlacements(model, target.placementId).length
+      : undefined;
   const suggest = useQuery({
     ...orpc.timetable.placements.suggestSlots.queryOptions({
       input: {
+        blockLength: movingBlockLength || undefined,
         limit: 20,
+        placementId:
+          target?.mode === 'requirement' ? target.placementId : undefined,
         requirementId:
           target?.mode === 'requirement' ? target.requirementId : '',
         timetableId,

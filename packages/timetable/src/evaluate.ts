@@ -91,23 +91,40 @@ function weekLabel(ctx: ConstraintContext, mask: WeekMask): string {
   return week?.short || week?.name || mask;
 }
 
-function canPartition(runLength: number, blocks: readonly number[]): boolean {
-  // Exact subset-sum over the multiset: greedy rejects legal 2+2 splits.
-  let reachable = new Uint8Array(runLength + 1);
-  reachable[0] = 1;
-  for (const block of blocks) {
-    if (block > runLength) {
-      continue;
+/** Split one run into whole blocks taken from `blocks`; null when impossible. */
+function partitionRun(
+  total: number,
+  blocks: readonly number[]
+): number[] | null {
+  const available = [...blocks].sort((a, b) => b - a);
+  const used: number[] = [];
+  const search = (left: number, rest: readonly number[]): boolean => {
+    if (left === 0) {
+      return true;
     }
-    const next = reachable.slice();
-    for (let sum = 0; sum + block <= runLength; sum += 1) {
-      if (reachable[sum]) {
-        next[sum + block] = 1;
+    for (let index = 0; index < rest.length; index += 1) {
+      const block = rest[index];
+      if (
+        block === undefined ||
+        block > left ||
+        (index > 0 && rest[index - 1] === block)
+      ) {
+        continue;
       }
+      used.push(block);
+      if (
+        search(
+          left - block,
+          rest.filter((_, position) => position !== index)
+        )
+      ) {
+        return true;
+      }
+      used.pop();
     }
-    reachable = next;
-  }
-  return reachable[runLength] === 1;
+    return false;
+  };
+  return search(total, available) ? used : null;
 }
 
 /**
@@ -351,8 +368,27 @@ function inherentViolations(ctx: ConstraintContext): Violation[] {
   for (const req of ctx.model.requirements.values()) {
     const runs = ctx.runsByRequirement.get(req.id) ?? [];
     const reqCards = ctx.cardsByRequirement.get(req.id) ?? [];
+    const byWeek = new Map<string, typeof runs>();
     for (const run of runs) {
-      if (!canPartition(run.periods.length, req.blockLengths)) {
+      const list = byWeek.get(run.week) ?? [];
+      list.push(run);
+      byWeek.set(run.week, list);
+    }
+    for (const weekRuns of byWeek.values()) {
+      // Each block length of the week's curriculum can back only one run: a
+      // [2, 1] requirement with three single cards is broken, not three 1s.
+      const remaining = [...req.blockLengths];
+      for (const run of weekRuns) {
+        const chunks = partitionRun(run.periods.length, remaining);
+        if (chunks) {
+          for (const length of chunks) {
+            const index = remaining.indexOf(length);
+            if (index >= 0) {
+              remaining.splice(index, 1);
+            }
+          }
+          continue;
+        }
         out.push(
           violation(
             'block.broken',
@@ -572,10 +608,16 @@ export function evaluate(
   ]);
 }
 
+const DIAG_WEEKS: readonly WeekMask[] = ['10', '01'];
+
+const maskOfWeek = (model: TimetableModel, weekDefinitionId: Id): WeekMask =>
+  model.weekMask.get(weekDefinitionId) ?? '11';
+
 const availableSlots = (
   ctx: ConstraintContext,
   scope: 'class' | 'teacher' | 'room',
-  scopeId: Id
+  scopeId: Id,
+  week: WeekMask
 ): number => {
   const total = ctx.model.days.length * ctx.model.periods.length;
   let blocked = 0;
@@ -584,7 +626,13 @@ const availableSlots = (
       const cells = ctx.timeOffBySlot.get(
         `${scope}|${scopeId}|${day.id}|${period.id}`
       );
-      if (cells?.some((cell) => cell.state === 'forbidden')) {
+      if (
+        cells?.some(
+          (cell) =>
+            cell.state === 'forbidden' &&
+            masksOverlap(maskOfWeek(ctx.model, cell.weekDefinitionId), week)
+        )
+      ) {
         blocked += 1;
       }
     }
@@ -592,30 +640,51 @@ const availableSlots = (
   return Math.max(total - blocked, 0);
 };
 
-function loadForTeacher(ctx: ConstraintContext, teacherId: Id): number {
+function loadForTeacher(
+  ctx: ConstraintContext,
+  teacherId: Id,
+  week: WeekMask
+): number {
   let load = 0;
   for (const req of ctx.model.requirements.values()) {
-    if (req.teacherIds.includes(teacherId)) {
+    if (
+      req.teacherIds.includes(teacherId) &&
+      masksOverlap(maskOfWeek(ctx.model, req.weekDefinitionId), week)
+    ) {
       load += periodsPerWeek(req);
     }
   }
   return load;
 }
 
-function loadForCohort(ctx: ConstraintContext, cohortId: Id): number {
+function loadForCohort(
+  ctx: ConstraintContext,
+  cohortId: Id,
+  week: WeekMask
+): number {
   let load = 0;
   for (const req of ctx.model.requirements.values()) {
-    if (req.cohortIds.includes(cohortId)) {
+    if (
+      req.cohortIds.includes(cohortId) &&
+      masksOverlap(maskOfWeek(ctx.model, req.weekDefinitionId), week)
+    ) {
       load += periodsPerWeek(req);
     }
   }
   return load;
 }
 
-function loadForRoom(ctx: ConstraintContext, classroomId: Id): number {
+function loadForRoom(
+  ctx: ConstraintContext,
+  classroomId: Id,
+  week: WeekMask
+): number {
   const room = ctx.model.classrooms.get(classroomId);
   let load = 0;
   for (const req of ctx.model.requirements.values()) {
+    if (!masksOverlap(maskOfWeek(ctx.model, req.weekDefinitionId), week)) {
+      continue;
+    }
     if (req.allowedClassroomIds.includes(classroomId)) {
       load += periodsPerWeek(req);
     } else if (room?.type_id && req.requiredRoomTypeId === room.type_id) {
@@ -625,20 +694,37 @@ function loadForRoom(ctx: ConstraintContext, classroomId: Id): number {
   return load;
 }
 
+function overbooked(
+  ctx: ConstraintContext,
+  scope: 'class' | 'teacher' | 'room',
+  scopeId: Id,
+  loadOf: (week: WeekMask) => number
+): { available: number; load: number } | null {
+  for (const week of DIAG_WEEKS) {
+    const load = loadOf(week);
+    const available = availableSlots(ctx, scope, scopeId, week);
+    if (load > available) {
+      return { available, load };
+    }
+  }
+  return null;
+}
+
 export function diagnose(model: TimetableModel): Violation[] {
   const ctx = buildContext(model);
   const out: Violation[] = [];
 
   for (const teacher of ctx.model.teachers.values()) {
-    const load = loadForTeacher(ctx, teacher.id);
-    const available = availableSlots(ctx, 'teacher', teacher.id);
-    if (load > available) {
+    const hit = overbooked(ctx, 'teacher', teacher.id, (week) =>
+      loadForTeacher(ctx, teacher.id, week)
+    );
+    if (hit) {
       out.push(
         violation(
           'diag.teacherOverbooked',
           'info',
           0,
-          { teacherName: teacherName(teacher), load, available },
+          { teacherName: teacherName(teacher), ...hit },
           []
         )
       );
@@ -646,15 +732,16 @@ export function diagnose(model: TimetableModel): Violation[] {
   }
 
   for (const cohort of ctx.model.cohorts.values()) {
-    const load = loadForCohort(ctx, cohort.id);
-    const available = availableSlots(ctx, 'class', cohort.id);
-    if (load > available) {
+    const hit = overbooked(ctx, 'class', cohort.id, (week) =>
+      loadForCohort(ctx, cohort.id, week)
+    );
+    if (hit) {
       out.push(
         violation(
           'diag.classOverbooked',
           'info',
           0,
-          { cohortName: cohort.name, load, available },
+          { cohortName: cohort.name, ...hit },
           []
         )
       );
@@ -662,15 +749,16 @@ export function diagnose(model: TimetableModel): Violation[] {
   }
 
   for (const classroom of ctx.model.classrooms.values()) {
-    const load = loadForRoom(ctx, classroom.id);
-    const available = availableSlots(ctx, 'room', classroom.id);
-    if (load > available) {
+    const hit = overbooked(ctx, 'room', classroom.id, (week) =>
+      loadForRoom(ctx, classroom.id, week)
+    );
+    if (hit) {
       out.push(
         violation(
           'diag.roomOverbooked',
           'info',
           0,
-          { classroomName: classroom.name, load, available },
+          { classroomName: classroom.name, ...hit },
           []
         )
       );

@@ -47,7 +47,10 @@ async function forkTimetable(
       name,
       sourceTimetableId: source.id,
       status: 'draft',
-      validFrom: source.validFrom,
+      // Validity is a publish-time choice; inheriting the archived/current
+      // timetable's start date would archive the previous row before it
+      // even started and remap old substitutions retroactively.
+      validFrom: null,
       validTo: null,
       version: 0,
     })

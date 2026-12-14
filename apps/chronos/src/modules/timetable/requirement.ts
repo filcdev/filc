@@ -22,9 +22,11 @@ import {
   classroomType,
   cohort,
   cohortGroup,
+  dayDefinition,
   division,
   lesson,
   lessonRequirement,
+  period,
   subject,
   teacher,
   weekDefinition,
@@ -89,6 +91,7 @@ function assertPinPair(dayId: string | null, periodId: string | null) {
 }
 
 type ReferenceInput = {
+  schoolYear: number;
   subjectId: string;
   cohortIds: readonly string[];
   groupIds: readonly string[];
@@ -132,7 +135,7 @@ async function assertReferences(input: ReferenceInput) {
       .where(eq(weekDefinition.id, input.weekDefinitionId))
       .limit(1),
     db
-      .select({ id: cohort.id })
+      .select({ id: cohort.id, schoolYear: cohort.schoolYear })
       .from(cohort)
       .where(inArray(cohort.id, [...input.cohortIds])),
     input.groupIds.length
@@ -165,6 +168,14 @@ async function assertReferences(input: ReferenceInput) {
     const found = new Set(cohortRows.map((row) => row.id));
     const missing = input.cohortIds.find((id) => !found.has(id));
     throw badRequest(`Unknown cohortIds: ${missing ?? '?'}`);
+  }
+  const wrongYear = cohortRows.find(
+    (row) => row.schoolYear !== input.schoolYear
+  );
+  if (wrongYear) {
+    throw badRequest(
+      `Cohort ${wrongYear.id} belongs to school year ${wrongYear.schoolYear}, not ${input.schoolYear}`
+    );
   }
   if (groupRows.length !== input.groupIds.length) {
     const found = new Set(groupRows.map((row) => row.id));
@@ -207,6 +218,26 @@ async function assertReferences(input: ReferenceInput) {
 async function assertWrite(input: RequirementWrite) {
   assertBlockLengths(input.blockLengths);
   assertPinPair(input.pinnedDayId, input.pinnedPeriodId);
+  if (input.pinnedDayId) {
+    const [day] = await db
+      .select({ id: dayDefinition.id })
+      .from(dayDefinition)
+      .where(eq(dayDefinition.id, input.pinnedDayId))
+      .limit(1);
+    if (!day) {
+      throw badRequest(`Unknown pinnedDayId: ${input.pinnedDayId}`);
+    }
+  }
+  if (input.pinnedPeriodId) {
+    const [periodRow] = await db
+      .select({ id: period.id })
+      .from(period)
+      .where(eq(period.id, input.pinnedPeriodId))
+      .limit(1);
+    if (!periodRow) {
+      throw badRequest(`Unknown pinnedPeriodId: ${input.pinnedPeriodId}`);
+    }
+  }
   await assertReferences(input);
 }
 
@@ -337,6 +368,7 @@ export const upsertCell = base.timetable.curriculum.upsertCell
       cohortIds,
       groupIds,
       requiredRoomTypeId: input.requiredRoomTypeId ?? null,
+      schoolYear,
       subjectId: input.subjectId,
       teacherIds: input.teacherIds ?? [],
       weekDefinitionId: input.weekDefinitionId,
@@ -615,7 +647,7 @@ export const copyRequirements = base.timetable.curriculum.copy
     }
 
     const targetCohorts = await db
-      .select({ id: cohort.id })
+      .select({ id: cohort.id, schoolYear: cohort.schoolYear })
       .from(cohort)
       .where(inArray(cohort.id, targetCohortIds));
     if (targetCohorts.length !== targetCohortIds.length) {
@@ -624,18 +656,23 @@ export const copyRequirements = base.timetable.curriculum.copy
       throw badRequest(`Unknown targetCohortIds: ${missing ?? '?'}`);
     }
 
+    const yearByCohort = new Map(
+      targetCohorts.map((row) => [row.id, row.schoolYear])
+    );
     let created = 0;
     let skipped = 0;
 
     await db.transaction(async (tx) => {
       for (const source of sources) {
         for (const targetCohortId of targetCohortIds) {
-          const [existing] = await tx
+          const targetYear =
+            yearByCohort.get(targetCohortId) ?? source.schoolYear;
+          const matching = await tx
             .select()
             .from(lessonRequirement)
             .where(
               and(
-                eq(lessonRequirement.schoolYear, source.schoolYear),
+                eq(lessonRequirement.schoolYear, targetYear),
                 eq(lessonRequirement.subjectId, source.subjectId),
                 eq(
                   lessonRequirement.weeksDefinitionId,
@@ -643,11 +680,18 @@ export const copyRequirements = base.timetable.curriculum.copy
                 ),
                 arrayContains(lessonRequirement.cohortIds, [targetCohortId])
               )
-            )
-            .limit(1);
+            );
+          const existing = matching[0];
 
           if (existing) {
-            if (!input.overwrite || existing.cohortIds.length !== 1) {
+            // Only a single whole-class requirement is safe to overwrite; a
+            // divided class has one requirement per group and would end up
+            // with a whole-class row next to its group rows.
+            const overwritable =
+              matching.length === 1 &&
+              existing.cohortIds.length === 1 &&
+              existing.groupIds.length === 0;
+            if (!input.overwrite || !overwritable) {
               skipped += 1;
               continue;
             }
@@ -659,6 +703,10 @@ export const copyRequirements = base.timetable.curriculum.copy
                 cohortIds: [targetCohortId],
                 groupIds: [],
                 minCapacity: source.minCapacity,
+                notes: source.notes,
+                pinnedDayId: source.pinnedDayId,
+                pinnedPeriodId: source.pinnedPeriodId,
+                priority: source.priority,
                 requiredRoomTypeId: source.requiredRoomTypeId,
                 teacherIds: source.teacherIds,
               })
@@ -678,7 +726,7 @@ export const copyRequirements = base.timetable.curriculum.copy
             pinnedPeriodId: source.pinnedPeriodId,
             priority: source.priority,
             requiredRoomTypeId: source.requiredRoomTypeId,
-            schoolYear: source.schoolYear,
+            schoolYear: targetYear,
             subjectId: source.subjectId,
             teacherIds: source.teacherIds,
             weeksDefinitionId: source.weeksDefinitionId,
@@ -1039,21 +1087,36 @@ export const removeCell = base.timetable.curriculum.removeCell
       );
     }
 
-    const removed = await db
-      .delete(lessonRequirement)
-      .where(and(...conditions))
-      .returning({ id: lessonRequirement.id });
-
-    await recordActivity(context, {
-      action: 'delete',
-      entityId: null,
-      entityType: 'lessonRequirement',
-      metadata: {
-        cohortId: input.cohortId,
-        removed: removed.length,
-        subjectId: input.subjectId,
-        weekDefinitionId: input.weekDefinitionId ?? null,
-      },
+    const removed = await db.transaction(async (tx) => {
+      const deleted = await tx
+        .delete(lessonRequirement)
+        .where(and(...conditions))
+        .returning({ id: lessonRequirement.id });
+      const ids = deleted.map((row) => row.id);
+      if (ids.length > 0) {
+        // Placed cards keep pointing at the school-wide requirement rows; a
+        // deleted requirement must not leave dangling requirement ids behind.
+        await tx
+          .update(lesson)
+          .set({ requirementId: null })
+          .where(inArray(lesson.requirementId, ids));
+      }
+      await recordActivity(
+        context,
+        {
+          action: 'delete',
+          entityId: null,
+          entityType: 'lessonRequirement',
+          metadata: {
+            cohortId: input.cohortId,
+            removed: deleted.length,
+            subjectId: input.subjectId,
+            weekDefinitionId: input.weekDefinitionId ?? null,
+          },
+        },
+        tx
+      );
+      return deleted;
     });
 
     logger.info('curriculum cell removed', {

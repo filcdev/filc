@@ -468,6 +468,7 @@ function LessonsPage() {
       ) : null}
 
       <SplitDialog
+        canManageDivisions={canManageDivisions}
         onOpenChange={(open) => {
           if (!open) {
             setSplitId(null);

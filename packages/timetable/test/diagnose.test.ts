@@ -12,6 +12,7 @@ import {
   ROOM,
   SUBJECT,
   TEACHER,
+  WEEK,
 } from './helpers';
 
 const find = (model: ReturnType<typeof mini>, code: string) =>
@@ -126,5 +127,26 @@ describe('diagnose ids are stable', () => {
         );
       }
     }
+  });
+});
+
+describe('diagnose weeks', () => {
+  test('A-week and B-week loads do not add up', () => {
+    const model = mini({
+      requirements: [
+        requirement({
+          id: 'rA',
+          blockLengths: [8, 8, 8],
+          weekDefinitionId: WEEK.a,
+        }),
+        requirement({
+          id: 'rB',
+          blockLengths: [8, 8, 8],
+          teacherIds: ['teacher-2'],
+          weekDefinitionId: WEEK.b,
+        }),
+      ],
+    });
+    expect(find(model, 'diag.teacherOverbooked')).toBeUndefined();
   });
 });

@@ -3,7 +3,7 @@ import {
   cardsOfGroup,
   draft,
   periodNumbersOf,
-  WEEK_TOKENS,
+  weekTokensFor,
 } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
@@ -17,7 +17,7 @@ export const validate: Validator = (ctx, row) => {
     const divisions = [...ctx.model.divisions.values()].filter(
       (division) => division.cohortId === cohortId
     );
-    for (const week of WEEK_TOKENS) {
+    for (const week of weekTokensFor(ctx, row)) {
       for (const day of ctx.model.days) {
         for (const division of divisions) {
           const groups = [...ctx.model.groups.values()].filter(

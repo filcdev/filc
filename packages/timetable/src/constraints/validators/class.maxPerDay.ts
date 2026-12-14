@@ -1,4 +1,4 @@
-import { cardsInWeek, draft, WEEK_TOKENS } from '../helpers';
+import { cardsInWeek, draft, weekTokensFor } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
 export const validate: Validator = (ctx, row) => {
@@ -10,7 +10,7 @@ export const validate: Validator = (ctx, row) => {
       continue;
     }
     const cards = ctx.cardsByCohort.get(cohortId) ?? [];
-    for (const week of WEEK_TOKENS) {
+    for (const week of weekTokensFor(ctx, row)) {
       const weekCards = cardsInWeek(ctx, cards, week);
       for (const day of ctx.model.days) {
         const dayCards = weekCards.filter(

@@ -1,4 +1,5 @@
 import { permissions } from '@filcdev/api/permissions';
+import { useSession } from '@filcdev/auth/client';
 import {
   Select,
   SelectTrigger,
@@ -20,6 +21,7 @@ import {
   useTimeOffEntities,
   useTimeOffReference,
 } from '@/hooks/timetable-constraints';
+import { useHasPermission } from '@/hooks/use-has-permission';
 import { orpc, prefetch } from '@/utils/orpc';
 
 const SCOPES: TimeOffScope[] = ['class', 'teacher', 'subject', 'room'];
@@ -64,6 +66,11 @@ function ToolbarLabel({ children }: { children: ReactNode }) {
 
 function TimeOffPage() {
   const { t } = useTranslation();
+  const { data: session } = useSession();
+  const canEdit = useHasPermission(
+    permissions.timetableSettings,
+    session?.user.permissions
+  );
   const search = Route.useSearch();
   const reference = useTimeOffReference();
   const [scope, setScope] = useState<TimeOffScope>(search.scope ?? 'class');
@@ -118,6 +125,7 @@ function TimeOffPage() {
       <TimeOffGrid
         days={days}
         periods={periods}
+        readOnly={!canEdit}
         scope={scope}
         scopeId={entityId}
         weekDefinitionId={weekId}

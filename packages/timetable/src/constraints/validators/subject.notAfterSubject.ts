@@ -3,7 +3,7 @@ import {
   cardsInWeek,
   draft,
   subjectNameOf,
-  WEEK_TOKENS,
+  weekTokensFor,
 } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
@@ -18,7 +18,7 @@ export const validate: Validator = (ctx, row) => {
     for (const [cohortId, cohort] of ctx.model.cohorts) {
       const cohortCards = cardsInCohort(ctx, cards, cohortId);
       const cohortOther = cardsInCohort(ctx, otherCards, cohortId);
-      for (const week of WEEK_TOKENS) {
+      for (const week of weekTokensFor(ctx, row)) {
         const weekCards = cardsInWeek(ctx, cohortCards, week);
         const weekOther = cardsInWeek(ctx, cohortOther, week);
         for (const day of ctx.model.days) {

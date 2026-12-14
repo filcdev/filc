@@ -15,6 +15,7 @@ import {
   ROOM,
   SUBJECT,
   TEACHER,
+  WEEK,
 } from './helpers';
 
 type Scope = Partial<Pick<Constraint, 'scopeType' | 'scopeIds' | 'strict'>>;
@@ -915,5 +916,56 @@ describe('lesson constraints', () => {
       subjectName: 'Matematika',
       rooms: '101, 201',
     });
+  });
+});
+
+describe('week-scoped relations', () => {
+  test('subject.forbiddenDays only applies to its own week', () => {
+    const req = requirement({
+      blockLengths: [1],
+      weekDefinitionId: WEEK.b,
+    });
+    const model = base(req, {
+      placements: [card('c1', req, DAY.mon, PERIOD.p1)],
+      constraints: [
+        c(
+          'subject.forbiddenDays',
+          { dayIds: [DAY.mon] },
+          {
+            scopeIds: [SUBJECT.math],
+            scopeType: 'subject',
+            strict: true,
+            weekDefinitionId: WEEK.a,
+          }
+        ),
+      ],
+    });
+    expect(ofKind(model, 'subject.forbiddenDays')).toHaveLength(0);
+  });
+
+  test('teacher.maxPerDay counts only its own week', () => {
+    const req = requirement({
+      blockLengths: [2],
+      weekDefinitionId: WEEK.a,
+    });
+    const model = base(req, {
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.mon, PERIOD.p2),
+      ],
+      constraints: [
+        c(
+          'teacher.maxPerDay',
+          { max: 1 },
+          {
+            scopeIds: [TEACHER.one],
+            scopeType: 'teacher',
+            strict: true,
+            weekDefinitionId: WEEK.b,
+          }
+        ),
+      ],
+    });
+    expect(ofKind(model, 'teacher.maxPerDay')).toHaveLength(0);
   });
 });

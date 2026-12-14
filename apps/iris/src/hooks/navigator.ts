@@ -233,6 +233,9 @@ function useInvalidateTranslations() {
     queryClient.invalidateQueries({
       queryKey: orpc.navigator.translations.list.key(),
     });
+    queryClient.invalidateQueries({
+      queryKey: orpc.navigator.translations.available.key(),
+    });
   };
 }
 

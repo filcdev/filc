@@ -498,3 +498,18 @@ describe('ordering and score', () => {
     expect(summary).toEqual({ hardPenalty: 2, softScore: 5, fitness: 2005 });
   });
 });
+
+describe('block.broken across the week', () => {
+  test('three single runs cannot reuse the one-period block of a 2+1 lesson', () => {
+    const req = requirement({ blockLengths: [2, 1] });
+    const model = mini({
+      requirements: [req],
+      placements: [
+        card('c1', req, DAY.mon, PERIOD.p1),
+        card('c2', req, DAY.tue, PERIOD.p1),
+        card('c3', req, DAY.wed, PERIOD.p1),
+      ],
+    });
+    expect(codes(model)).toContain('block.broken');
+  });
+});

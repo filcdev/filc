@@ -583,10 +583,47 @@ const lessonId = (requirementId: string, length: number): string =>
 
 type RunInfo = { length: number };
 
+/** Split one run length into whole blocks taken from `blocks`. */
+function partitionRun(
+  total: number,
+  blocks: readonly number[]
+): number[] | null {
+  const available = [...blocks].sort((a, b) => b - a);
+  const used: number[] = [];
+  const search = (left: number, rest: readonly number[]): boolean => {
+    if (left === 0) {
+      return true;
+    }
+    for (let index = 0; index < rest.length; index += 1) {
+      const block = rest[index];
+      if (
+        block === undefined ||
+        block > left ||
+        (index > 0 && rest[index - 1] === block)
+      ) {
+        continue;
+      }
+      used.push(block);
+      if (
+        search(
+          left - block,
+          rest.filter((_, position) => position !== index)
+        )
+      ) {
+        return true;
+      }
+      used.pop();
+    }
+    return false;
+  };
+  return search(total, available) ? used : null;
+}
+
 /**
  * The run each placement belongs to, keyed by placement id. A run is a series
- * of consecutive periods of the same requirement — the same split
- * `deriveRequirements` makes.
+ * of consecutive periods of the same requirement; a long run is split into
+ * whole blocks from the requirement's `blockLengths` so a double period that
+ * touches its single block still exports against the right lesson.
  */
 function placementRuns(
   source: ExportSource,
@@ -601,53 +638,96 @@ function placementRuns(
     list.push(placement);
     byRequirement.set(placement.requirementId, list);
   }
+  const requirementById = new Map(
+    source.requirements.map((requirement) => [requirement.id, requirement])
+  );
+  const dayIndexById = new Map(
+    source.days.map((day) => [day.id, day.index] as const)
+  );
 
   const runs = new Map<string, RunInfo>();
-  for (const placements of byRequirement.values()) {
+  for (const [requirementId, placements] of byRequirement) {
+    const requirement = requirementById.get(requirementId);
+    const remainingBlocks = [...(requirement?.blockLengths ?? [1])];
     const sorted = [...placements].sort((a, b) => {
-      const dayA = source.days.find((row) => row.id === a.dayDefinitionId);
-      const dayB = source.days.find((row) => row.id === b.dayDefinitionId);
+      const dayA = dayIndexById.get(a.dayDefinitionId) ?? 0;
+      const dayB = dayIndexById.get(b.dayDefinitionId) ?? 0;
       return (
-        (dayA?.index ?? 0) - (dayB?.index ?? 0) ||
+        dayA - dayB ||
         (periodById.get(a.periodId)?.period ?? 0) -
           (periodById.get(b.periodId)?.period ?? 0)
       );
     });
 
-    let run: typeof sorted = [];
+    const split: (typeof sorted)[] = [];
+    let currentRun: typeof sorted = [];
     const flush = () => {
-      for (const placement of run) {
-        runs.set(placement.id, { length: run.length });
+      if (currentRun.length > 0) {
+        split.push(currentRun);
       }
-      run = [];
+      currentRun = [];
     };
 
     for (const placement of sorted) {
-      const previous = run.at(-1);
+      const previous = currentRun.at(-1);
       const previousDay = previous
-        ? source.days.find((row) => row.id === previous.dayDefinitionId)?.index
+        ? dayIndexById.get(previous.dayDefinitionId)
         : undefined;
-      const day = source.days.find(
-        (row) => row.id === placement.dayDefinitionId
-      )?.index;
+      const day = dayIndexById.get(placement.dayDefinitionId);
       const previousPeriod = previous
         ? periodById.get(previous.periodId)?.period
         : undefined;
       const periodNumber = periodById.get(placement.periodId)?.period;
-
       if (
         previous &&
         previousDay === day &&
         previousPeriod !== undefined &&
         periodNumber === previousPeriod + 1
       ) {
-        run.push(placement);
+        currentRun.push(placement);
       } else {
         flush();
-        run.push(placement);
+        currentRun.push(placement);
       }
     }
     flush();
+
+    for (const run of split) {
+      let chunks = partitionRun(run.length, remainingBlocks);
+      if (chunks) {
+        for (const length of chunks) {
+          const index = remainingBlocks.indexOf(length);
+          if (index >= 0) {
+            remainingBlocks.splice(index, 1);
+          }
+        }
+      } else {
+        // Malformed data (a run that is not made of whole blocks): keep the
+        // old fallback rather than dropping the cards.
+        chunks = [requirement?.blockLengths[0] ?? 1];
+      }
+      let cursor = 0;
+      for (const length of chunks) {
+        for (
+          let offset = 0;
+          offset < length && cursor < run.length;
+          offset += 1
+        ) {
+          const placement = run[cursor];
+          if (placement) {
+            runs.set(placement.id, { length });
+          }
+          cursor += 1;
+        }
+      }
+      while (cursor < run.length) {
+        const placement = run[cursor];
+        if (placement) {
+          runs.set(placement.id, { length: chunks.at(-1) ?? 1 });
+        }
+        cursor += 1;
+      }
+    }
   }
 
   return runs;
@@ -811,7 +891,6 @@ export function buildAscXml(
     const lengths = requirement
       ? (requirementLengths.get(requirement.id) ?? [])
       : [];
-    // a run that is not a listed block length falls back to the first lesson
     const runLength = runs.get(placement.id)?.length ?? 1;
     const cardLessonId = requirement
       ? lessonId(

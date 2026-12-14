@@ -1,3 +1,4 @@
+import type { WeekMask } from '../../weeks';
 import {
   cardsInWeek,
   draft,
@@ -5,6 +6,7 @@ import {
   maxGapsAllowed,
   periodNumbersOf,
   WEEK_TOKENS,
+  weekTokensFor,
 } from '../helpers';
 import type { ConstraintContext, Validator, ViolationDraft } from '../types';
 
@@ -19,7 +21,8 @@ export function checkBlock(
   ctx: ConstraintContext,
   cohortId: string,
   values: BlockValues,
-  code = 'class.educationBlock'
+  code = 'class.educationBlock',
+  weeks: readonly WeekMask[] = WEEK_TOKENS
 ): ViolationDraft[] {
   const cohort = ctx.model.cohorts.get(cohortId);
   if (!cohort) {
@@ -29,7 +32,7 @@ export function checkBlock(
   const allowedGaps = maxGapsAllowed(ctx, cohortId);
   const out: ViolationDraft[] = [];
 
-  for (const week of WEEK_TOKENS) {
+  for (const week of weeks) {
     const weekCards = cardsInWeek(ctx, cards, week);
     for (const day of ctx.model.days) {
       const dayCards = weekCards.filter(
@@ -118,5 +121,13 @@ export const validate: Validator = (ctx, row) => {
     minPerDay: Number(row.params.minPerDay),
     maxPerDay: Number(row.params.maxPerDay),
   };
-  return row.scopeIds.flatMap((cohortId) => checkBlock(ctx, cohortId, values));
+  return row.scopeIds.flatMap((cohortId) =>
+    checkBlock(
+      ctx,
+      cohortId,
+      values,
+      'class.educationBlock',
+      weekTokensFor(ctx, row)
+    )
+  );
 };

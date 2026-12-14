@@ -57,7 +57,7 @@ describe('parseAsc', () => {
       </timetable>
     `);
 
-    expect(data.days[0]).toEqual({ day: 0, name: 'Mon', short: 'M' });
+    expect(data.days[0]).toEqual({ day: 1, name: 'Mon', short: 'M' });
     expect(data.weeks[0]).toMatchObject({ id: 'A', weeks: '10' });
     expect(data.terms[0]).toMatchObject({ id: 'Y', terms: '11' });
     expect(data.lessons[0]).toMatchObject({
@@ -114,5 +114,20 @@ describe('parseAscFile', () => {
     expect(card?.groupIds.length).toBeGreaterThan(0);
     expect(card?.day).toBeGreaterThanOrEqual(1);
     expect(card?.day).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('2012 day masks', () => {
+  test('daysdef order comes from the days bitstring', () => {
+    const data = parseAsc(`
+      <timetable>
+        <daysdefs>
+          <daysdef id="a" name="Hétfő" short="Hé" days="10000"/>
+          <daysdef id="b" name="Kedd" short="Ke" days="01000"/>
+          <daysdef id="c" name="Szerda" short="Sz" days="00100"/>
+        </daysdefs>
+      </timetable>
+    `);
+    expect(data.days.map((row) => row.day)).toEqual([1, 2, 3]);
   });
 });

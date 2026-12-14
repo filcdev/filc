@@ -47,6 +47,10 @@ function useInvalidateCampus() {
   const queryClient = useQueryClient();
   return (keys: readonly (readonly unknown[])[]) => {
     queryClient.invalidateQueries({ queryKey: orpc.navigator.graph.key() });
+    // The editor payload embeds classrooms and classroom types.
+    queryClient.invalidateQueries({
+      queryKey: orpc.timetable.placements.key(),
+    });
     for (const key of keys) {
       queryClient.invalidateQueries({ queryKey: key });
     }

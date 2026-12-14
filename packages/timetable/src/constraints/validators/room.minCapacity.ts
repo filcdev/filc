@@ -1,3 +1,4 @@
+import { masksOverlap } from '../../weeks';
 import { draft } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
@@ -9,7 +10,13 @@ export const validate: Validator = (ctx, row) => {
     if (!classroom) {
       continue;
     }
+    const rowMask = row.weekDefinitionId
+      ? ctx.model.weekMask.get(row.weekDefinitionId)
+      : undefined;
     for (const card of ctx.cardsByRoom.get(classroomId) ?? []) {
+      if (rowMask && !masksOverlap(ctx.weekOf(card), rowMask)) {
+        continue;
+      }
       const requirement = card.requirementId
         ? ctx.model.requirements.get(card.requirementId)
         : null;

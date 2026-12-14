@@ -1,5 +1,5 @@
 import type { Placement } from '../../types';
-import { cardsInCohort, cardsInWeek, draft, WEEK_TOKENS } from '../helpers';
+import { cardsInCohort, cardsInWeek, draft, weekTokensFor } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
 function slotsByCell(
@@ -28,7 +28,7 @@ export const validate: Validator = (ctx, row) => {
     for (const [cohortId, cohort] of ctx.model.cohorts) {
       const cohortCards = cardsInCohort(ctx, cards, cohortId);
       const cohortOther = cardsInCohort(ctx, otherCards, cohortId);
-      for (const week of WEEK_TOKENS) {
+      for (const week of weekTokensFor(ctx, row)) {
         const mine = slotsByCell(ctx, cardsInWeek(ctx, cohortCards, week));
         const theirs = slotsByCell(ctx, cardsInWeek(ctx, cohortOther, week));
         const keys = new Set([...mine.keys(), ...theirs.keys()]);

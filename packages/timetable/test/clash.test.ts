@@ -219,3 +219,41 @@ describe('co-taught cards', () => {
     expect(clashes(model, 'clash.teacher')).toHaveLength(1);
   });
 });
+
+describe('co-taught rows vs distinct requirements', () => {
+  test('separate requirements with different teachers still clash', () => {
+    const first = requirement({ id: 'r1', subjectId: SUBJECT.math });
+    const second = requirement({
+      cohortIds: [COHORT.b],
+      id: 'r2',
+      subjectId: SUBJECT.math,
+    });
+    const model = mini({
+      cohorts: [
+        {
+          classroomIds: [],
+          id: COHORT.a,
+          name: '9.A',
+          schoolYear: 2024,
+          short: '9A',
+        },
+        {
+          classroomIds: [],
+          id: COHORT.b,
+          name: '9.B',
+          schoolYear: 2024,
+          short: '9B',
+        },
+      ],
+      placements: [
+        { ...card('c1', first, DAY.mon, PERIOD.p1), teacherIds: [TEACHER.one] },
+        {
+          ...card('c2', second, DAY.mon, PERIOD.p1),
+          teacherIds: [TEACHER.two],
+        },
+      ],
+      requirements: [first, second],
+    });
+    expect(model.placements).toHaveLength(2);
+  });
+});

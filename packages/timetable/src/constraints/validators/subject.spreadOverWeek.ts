@@ -5,7 +5,7 @@ import {
   cohortIdsForParams,
   draft,
   subjectNameOf,
-  WEEK_TOKENS,
+  weekTokensFor,
 } from '../helpers';
 import type { ConstraintContext, Validator, ViolationDraft } from '../types';
 
@@ -26,7 +26,7 @@ export function validateSpread(
         continue;
       }
       const cohortCards = cardsInCohort(ctx, cards, cohortId);
-      for (const week of WEEK_TOKENS) {
+      for (const week of weekTokensFor(ctx, row)) {
         const used = new Map<number, string[]>();
         for (const card of cardsInWeek(ctx, cohortCards, week)) {
           const index = ctx.dayIndexOf(card.dayDefinitionId);

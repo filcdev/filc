@@ -1,5 +1,5 @@
 import { getLogger } from '@logtape/logtape';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, inArray, ne } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { generationRun } from '@/modules/timetable/schema';
@@ -52,13 +52,15 @@ export function abortActiveRun(id: string): void {
  * The active run is skipped because the progress endpoints call this too.
  */
 export async function recoverInterruptedRuns(): Promise<number> {
-  const running = eq(generationRun.status, 'running');
+  const notFinished = inArray(generationRun.status, ['queued', 'running']);
   const current = activeRunId();
 
   const rows = await db
     .update(generationRun)
     .set({ error: 'restarted', finishedAt: new Date(), status: 'failed' })
-    .where(current ? and(running, ne(generationRun.id, current)) : running)
+    .where(
+      current ? and(notFinished, ne(generationRun.id, current)) : notFinished
+    )
     .returning({ id: generationRun.id });
 
   if (rows.length > 0) {

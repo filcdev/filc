@@ -359,3 +359,44 @@ describe('generator', () => {
     expect(evaluate({ ...model, placements: [] }).length).toBeGreaterThan(0);
   });
 });
+
+describe('generator regressions', () => {
+  const baseOptions = {
+    mode: 'normal' as const,
+    subset: {},
+    seed: 3,
+    timeLimitMs: 5_000,
+    maxGenerations: 4,
+    populationSize: 8,
+  };
+
+  test('an unlocked draft card does not narrow the derived education block', () => {
+    const req = requirement({ blockLengths: [1, 1, 1, 1, 1, 1] });
+    const model = mini({
+      requirements: [req],
+      placements: [card('draft', req, DAY.mon, PERIOD.p4)],
+    });
+    const result = generate(model, baseOptions);
+    expect(result.placed).toBe(6);
+    expect(result.violations.filter((v) => v.severity === 'hard')).toEqual([]);
+  });
+
+  test('a pin restricts one block, not every block of the requirement', () => {
+    const req = requirement({
+      blockLengths: [1, 1],
+      pinnedDayId: DAY.mon,
+      pinnedPeriodId: PERIOD.p1,
+    });
+    const model = mini({ requirements: [req] });
+    const result = generate(model, baseOptions);
+    expect(result.placed).toBe(2);
+    expect(result.violations.filter((v) => v.severity === 'hard')).toEqual([]);
+    expect(
+      result.placements.some(
+        (placement) =>
+          placement.dayDefinitionId === DAY.mon &&
+          placement.periodId === PERIOD.p1
+      )
+    ).toBe(true);
+  });
+});

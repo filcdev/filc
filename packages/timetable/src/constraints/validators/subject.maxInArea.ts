@@ -4,7 +4,7 @@ import {
   cohortIdsForParams,
   draft,
   subjectNameOf,
-  WEEK_TOKENS,
+  weekTokensFor,
 } from '../helpers';
 import type { Validator, ViolationDraft } from '../types';
 
@@ -29,7 +29,7 @@ export const validate: Validator = (ctx, row) => {
         continue;
       }
       const cohortCards = cardsInCohort(ctx, cards, cohortId);
-      for (const week of WEEK_TOKENS) {
+      for (const week of weekTokensFor(ctx, row)) {
         const matching = cardsInWeek(ctx, cohortCards, week).filter((card) => {
           if (dayIds.size > 0 && !dayIds.has(card.dayDefinitionId)) {
             return false;

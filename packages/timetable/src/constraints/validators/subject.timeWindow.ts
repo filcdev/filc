@@ -1,3 +1,4 @@
+import { masksOverlap } from '../../weeks';
 import {
   cardsInCohort,
   cohortIdsForParams,
@@ -13,7 +14,12 @@ export const validate: Validator = (ctx, row) => {
   const cohortIds = cohortIdsForParams(ctx, row.params);
   for (const subjectId of row.scopeIds) {
     const name = subjectNameOf(ctx, subjectId);
-    const cards = ctx.cardsBySubject.get(subjectId) ?? [];
+    const rowMask = row.weekDefinitionId
+      ? ctx.model.weekMask.get(row.weekDefinitionId)
+      : undefined;
+    const cards = (ctx.cardsBySubject.get(subjectId) ?? []).filter(
+      (card) => !rowMask || masksOverlap(ctx.weekOf(card), rowMask)
+    );
     const targets = cohortIds ?? [...ctx.model.cohorts.keys()];
     for (const cohortId of targets) {
       const cohort = ctx.model.cohorts.get(cohortId);

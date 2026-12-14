@@ -100,13 +100,15 @@ const listPeriodRows = async () => {
   return { items, total: items.length };
 };
 
+const daySortKey = (days: string[] | null): number =>
+  days?.[0] === undefined ? Number.MAX_SAFE_INTEGER : Number(days[0]);
+
 const listDayRows = async () => {
   const rows = await db.select().from(dayDefinition);
   const items = rows
     .sort(
       (a, b) =>
-        Number(a.days?.[0] ?? 0) - Number(b.days?.[0] ?? 0) ||
-        a.id.localeCompare(b.id)
+        daySortKey(a.days) - daySortKey(b.days) || a.id.localeCompare(b.id)
     )
     .map((row, index) => ({
       id: row.id,
@@ -245,13 +247,19 @@ export const replaceDays = base.timetable.settings.days.replace
       .from(dayDefinition);
     const daysById = new Map(existing.map((row) => [row.id, row.days]));
     const keptIds = new Set<string>();
+    // A new day needs the next free day token, otherwise it sorts before
+    // Monday (null reads as 0) and shifts every existing day's mask.
+    let nextToken =
+      Math.max(0, ...existing.map((row) => Number(row.days?.[0] ?? 0) || 0)) +
+      1;
     const values = input.days.map((row) => {
       const id = row.id ?? crypto.randomUUID();
       keptIds.add(id);
+      const kept = toTokens(row.days) ?? daysById.get(id) ?? null;
       return {
         // The list payload does not carry the raw tokens, so an omitted value
         // keeps the row's existing day mapping instead of wiping it.
-        days: toTokens(row.days) ?? daysById.get(id) ?? null,
+        days: kept ?? [String(nextToken++)],
         id,
         name: row.name,
         short: row.short,
