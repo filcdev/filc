@@ -55,10 +55,10 @@ export function subscribe(listener: Listener): () => void {
 
 export const debug = {
   // Goes back to the real, synced time.
-  reset() {
-    debugOffset = null;
-    notify();
-  },
+  // reset() {
+  //   debugOffset = null;
+  //   notify();
+  // },
   // Pretends it is `date` right now; time keeps running from there.
   // An unparsable value is rejected and the current time setup is kept.
   set(date: Date | string | number) {
