@@ -73,7 +73,8 @@
     "yes": "Yes",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "dateRange": "Date range"
+    "dateRange": "Date range",
+    "close": "Close"
   },
   "login": {
     "byContinuing": "By continuing, you agree to our"
@@ -1073,7 +1074,7 @@
       },
       "print": {
         "title": "Print timetable",
-        "scope": "Sheet",
+        "scope": "Scope",
         "whole": "Whole school",
         "class": "Classes",
         "teacher": "Teachers",
@@ -1122,7 +1123,10 @@
     "substitutedBy": "Substitute: {{name}}",
     "substitutingFor": "Substituting for: {{name}}",
     "movedTo": "Moved to {{target}}",
-    "movedHereFrom": "Moved here from {{target}}"
+    "movedHereFrom": "Moved here from {{target}}",
+    "publishConfirmTitle": "Publish timetable",
+    "publishConfirmDescription": "Publishing \"{{name}}\" makes it the current timetable. The previously published timetable is archived and teachers are notified.",
+    "publishConfirm": "Publish"
   },
   "navigation": {
     "title": "Navigation",

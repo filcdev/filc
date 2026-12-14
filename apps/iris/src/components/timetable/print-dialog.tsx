@@ -53,7 +53,14 @@ export function PrintDialog({ open, onOpenChange, onGenerate }: Props) {
           </Label>
         </div>
 
-        <DialogFooter showCloseButton={!loading}>
+        <DialogFooter>
+          <Button
+            disabled={loading}
+            onClick={() => onOpenChange(false)}
+            variant="outline"
+          >
+            {t('common.close')}
+          </Button>
           <Button disabled={loading} onClick={handleGenerate}>
             {loading ? (
               <>

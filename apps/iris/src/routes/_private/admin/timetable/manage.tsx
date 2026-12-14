@@ -229,6 +229,59 @@ function StrictViolationList({
   );
 }
 
+function PublishConfirmDialog({
+  item,
+  onConflict,
+  onOpenChange,
+  open,
+}: {
+  item: TimetableRow | null;
+  onConflict: () => void;
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+}) {
+  const { t } = useTranslation();
+  const publishMutation = usePublishTimetable({
+    onConflict: () => {
+      onOpenChange(false);
+      onConflict();
+    },
+    onSaved: () => onOpenChange(false),
+  });
+
+  return (
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('timetable.publishConfirmTitle')}</DialogTitle>
+          <DialogDescription>
+            {t('timetable.publishConfirmDescription', {
+              name: item?.name ?? '',
+            })}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button onClick={() => onOpenChange(false)} variant="outline">
+            {t('common.cancel')}
+          </Button>
+          <Button
+            disabled={!item || publishMutation.isPending}
+            onClick={() => {
+              if (item) {
+                publishMutation.mutate({ id: item.id });
+              }
+            }}
+          >
+            {publishMutation.isPending
+              ? t('common.loading')
+              : t('timetable.publishConfirm')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function PublishConflictDialog({
   item,
   onOpenChange,
@@ -303,6 +356,7 @@ function TimetableManagePage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [duplicateDialogOpen, setDuplicateDialogOpen] = useState(false);
   const [publishDialogOpen, setPublishDialogOpen] = useState(false);
+  const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
   const [nameReportDialogOpen, setNameReportDialogOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState<TimetableRow | null>(null);
   const [itemToDelete, setItemToDelete] = useState<TimetableRow | null>(null);
@@ -330,10 +384,6 @@ function TimetableManagePage() {
         params: { timetableId: created.id },
         to: '/admin/timetable/editor/$timetableId',
       }),
-  });
-
-  const publishMutation = usePublishTimetable({
-    onConflict: () => setPublishDialogOpen(true),
   });
 
   const exportKretaMutation = useExportKretaTimetable();
@@ -510,12 +560,11 @@ function TimetableManagePage() {
                         ) : null}
                         {item.status === 'draft' && canPublish ? (
                           <IconButton
-                            disabled={publishMutation.isPending}
                             hint={t('timetable.publish')}
                             label={`${t('timetable.publish')}: ${item.name}`}
                             onClick={() => {
                               setItemToPublish(item);
-                              publishMutation.mutate({ id: item.id });
+                              setPublishConfirmOpen(true);
                             }}
                             className="h-8"
                             size="sm"
@@ -638,6 +687,14 @@ function TimetableManagePage() {
         key={`duplicate:${duplicateDialogOpen ? 'open' : 'closed'}:${itemToDuplicate?.id ?? 'new'}`}
         onOpenChange={setDuplicateDialogOpen}
         open={duplicateDialogOpen}
+      />
+
+      <PublishConfirmDialog
+        item={itemToPublish}
+        key={`publish:${publishConfirmOpen ? 'open' : 'closed'}:${itemToPublish?.id ?? 'none'}`}
+        onConflict={() => setPublishDialogOpen(true)}
+        onOpenChange={setPublishConfirmOpen}
+        open={publishConfirmOpen}
       />
 
       <PublishConflictDialog

@@ -93,12 +93,13 @@ export function ParamFields({
         if (rule.type === 'string') {
           return (
             <div className="space-y-1" key={name}>
-              <Label>
+              <Label htmlFor={`relation-param-${name}`}>
                 {label}
                 {optional}
               </Label>
               <Input
                 className="h-8"
+                id={`relation-param-${name}`}
                 onChange={(event) =>
                   onChange({
                     ...value,
@@ -118,12 +119,13 @@ export function ParamFields({
 
         return (
           <div className="space-y-1" key={name}>
-            <Label>
+            <Label htmlFor={`relation-param-${name}`}>
               {label}
               {optional}
             </Label>
             <Input
               className="h-8"
+              id={`relation-param-${name}`}
               max={rule.max}
               min={rule.min}
               onChange={(event) => {

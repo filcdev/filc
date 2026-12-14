@@ -1,4 +1,5 @@
 import type { Placement, TimetableModel } from '@filcdev/timetable';
+import { Button } from '@filcdev/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -98,7 +99,11 @@ export function CompareDialog({
             )}
           </div>
         )}
-        <DialogFooter showCloseButton />
+        <DialogFooter>
+          <Button onClick={() => onOpenChange(false)} variant="outline">
+            {t('common.close')}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );

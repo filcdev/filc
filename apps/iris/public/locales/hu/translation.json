@@ -1012,7 +1012,7 @@
       },
       "toolbar": {
         "undo": "Visszavonás",
-        "redo": "Mégis",
+        "redo": "Újra",
         "save": "Mentés",
         "saveWithCount": "Mentés ({{count}})",
         "saved": "Az órarend elmentve.",
@@ -1053,7 +1053,7 @@
       },
       "print": {
         "title": "Órarend nyomtatása",
-        "scope": "Ív",
+        "scope": "Hatókör",
         "whole": "Egész iskola",
         "class": "Osztályok",
         "teacher": "Tanárok",
@@ -1102,7 +1102,10 @@
     "substitutedBy": "Helyettes: {{name}}",
     "substitutingFor": "Helyettesít: {{name}}",
     "movedTo": "Áthelyezve ide: {{target}}",
-    "movedHereFrom": "Áthelyezve ide innen: {{target}}"
+    "movedHereFrom": "Áthelyezve ide innen: {{target}}",
+    "publishConfirmTitle": "Órarend kiadása",
+    "publishConfirmDescription": "A(z) „{{name}}” kiadásával ez lesz az aktuális órarend. A korábban kiadott órarend archiválásra kerül, és a tanárok értesítést kapnak.",
+    "publishConfirm": "Kiadás"
   },
   "common": {
     "cancel": "Mégsem",
@@ -1122,7 +1125,8 @@
     "yes": "Igen",
     "showPassword": "Jelszó megjelenítése",
     "hidePassword": "Jelszó elrejtése",
-    "dateRange": "Dátumtartomány"
+    "dateRange": "Dátumtartomány",
+    "close": "Bezárás"
   },
   "navigation": {
     "title": "Navigáció",

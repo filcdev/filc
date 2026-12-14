@@ -107,7 +107,7 @@ export function GenerateDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t('timetable.timetable.generation.title')}</DialogTitle>
           <DialogDescription>
