@@ -1,5 +1,5 @@
-const PATH = 'http://localhost:3000/api/ping/time';
-// const PATH = 'https://filc.petrik.hu/api/ping/time';
+// const PATH = 'http://localhost:3000/api/ping/time';
+const PATH = 'https://filc.petrik.hu/api/ping/time';
 
 type Listener = () => void;
 
