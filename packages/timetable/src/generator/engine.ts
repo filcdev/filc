@@ -434,21 +434,51 @@ function cohortIdsOf(requirement: Requirement, model: TimetableModel): Id[] {
   return [...ids];
 }
 
+type StaticClassroom = {
+  id: Id;
+  buildingId: Id;
+  typeId: Id | null;
+  capacity: number | null;
+};
+
 type Static = {
   model: TimetableModel;
   ctx: ReturnType<typeof buildContext>;
   dayIndexById: Map<Id, number>;
   periodIndexById: Map<Id, number>;
   periodsPerDay: number;
-  classrooms: readonly {
-    id: Id;
-    buildingId: Id;
-    typeId: Id | null;
-    capacity: number | null;
-  }[];
+  classrooms: readonly StaticClassroom[];
+  requirementCohorts: Map<Id, readonly Id[]>;
+  eligibleRooms: Map<Id, readonly StaticClassroom[]>;
 };
 
 function buildStatic(model: TimetableModel): Static {
+  const classrooms: StaticClassroom[] = [...model.classrooms.values()].map(
+    (room) => ({
+      id: room.id,
+      buildingId: room.building_id,
+      typeId: room.type_id,
+      capacity: room.capacity,
+    })
+  );
+  const requirementCohorts = new Map<Id, readonly Id[]>();
+  const eligibleRooms = new Map<Id, readonly StaticClassroom[]>();
+  for (const requirement of model.requirements.values()) {
+    requirementCohorts.set(requirement.id, cohortIdsOf(requirement, model));
+    eligibleRooms.set(
+      requirement.id,
+      classrooms.filter(
+        (room) =>
+          (requirement.allowedClassroomIds.length === 0 ||
+            requirement.allowedClassroomIds.includes(room.id)) &&
+          (requirement.requiredRoomTypeId === null ||
+            room.typeId === requirement.requiredRoomTypeId) &&
+          (requirement.minCapacity === null ||
+            room.capacity === null ||
+            room.capacity >= requirement.minCapacity)
+      )
+    );
+  }
   return {
     model,
     ctx: buildContext(model),
@@ -457,13 +487,20 @@ function buildStatic(model: TimetableModel): Static {
       model.periods.map((period, index) => [period.id, index])
     ),
     periodsPerDay: model.periods.length,
-    classrooms: [...model.classrooms.values()].map((room) => ({
-      id: room.id,
-      buildingId: room.building_id,
-      typeId: room.type_id,
-      capacity: room.capacity,
-    })),
+    classrooms,
+    requirementCohorts,
+    eligibleRooms,
   };
+}
+
+function cohortsOf(
+  staticData: Static,
+  requirement: Requirement
+): readonly Id[] {
+  return (
+    staticData.requirementCohorts.get(requirement.id) ??
+    cohortIdsOf(requirement, staticData.model)
+  );
 }
 
 function occupancyFromFixed(
@@ -490,23 +527,41 @@ function periodRule(
   periodId: Id,
   mask: '10' | '01' | '11'
 ): boolean {
-  const scopes: [Parameters<typeof timeOffState>[1], Id][] = [];
+  if (staticData.ctx.timeOffBySlot.size === 0) {
+    return true;
+  }
   for (const cohortId of requirement.cohortIds) {
-    scopes.push(['class', cohortId]);
-  }
-  for (const teacherId of requirement.teacherIds) {
-    scopes.push(['teacher', teacherId]);
-  }
-  scopes.push(['subject', requirement.subjectId]);
-  for (const [scope, scopeId] of scopes) {
     if (
-      timeOffState(staticData.ctx, scope, scopeId, dayId, periodId, mask) ===
+      timeOffState(staticData.ctx, 'class', cohortId, dayId, periodId, mask) ===
       'forbidden'
     ) {
       return false;
     }
   }
-  return true;
+  for (const teacherId of requirement.teacherIds) {
+    if (
+      timeOffState(
+        staticData.ctx,
+        'teacher',
+        teacherId,
+        dayId,
+        periodId,
+        mask
+      ) === 'forbidden'
+    ) {
+      return false;
+    }
+  }
+  return (
+    timeOffState(
+      staticData.ctx,
+      'subject',
+      requirement.subjectId,
+      dayId,
+      periodId,
+      mask
+    ) !== 'forbidden'
+  );
 }
 
 function blockFits(
@@ -537,128 +592,76 @@ function blockFits(
   return true;
 }
 
-function windowCount(periods: readonly number[]): number {
-  if (periods.length < 2) {
-    return 0;
-  }
-  const sorted = [...new Set(periods)].sort((a, b) => a - b);
-  let windows = 0;
-  for (let index = 1; index < sorted.length; index += 1) {
-    const previous = sorted[index - 1] ?? 0;
-    const current = sorted[index] ?? 0;
-    if (current - previous > 1) {
-      windows += current - previous - 1;
-    }
-  }
-  return windows;
-}
-
-function periodsForTeacher(
-  occ: Occupancy,
-  teacherId: Id,
+function addedWindowsForSlots(
+  slots: Map<number, number> | undefined,
   day: number,
   mask: number,
-  periodsPerDay: number
-): number[] {
-  const slots = occ.teachers.get(teacherId);
-  if (!slots) {
-    return [];
-  }
-  const out: number[] = [];
-  for (let period = 0; period < periodsPerDay; period += 1) {
-    if (((slots.get(day * periodsPerDay + period) ?? 0) & mask) !== 0) {
-      out.push(period);
-    }
-  }
-  return out;
-}
-
-function periodsForCohort(
-  occ: Occupancy,
-  cohortId: Id,
-  day: number,
-  mask: number,
-  periodsPerDay: number
-): number[] {
-  const slots = occ.cohorts.get(cohortId);
-  if (!slots) {
-    return [];
-  }
-  const out: number[] = [];
-  for (let period = 0; period < periodsPerDay; period += 1) {
-    const entries = slots.get(day * periodsPerDay + period);
-    if (entries?.some((entry) => (entry.mask & mask) !== 0)) {
-      out.push(period);
-    }
-  }
-  return out;
-}
-
-function windowsAdded(
-  existing: readonly number[],
+  periodsPerDay: number,
   start: number,
   length: number
 ): number {
-  const merged = [...existing];
-  for (let offset = 0; offset < length; offset += 1) {
-    merged.push(start + offset);
+  if (!slots) {
+    return 0;
   }
-  return windowCount(merged) - windowCount(existing);
+  const base = day * periodsPerDay;
+  let previousBefore = -1;
+  let previousAfter = -1;
+  let before = 0;
+  let after = 0;
+  for (let period = 0; period < periodsPerDay; period += 1) {
+    const occupied = ((slots.get(base + period) ?? 0) & mask) !== 0;
+    const added = period >= start && period < start + length;
+    if (occupied) {
+      if (previousBefore >= 0) {
+        before += period - previousBefore - 1;
+      }
+      previousBefore = period;
+    }
+    if (occupied || added) {
+      if (previousAfter >= 0) {
+        after += period - previousAfter - 1;
+      }
+      previousAfter = period;
+    }
+  }
+  return after - before;
 }
 
-function roomIdsAt(
-  staticData: Static,
-  requirement: Requirement,
-  occ: Occupancy,
+function addedWindowsForCohort(
+  slots: Map<number, CohortEntry[]> | undefined,
   day: number,
-  period: number,
-  mask: number
-): Id[] {
-  const slot = slotIndex(staticData.model, day, period);
-  const out: Id[] = [];
-  for (const room of staticData.classrooms) {
-    if (
-      requirement.allowedClassroomIds.length > 0 &&
-      !requirement.allowedClassroomIds.includes(room.id)
-    ) {
-      continue;
-    }
-    if (
-      requirement.requiredRoomTypeId !== null &&
-      room.typeId !== requirement.requiredRoomTypeId
-    ) {
-      continue;
-    }
-    if (
-      requirement.minCapacity !== null &&
-      room.capacity !== null &&
-      room.capacity < requirement.minCapacity
-    ) {
-      continue;
-    }
-    const dayId = staticData.model.days[day]?.id;
-    const periodId = staticData.model.periods[period]?.id;
-    if (!dayId || !periodId) {
-      continue;
-    }
-    if (
-      timeOffState(
-        staticData.ctx,
-        'room',
-        room.id,
-        dayId,
-        periodId,
-        maskString(mask)
-      ) === 'forbidden'
-    ) {
-      continue;
-    }
-    if (((occ.rooms.get(room.id)?.get(slot) ?? 0) & mask) !== 0) {
-      continue;
-    }
-    out.push(room.id);
+  mask: number,
+  periodsPerDay: number,
+  start: number,
+  length: number
+): number {
+  if (!slots) {
+    return 0;
   }
-  return out;
+  const base = day * periodsPerDay;
+  let previousBefore = -1;
+  let previousAfter = -1;
+  let before = 0;
+  let after = 0;
+  for (let period = 0; period < periodsPerDay; period += 1) {
+    const entries = slots.get(base + period);
+    const occupied =
+      entries?.some((entry) => (entry.mask & mask) !== 0) ?? false;
+    const added = period >= start && period < start + length;
+    if (occupied) {
+      if (previousBefore >= 0) {
+        before += period - previousBefore - 1;
+      }
+      previousBefore = period;
+    }
+    if (occupied || added) {
+      if (previousAfter >= 0) {
+        after += period - previousAfter - 1;
+      }
+      previousAfter = period;
+    }
+  }
+  return after - before;
 }
 
 /** Best room (or null) for one block at one start, or null when impossible. */
@@ -674,51 +677,68 @@ function roomForBlock(
   if (!requiresRoom(requirement)) {
     return { room: null, cost: 0 };
   }
-  let candidates: Set<Id> | null = null;
-  for (let offset = 0; offset < length; offset += 1) {
-    const rooms = roomIdsAt(
-      staticData,
-      requirement,
-      occ,
-      day,
-      period + offset,
-      mask
+  const rooms =
+    staticData.eligibleRooms.get(requirement.id) ??
+    staticData.classrooms.filter(
+      (room) =>
+        (requirement.allowedClassroomIds.length === 0 ||
+          requirement.allowedClassroomIds.includes(room.id)) &&
+        (requirement.requiredRoomTypeId === null ||
+          room.typeId === requirement.requiredRoomTypeId) &&
+        (requirement.minCapacity === null ||
+          room.capacity === null ||
+          room.capacity >= requirement.minCapacity)
     );
-    if (rooms.length === 0) {
-      return null;
-    }
-    const available = new Set<Id>(rooms);
-    if (candidates === null) {
-      candidates = available;
-    } else {
-      const current: Id[] = [...candidates];
-      candidates = new Set(
-        current.filter((roomId: Id) => available.has(roomId))
-      );
-    }
-    if (candidates.size === 0) {
-      return null;
-    }
-  }
-  if (candidates === null) {
+  const dayId = staticData.model.days[day]?.id;
+  if (!dayId) {
     return null;
   }
+  const hasTimeOff = staticData.ctx.timeOffBySlot.size > 0;
+  const maskText = maskString(mask);
+  const base = day * staticData.periodsPerDay;
   let best: { room: Id; cost: number } | null = null;
-  for (const roomId of candidates) {
-    const room = staticData.model.classrooms.get(roomId);
-    if (!room) {
+  for (const room of rooms) {
+    let fits = true;
+    const slots = occ.rooms.get(room.id);
+    for (let offset = 0; offset < length; offset += 1) {
+      const slotPeriod = period + offset;
+      const periodId = staticData.model.periods[slotPeriod]?.id;
+      if (!periodId) {
+        fits = false;
+        break;
+      }
+      if (
+        hasTimeOff &&
+        timeOffState(
+          staticData.ctx,
+          'room',
+          room.id,
+          dayId,
+          periodId,
+          maskText
+        ) === 'forbidden'
+      ) {
+        fits = false;
+        break;
+      }
+      if (((slots?.get(base + slotPeriod) ?? 0) & mask) !== 0) {
+        fits = false;
+        break;
+      }
+    }
+    if (!fits) {
       continue;
     }
     const home = requirement.cohortIds.some((cohortId) =>
-      staticData.model.cohorts.get(cohortId)?.classroomIds.includes(roomId)
+      staticData.model.cohorts.get(cohortId)?.classroomIds.includes(room.id)
     );
     const cost = home ? 0 : 2;
     if (
       !best ||
       cost < best.cost ||
-      (cost === best.cost && roomId < best.room)
+      (cost === best.cost && room.id < best.room)
     ) {
-      best = { room: roomId, cost };
+      best = { room: room.id, cost };
     }
   }
   return best;
@@ -735,26 +755,28 @@ function startCost(
   roomCost: number
 ): number {
   let cost = roomCost;
-  const teacherWindows = requirement.teacherIds.reduce(
-    (sum, teacherId) =>
-      sum +
-      windowsAdded(
-        periodsForTeacher(occ, teacherId, day, mask, staticData.periodsPerDay),
-        start,
-        length
-      ),
-    0
-  );
-  const cohortWindows = cohortIdsOf(requirement, staticData.model).reduce(
-    (sum, cohortId) =>
-      sum +
-      windowsAdded(
-        periodsForCohort(occ, cohortId, day, mask, staticData.periodsPerDay),
-        start,
-        length
-      ),
-    0
-  );
+  let teacherWindows = 0;
+  for (const teacherId of requirement.teacherIds) {
+    teacherWindows += addedWindowsForSlots(
+      occ.teachers.get(teacherId),
+      day,
+      mask,
+      staticData.periodsPerDay,
+      start,
+      length
+    );
+  }
+  let cohortWindows = 0;
+  for (const cohortId of cohortsOf(staticData, requirement)) {
+    cohortWindows += addedWindowsForCohort(
+      occ.cohorts.get(cohortId),
+      day,
+      mask,
+      staticData.periodsPerDay,
+      start,
+      length
+    );
+  }
   cost += 5 * teacherWindows + 5 * cohortWindows;
   cost += start * 0.01;
   return cost;
@@ -781,46 +803,43 @@ function startLegal(
       return false;
     }
   }
+  const model = staticData.model;
+  const maskText = maskString(mask);
+  const hasTimeOff = staticData.ctx.timeOffBySlot.size > 0;
+  const cohorts = cohortsOf(staticData, requirement);
   for (let offset = 0; offset < length; offset += 1) {
     const period = start + offset;
-    if (blocked.has(slotIndex(staticData.model, day, period))) {
+    const slot = day * staticData.periodsPerDay + period;
+    if (blocked.has(slot)) {
       return false;
     }
-    const periodRow = staticData.model.periods[period];
-    const dayRow = staticData.model.days[day];
+    const periodRow = model.periods[period];
+    const dayRow = model.days[day];
     if (!periodRow || !dayRow) {
       return false;
     }
     if (
-      !periodRule(
-        staticData,
-        requirement,
-        dayRow.id,
-        periodRow.id,
-        maskString(mask)
-      )
+      hasTimeOff &&
+      !periodRule(staticData, requirement, dayRow.id, periodRow.id, maskText)
     ) {
       return false;
     }
     for (const teacherId of requirement.teacherIds) {
-      const busy =
-        occ.teachers
-          .get(teacherId)
-          ?.get(slotIndex(staticData.model, day, period)) ?? 0;
+      const busy = occ.teachers.get(teacherId)?.get(slot) ?? 0;
       if ((busy & mask) !== 0) {
         return false;
       }
     }
-    for (const cohortId of cohortIdsOf(requirement, staticData.model)) {
-      const entries =
-        occ.cohorts
-          .get(cohortId)
-          ?.get(slotIndex(staticData.model, day, period)) ?? [];
+    for (const cohortId of cohorts) {
+      const entries = occ.cohorts.get(cohortId)?.get(slot);
+      if (!entries) {
+        continue;
+      }
       for (const entry of entries) {
         if (
           (entry.mask & mask) !== 0 &&
           studentsOverlap(
-            staticData.model,
+            model,
             { groupIds: requirement.groupIds },
             { groupIds: entry.groupIds },
             cohortId
@@ -977,7 +996,7 @@ function addGene(
     if (candidate.room) {
       addSlot(occ.rooms, candidate.room, slot, mask);
     }
-    for (const cohortId of cohortIdsOf(plan.requirement, staticData.model)) {
+    for (const cohortId of cohortsOf(staticData, plan.requirement)) {
       addCohortSlot(occ, cohortId, slot, {
         mask,
         groupIds: plan.requirement.groupIds,

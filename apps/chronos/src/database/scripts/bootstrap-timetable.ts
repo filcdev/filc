@@ -70,6 +70,7 @@ type BootstrapReport = {
   assertions: { detail?: string; name: string; ok: boolean }[];
   buildings: { deleted: number; merged: number };
   cohorts: { yearFilled: number };
+  days: { kept: number; removed: string[] };
   divisions: {
     cohortsWithoutDivisions: string[];
     created: number;
@@ -437,6 +438,58 @@ async function stepRooms(tx: Tx) {
   };
   logStep('rooms', { ...result, mapping: reportMapping.length });
   return result;
+}
+
+async function stepDays(tx: Tx) {
+  const rows = await tx.select().from(dayDefinition);
+  // Old aSc imports also carried the special day definitions ("Bármely nap",
+  // "Minden nap") as day columns. Real days have one numeric day index token.
+  const pseudo = rows.filter((row) => {
+    const token = row.days?.[0];
+    return !(
+      row.days?.length === 1 &&
+      token !== undefined &&
+      /^[1-9]\d*$/.test(token)
+    );
+  });
+  if (pseudo.length === 0) {
+    return { kept: rows.length, removed: [] };
+  }
+  const pseudoIds = pseudo.map((row) => row.id);
+  const [lessons, pins, timeOffs, moved] = await Promise.all([
+    tx
+      .select({ id: lesson.id })
+      .from(lesson)
+      .where(inArray(lesson.dayDefinitionId, pseudoIds))
+      .limit(1),
+    tx
+      .select({ id: lessonRequirement.id })
+      .from(lessonRequirement)
+      .where(inArray(lessonRequirement.pinnedDayId, pseudoIds))
+      .limit(1),
+    tx
+      .select({ id: timeOff.id })
+      .from(timeOff)
+      .where(inArray(timeOff.dayDefinitionId, pseudoIds))
+      .limit(1),
+    tx
+      .select({ id: movedLesson.id })
+      .from(movedLesson)
+      .where(inArray(movedLesson.startingDay, pseudoIds))
+      .limit(1),
+  ]);
+  if (
+    lessons.length > 0 ||
+    pins.length > 0 ||
+    timeOffs.length > 0 ||
+    moved.length > 0
+  ) {
+    return { kept: rows.length, removed: [] };
+  }
+  const removed = pseudo.map((row) => row.name);
+  await tx.delete(dayDefinition).where(inArray(dayDefinition.id, pseudoIds));
+  logStep('days', { removed });
+  return { kept: rows.length - pseudo.length, removed };
 }
 
 async function stepCohorts(tx: Tx, schoolYear: number, publishedId: string) {
@@ -1061,6 +1114,7 @@ async function main() {
     }
 
     const weeks = await run('weeks', stepWeeks);
+    const days = await run('days', stepDays);
     const buildings = await run('buildings', stepBuildings);
     const rooms = await run('rooms', stepRooms);
     const cohorts = await run('cohorts', (tx) =>
@@ -1083,6 +1137,7 @@ async function main() {
       assertions,
       buildings,
       cohorts,
+      days,
       divisions,
       qualifications,
       requirements,

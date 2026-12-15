@@ -14,6 +14,7 @@ import { authorizationSchema, role } from '@/database/schema/authorization';
 import { doorlockSchema } from '@/modules/doorlock/schema';
 import {
   cohort,
+  cohortTimetableMtm,
   dayDefinition,
   lesson,
   lessonCohortMTM,
@@ -27,6 +28,7 @@ import {
   weekDefinition,
 } from '@/modules/timetable/schema';
 import { wifiSchema } from '@/modules/wifi/schema';
+import { toDateOnlyString } from '@/utils/date';
 import { configureLogger } from '@/utils/logger';
 
 /**
@@ -62,7 +64,7 @@ const USER_SESSION_TOKEN = 'e2e-user-session-token';
 
 const now = new Date();
 const sessionExpiry = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-const today = new Date();
+const today = new Date(`${toDateOnlyString(new Date())}T12:00:00Z`);
 
 const schema = {
   ...apiKeySchema,
@@ -131,6 +133,7 @@ await db.insert(timetable).values({
   createdAt: now,
   id: '10000000-0000-4000-8000-000000000001',
   name: 'E2E Timetable',
+  status: 'published',
   updatedAt: now,
   validFrom: '2000-01-01',
 });
@@ -198,6 +201,11 @@ await db.insert(cohort).values({
   schoolYear: new Date().getFullYear(),
   short: '9a',
   teacherId: linkedTeacher.id,
+  timetableId: '10000000-0000-4000-8000-000000000001',
+});
+
+await db.insert(cohortTimetableMtm).values({
+  cohortId: '70000000-0000-4000-8000-000000000001',
   timetableId: '10000000-0000-4000-8000-000000000001',
 });
 

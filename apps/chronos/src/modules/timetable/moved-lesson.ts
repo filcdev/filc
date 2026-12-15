@@ -1,6 +1,6 @@
 import { permissions } from '@filcdev/api/permissions';
 import { ORPCError } from '@orpc/server';
-import { and, eq, gte, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, or, sql } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
@@ -23,6 +23,7 @@ import {
   loadMovedLessonNotificationPayload,
 } from '@/modules/timetable/utils/moved-lesson-notifications';
 import { base } from '@/orpc';
+import { toDateOnlyString } from '@/utils/date';
 import { badRequest, notFound } from '@/utils/http';
 import {
   cancelPendingNotification,
@@ -470,8 +471,7 @@ export const getAllMovedLessons = base.timetable.movedLessons.list.handler(
 
 export const getRelevantMovedLessons =
   base.timetable.movedLessons.relevant.handler(async () => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = toDateOnlyString(new Date());
 
     const movedLessons = await db
       .select({
@@ -492,7 +492,7 @@ export const getRelevantMovedLessons =
         movedLessonLessonMTM,
         eq(movedLesson.id, movedLessonLessonMTM.movedLessonId)
       )
-      .where(gte(movedLesson.date, today))
+      .where(sql`${movedLesson.date} >= ${today}::date`)
       .groupBy(movedLesson.id, period.id, dayDefinition.id, classroom.id);
 
     const items = await attachEnrichedLessons(movedLessons);
@@ -540,8 +540,7 @@ export const getRelevantMovedLessonsForCohort =
   base.timetable.movedLessons.relevantForCohort.handler(async ({ input }) => {
     const { cohortId } = input;
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = toDateOnlyString(new Date());
 
     const movedLessons = await db
       .select({
@@ -570,7 +569,7 @@ export const getRelevantMovedLessonsForCohort =
             eq(lessonCohortMTM.cohortId, cohortId),
             sql`${movedLesson.manualCohortIds} @> ARRAY[${cohortId}]::text[]`
           ),
-          gte(movedLesson.date, today)
+          sql`${movedLesson.date} >= ${today}::date`
         )
       )
       .groupBy(movedLesson.id, period.id, dayDefinition.id, classroom.id);

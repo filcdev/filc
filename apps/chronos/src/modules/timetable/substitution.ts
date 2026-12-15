@@ -2,7 +2,7 @@ import type { Lesson } from '@filcdev/api/domains/timetable/lesson';
 import { permissions } from '@filcdev/api/permissions';
 import { getLogger } from '@logtape/logtape';
 import { ORPCError } from '@orpc/server';
-import { and, asc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 
 import { db } from '@/database';
 import { requireAuthorization } from '@/middleware/auth';
@@ -31,6 +31,7 @@ import {
   isMatchingWeekday,
 } from '@/modules/timetable/utils/weekday';
 import { base } from '@/orpc';
+import { toDateOnlyString } from '@/utils/date';
 import { env } from '@/utils/environment';
 import { badRequest, conflict, notFound } from '@/utils/http';
 import {
@@ -391,8 +392,7 @@ export const getAllSubstitutions = base.timetable.substitutions.list.handler(
 
 export const getRelevantSubstitutions =
   base.timetable.substitutions.relevant.handler(async () => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = toDateOnlyString(new Date());
 
     const substitutions = await db
       .select({
@@ -418,7 +418,7 @@ export const getRelevantSubstitutions =
       )
       .leftJoin(lesson, eq(substitutionLessonMTM.lessonId, lesson.id))
       .leftJoin(period, eq(lesson.periodId, period.id))
-      .where(gte(substitution.date, today))
+      .where(sql`${substitution.date} >= ${today}::date`)
       .groupBy(substitution.id, teacher.id)
       .orderBy(asc(substitution.date), asc(sql`MIN(${period.period})`));
 
@@ -429,8 +429,7 @@ export const getRelevantSubstitutionsForCohort =
   base.timetable.substitutions.relevantForCohort.handler(async ({ input }) => {
     const { cohortId } = input;
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = toDateOnlyString(new Date());
 
     const substitutions = await db
       .select({
@@ -458,7 +457,12 @@ export const getRelevantSubstitutionsForCohort =
       .leftJoin(period, eq(lesson.periodId, period.id))
       .leftJoin(lessonCohortMTM, eq(lesson.id, lessonCohortMTM.lessonId))
       .leftJoin(cohort, eq(lessonCohortMTM.cohortId, cohort.id))
-      .where(and(gte(substitution.date, today), eq(cohort.id, cohortId)))
+      .where(
+        and(
+          sql`${substitution.date} >= ${today}::date`,
+          eq(cohort.id, cohortId)
+        )
+      )
       .groupBy(substitution.id, teacher.id)
       .orderBy(asc(substitution.date), asc(sql`MIN(${period.period})`));
 
