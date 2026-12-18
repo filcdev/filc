@@ -58,6 +58,7 @@ import { useTimetableView } from '@/hooks/use-timetable-view';
 import { Route } from '@/routes/_public/index';
 import { formatIsoDateOnly, parseDateOnly } from '@/utils/date-locale';
 import { orpc } from '@/utils/orpc';
+import { getNow } from '@/utils/time-sync';
 
 // Helpers
 /** The URL search params that seed the initial filter and selection. */
@@ -188,6 +189,7 @@ const renderTimetableBody = (
       selectedDivisionTags={grid.selectedDivisionTags}
       selectedGroupIds={grid.selectedGroupIds}
       userColors={grid.userColors}
+      now={getNow()}
     />
   );
 
