@@ -84,8 +84,8 @@ This guide gets you from a fresh clone to a running dev environment, then covers
   ```bash
   bun fmt                              # rewrite files with Bun's formatter
   bun lint --fix                       # auto-fixes lint issues
-  bun typecheck                        # tsc across all workspaces
-  bun run build                        # required if you touched bundler config, routers, or server entrypoints
+  bun run verify                       # fmt check, lint, typecheck, build, OpenAPI check
+  bun run test                         # unit and e2e tests (e2e needs Postgres + Playwright)
 
   # Optional - Check CI passes with https://github.com/nektos/act
   ```

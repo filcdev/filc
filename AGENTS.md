@@ -14,9 +14,9 @@
 ## Commands
 
 - Use `bun` only. Do not switch to `npm`, `pnpm`, or `yarn`.
-- Run validation from the repo root in this order: `bun install` when dependencies change, `bun fmt`, `bun lint`, `bun typecheck`, `bun run build`.
+- Run validation from the repo root in this order: `bun install` when dependencies change, `bun fmt`, `bun run verify` (read-only fmt check, lint, typecheck, build and OpenAPI check), then `bun run test` for the full suite.
 - Do not use bare `bun build` from the repo root; the root build command is `bun run build`.
-- Tests: `bun run test` at the root runs every workspace's suite (`turbo run test`); each package can be run on its own with `bun test` from its directory. Chronos' suite is `bun test --isolate ./src/utils ./src/modules/notifications` — `--isolate` gives each test file a fresh module registry, because `mock.module()` is permanent for the process and would leak between files.
+- Tests: `bun run test` at the root runs every workspace's suite (`turbo run test`); each package can be run on its own with `bun test` from its directory. Chronos' suite is `bun test --isolate ./src/utils ./src/modules/theme ./src/modules/notifications` — `--isolate` gives each test file a fresh module registry, because `mock.module()` is permanent for the process and would leak between files.
 - Local Postgres is managed by the `pg-dispo` script (`pg-dispo start|stop|wipe`), not Docker Compose or devcontainers.
 
 ## Conventions

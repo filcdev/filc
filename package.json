@@ -12,6 +12,8 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "openapi:check": "bun --cwd apps/chronos run openapi:check",
+    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun typecheck && bun run build && bun run openapi:check",
     "prepare": "lefthook install --reset-hooks-path || true"
   },
   "workspaces": {
