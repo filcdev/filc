@@ -32390,6 +32390,9 @@
                     "timetableGroupDisplay": {
                       "type": "string"
                     },
+                    "timetableNowHighlight": {
+                      "type": "boolean"
+                    },
                     "timetableView": {
                       "type": "string"
                     },
@@ -32414,6 +32417,7 @@
                     "theme",
                     "timetableClassColors",
                     "timetableGroupDisplay",
+                    "timetableNowHighlight",
                     "timetableView",
                     "updatedAt",
                     "userId"
@@ -32708,6 +32712,9 @@
                     ],
                     "type": "string"
                   },
+                  "timetableNowHighlight": {
+                    "type": "boolean"
+                  },
                   "timetableView": {
                     "type": "string"
                   }
@@ -32824,6 +32831,9 @@
                     "timetableGroupDisplay": {
                       "type": "string"
                     },
+                    "timetableNowHighlight": {
+                      "type": "boolean"
+                    },
                     "timetableView": {
                       "type": "string"
                     },
@@ -32848,6 +32858,7 @@
                     "theme",
                     "timetableClassColors",
                     "timetableGroupDisplay",
+                    "timetableNowHighlight",
                     "timetableView",
                     "updatedAt",
                     "userId"

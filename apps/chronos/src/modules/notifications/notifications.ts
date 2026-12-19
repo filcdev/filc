@@ -313,6 +313,9 @@ export const updateNotificationSettings = base.notifications.updateSettings
     if (body.timetableGroupDisplay !== undefined) {
       values.timetableGroupDisplay = body.timetableGroupDisplay;
     }
+    if (body.timetableNowHighlight !== undefined) {
+      values.timetableNowHighlight = body.timetableNowHighlight;
+    }
 
     // A patch may name a subset of the toggles, but the column has to hold a
     // complete record: a stored object missing a key reads as `undefined`

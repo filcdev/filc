@@ -359,7 +359,12 @@
     "substitutedBy": "Helyettes: {{name}}",
     "substitutingFor": "Helyettesít: {{name}}",
     "movedTo": "Áthelyezve ide: {{target}}",
-    "movedHereFrom": "Áthelyezve ide innen: {{target}}"
+    "movedHereFrom": "Áthelyezve ide innen: {{target}}",
+    "now": {
+      "today": "Ma",
+      "current": "Most",
+      "next": "Következő"
+    }
   },
   "common": {
     "cancel": "Mégsem",
@@ -862,7 +867,9 @@
     },
     "seasonalThemes": "Szezonális témák",
     "seasonalThemesDescription": "Engedélyezed, hogy az iskola szezonális megjelenést kapcsoljon az oldalra (Halloween, Karácsony, …). Kikapcsolva mindig a sajátod marad.",
-    "timetableViewDescription": "A rács a megszokott órarend; a kártya a nyomtatható papír nézet."
+    "timetableViewDescription": "A rács a megszokott órarend; a kártya a nyomtatható papír nézet.",
+    "timetableNowHighlight": "Aktuális óra kiemelése",
+    "timetableNowHighlightDescription": "Jelölje a mai nap oszlopát, a most tartó és a következő órát az órarendben."
   },
   "profile": {
     "title": "Profil",
