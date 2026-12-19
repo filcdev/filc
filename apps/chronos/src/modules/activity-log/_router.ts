@@ -75,7 +75,11 @@ export const listActivityLog = base.activityLog.list
         .orderBy(desc(activityLog.createdAt), desc(activityLog.id))
         .limit(query.limit)
         .offset(query.offset),
-      db.select({ count: count() }).from(activityLog).where(where),
+      db
+        .select({ count: count() })
+        .from(activityLog)
+        .leftJoin(user, eq(activityLog.actorId, user.id))
+        .where(where),
     ]);
 
     const items: ActivityLogEntry[] = rows.map((row) => ({
