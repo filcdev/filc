@@ -169,6 +169,7 @@ export function AppearancePane({
               <span>{t('preferences.timetableView')}</span>
               <ToggleGroup
                 aria-label={t('preferences.timetableView')}
+                className="w-full sm:w-auto"
                 onValueChange={(value) => {
                   const next = value[0] as TimetableView | undefined;
                   if (next) {
