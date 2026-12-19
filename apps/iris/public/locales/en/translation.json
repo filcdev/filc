@@ -377,7 +377,12 @@
     "substitutedBy": "Substitute: {{name}}",
     "substitutingFor": "Substituting for: {{name}}",
     "movedTo": "Moved to {{target}}",
-    "movedHereFrom": "Moved here from {{target}}"
+    "movedHereFrom": "Moved here from {{target}}",
+    "now": {
+      "today": "Today",
+      "current": "Now",
+      "next": "Next"
+    }
   },
   "navigation": {
     "title": "Navigation",
@@ -862,7 +867,9 @@
     },
     "seasonalThemes": "Seasonal themes",
     "seasonalThemesDescription": "Let the school switch the site to a seasonal look (Halloween, Christmas, …). Turn it off to always keep your own.",
-    "timetableViewDescription": "Grid is the timetable you see first; card is the printable paper layout."
+    "timetableViewDescription": "Grid is the timetable you see first; card is the printable paper layout.",
+    "timetableNowHighlight": "Highlight current lesson",
+    "timetableNowHighlightDescription": "Mark today's column, the running lesson and the next lesson in the timetable."
   },
   "profile": {
     "title": "Profile",

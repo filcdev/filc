@@ -1,0 +1,1 @@
+ALTER TABLE "user_preferences" ADD COLUMN "timetable_now_highlight" boolean DEFAULT true NOT NULL;

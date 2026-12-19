@@ -41,6 +41,10 @@ export const userPreferences = pgTable('user_preferences', {
   timetableGroupDisplay: text('timetable_group_display')
     .default('highlight')
     .notNull(),
+  /** Whether the timetable grid highlights today, the current and next lesson. */
+  timetableNowHighlight: boolean('timetable_now_highlight')
+    .default(true)
+    .notNull(),
   timetableView: text('timetable_view').default('class').notNull(),
   userId: uuid('user_id')
     .notNull()
