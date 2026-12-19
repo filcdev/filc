@@ -2,7 +2,7 @@
 
 ## Repo Shape
 
-- This is a Bun + Turborepo monorepo. Shared scripts live in [package.json](package.json), task wiring lives in [turbo.json](turbo.json), and lint rules live in [.oxlintrc.json](.oxlintrc.json) while formatting options live in the `[fmt]` table of [bunfig.toml](bunfig.toml).
+- This is a Bun + Turborepo monorepo. Shared scripts live in [package.json](package.json), task wiring lives in [turbo.json](turbo.json), and lint rules live in [.oxlintrc.json](.oxlintrc.json) (read natively by `bun lint`) while formatting options live in the `[fmt]` table of [bunfig.toml](bunfig.toml).
 - [apps/chronos](apps/chronos) is the oRPC + Drizzle backend: it implements the contract from `packages/api` and serves an RPC endpoint for the apps plus an OpenAPI surface for external clients.
 - [packages/api](packages/api) is the shared API contract package (`@filcdev/api`): the oRPC contract, the zod wire schemas per domain, the error map, permission constants and the typed client factory. Chronos implements the contract, iris and kiosk consume it, and it is the only place endpoint metadata lives. Future apps calling the Chronos API should depend on this package instead of the Chronos workspace.
 - [packages/auth](packages/auth) is the shared auth surface (`@filcdev/auth`): the better-auth user fields, the session/user types and the browser client (`authClient`, `useSession`). Chronos passes the fields to better-auth and the apps read the client; `apps/chronos/src/_types/auth.ts` proves at compile time that the two still agree.
@@ -14,9 +14,9 @@
 ## Commands
 
 - Use `bun` only. Do not switch to `npm`, `pnpm`, or `yarn`.
-- Run validation from the repo root in this order: `bun install` when dependencies change, `bun fmt`, `bun lint`, `bun typecheck`, `bun run build`.
+- Run validation from the repo root in this order: `bun install` when dependencies change, `bun fmt`, `bun run verify` (read-only fmt check, lint, typecheck, build and OpenAPI check), then `bun run test` for the full suite.
 - Do not use bare `bun build` from the repo root; the root build command is `bun run build`.
-- Tests: `bun run test` at the root runs every workspace's suite (`turbo run test`); each package can be run on its own with `bun test` from its directory. Chronos' suite is `bun test --isolate ./src/utils ./src/modules/notifications` — `--isolate` gives each test file a fresh module registry, because `mock.module()` is permanent for the process and would leak between files.
+- Tests: `bun run test` at the root runs every workspace's suite (`turbo run test`); each package can be run on its own with `bun test` from its directory. Chronos' suite is `bun test --isolate ./src/utils ./src/modules/theme ./src/modules/notifications` — `--isolate` gives each test file a fresh module registry, because `mock.module()` is permanent for the process and would leak between files.
 - Local Postgres is managed by the `pg-dispo` script (`pg-dispo start|stop|wipe`), not Docker Compose or devcontainers.
 
 ## Conventions
