@@ -44,6 +44,7 @@ export const listActivityLog = base.activityLog.list
         ilike(activityLog.entityType, pattern),
         ilike(activityLog.entityId, pattern),
         ilike(user.name, pattern),
+        ilike(user.nickname, pattern),
         ilike(user.email, pattern)
       );
       if (search) {
