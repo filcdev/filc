@@ -6,5 +6,5 @@ pre-commit:
       stage_fixed: true
     - name: lint
       glob: '*.{ts,tsx,js,jsx,mjs,cjs}'
-      run: bunx oxlint --fix {staged_files}
+      run: bun lint --fix {staged_files}
       stage_fixed: true

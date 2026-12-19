@@ -14,7 +14,7 @@
     "@filcdev/i18n": "workspace:*",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.3.2",
-    "nodemailer": "^10.6.6",
+    "nodemailer": "^10.6.8",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"

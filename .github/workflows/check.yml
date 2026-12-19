@@ -35,7 +35,7 @@ jobs:
         run: bun fmt --check
 
       - name: Lint code
-        run: bunx oxlint --max-warnings 0
+        run: bun lint --max-warnings 0
 
       - name: Typecheck code
         run: bun typecheck

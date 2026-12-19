@@ -4,7 +4,7 @@ This guide gets you from a fresh clone to a running dev environment, then covers
 
 ## Prerequisites
 
-- **Bun 1.4.0+** — the exact version is pinned in [`mise.toml`](mise.toml); if you use [mise](https://mise.jdx.dev), it installs the right version automatically. Use `bun` only — no npm/pnpm/yarn.
+- **Bun 1.5.0+** — the exact version is pinned in [`package.json`](package.json) `packageManager`; if you use [mise](https://mise.jdx.dev), it reads that pin and installs the right version automatically. Use `bun` only — no npm/pnpm/yarn.
 - **PostgreSQL** — any local Postgres works. Two options:
 
   - **Disposable container (recommended)**: the [`pg-dispo`](https://gist.github.com/nemvince/89c8f12e8dd4f4eec8d31aa9a9018a73#file-pg-dispo) script — a single command that starts a Postgres 16+ container with defaults `postgresql://postgres:postgres@localhost:5432/postgres`.
@@ -83,9 +83,9 @@ This guide gets you from a fresh clone to a running dev environment, then covers
 
   ```bash
   bun fmt                              # rewrite files with Bun's formatter
-  bun run lint                         # oxlint --fix (auto-fixes)
-  bun run typecheck  # tsc across all workspaces
-  bun run build      # required if you touched bundler config, routers, or server entrypoints
+  bun lint --fix                       # auto-fixes lint issues
+  bun typecheck                        # tsc across all workspaces
+  bun run build                        # required if you touched bundler config, routers, or server entrypoints
 
   # Optional - Check CI passes with https://github.com/nektos/act
   ```

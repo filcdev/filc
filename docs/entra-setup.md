@@ -106,8 +106,8 @@ enough on its own; the tokens alone are most of the payload.
 
 The API raises that cap in code: at startup it sets node:http's `maxHeaderSize`
 from `CHRONOS_MAX_HTTP_HEADER_SIZE` (see `apps/chronos/src/index.ts`),
-defaulting to 65536. That setter is undocumented and verified on Bun 1.4.4; the
-image pins `oven/bun:1.4.3`. If a future Bun drops it, the 431s come back and
+defaulting to 65536. That setter is undocumented and verified on Bun 1.5.0; the
+image pins `oven/bun:1.5.0`. If a future Bun drops it, the 431s come back and
 the only trace is the startup `request head cap applied` debug line and the
 `maxHeaderSize` it reads back. 65536 covers the payloads measured above with
 room to spare; drop it to `16384` to return to Bun's default, which nothing in
