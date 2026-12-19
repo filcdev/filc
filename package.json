@@ -1,10 +1,10 @@
 {
   "name": "@filcdev/filc",
   "devDependencies": {
-    "lefthook": "^2.3.2",
-    "turbo": "^2.11.14",
+    "lefthook": "^2.3.3",
+    "turbo": "^2.11.17",
     "typescript": "catalog:",
-    "oxlint": "^1.97.0"
+    "oxlint": "^1.98.0"
   },
   "packageManager": "bun@1.4.5",
   "private": true,
@@ -31,17 +31,17 @@
       "@orpc/zod": "1.16.7",
       "@tailwindcss/vite": "^4.3.5",
       "@tanstack/react-form": "^1.33.6",
-      "@tanstack/react-query": "^5.108.7",
+      "@tanstack/react-query": "^5.108.9",
       "@tanstack/react-router": "^1.171.0",
       "@tanstack/react-router-ssr-query": "^1.167.3",
-      "@types/bun": "^1.4.5",
-      "@types/react": "^19.3.3",
+      "@types/bun": "^1.5.0",
+      "@types/react": "^19.3.4",
       "@types/react-dom": "^19.3.0",
       "@vitejs/plugin-react": "^6.3.1",
-      "better-auth": "^1.7.30",
+      "better-auth": "^1.7.31",
       "dayjs": "^1.11.23",
       "fast-xml-parser": "^5.12.1",
-      "lucide-react": "^1.89.0",
+      "lucide-react": "^1.94.0",
       "next-themes": "^0.4.6",
       "react": "^19.3.1",
       "react-dom": "^19.3.1",
@@ -49,7 +49,7 @@
       "shadcn": "^4.24.1",
       "sonner": "^2.0.8",
       "tailwindcss": "^4.3.5",
-      "typescript": "^7.0.2",
+      "typescript": "^7.1.2",
       "vite": "8.3.4",
       "zod": "^4.6.7"
     }
