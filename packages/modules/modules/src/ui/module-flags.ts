@@ -13,18 +13,7 @@ export type ModuleToggleAction =
 const byId = (states: readonly ModuleState[]) =>
   new Map(states.map((state) => [state.id, state]));
 
-/**
- * Whether a shell navigation entry owned by `moduleId` should be shown. Until
- * the module list has loaded (or when it is unavailable to the caller) entries
- * stay visible; once loaded, only enabled modules keep their navigation.
- */
-export const isModuleNavVisible = (
-  states: readonly ModuleState[] | undefined,
-  moduleId?: string
-): boolean =>
-  !moduleId ||
-  !states ||
-  states.some((state) => state.id === moduleId && state.enabled);
+export { isModuleNavVisible } from '@filcdev/iris-runtime/module-nav-filter';
 
 const transitive = (
   id: string,

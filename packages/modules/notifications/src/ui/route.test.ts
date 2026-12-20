@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { mountModuleRoutes } from '@filcdev/iris-runtime/routes';
+import { mountModuleRouteDescriptors } from '@filcdev/iris-runtime/routes';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,13 +8,12 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 
-import {
-  notificationsAdminDevRoute,
-  notificationsSettingsRoute,
-  notificationsUnsubscribeRoute,
-} from './route';
+import { moduleRoutes } from './routes';
 
-const mountRoutes = async (initialEntry: string) => {
+const mountRoutes = async (
+  initialEntry: string,
+  options: Parameters<typeof mountModuleRouteDescriptors>[2] = {}
+) => {
   const root = createRootRoute();
   const admin = createRoute({ getParentRoute: () => root, path: '/admin' });
   const privateLayout = createRoute({
@@ -25,11 +24,13 @@ const mountRoutes = async (initialEntry: string) => {
     getParentRoute: () => root,
     id: 'public',
   });
-  root.addChildren([admin, privateLayout, publicLayout]);
-  mountModuleRoutes(admin, [notificationsAdminDevRoute]);
-  mountModuleRoutes(privateLayout, [notificationsSettingsRoute]);
-  mountModuleRoutes(publicLayout, [notificationsUnsubscribeRoute]);
-
+  const kiosk = createRoute({ getParentRoute: () => root, path: '/kiosk' });
+  root.addChildren([admin, privateLayout, publicLayout, kiosk]);
+  mountModuleRouteDescriptors(
+    { admin, kiosk, private: privateLayout, public: publicLayout },
+    moduleRoutes,
+    options
+  );
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: [initialEntry] }),
     routeTree: root,

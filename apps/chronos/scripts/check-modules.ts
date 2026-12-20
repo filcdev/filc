@@ -9,6 +9,7 @@ import {
   formatBoundaryScoreboard,
   writeBoundaryBaseline,
 } from './boundaries';
+import { planModuleSync } from './modules-sync';
 
 const out = (line: string) => process.stdout.write(`${line}\n`);
 const fail = (line: string) => process.stderr.write(`${line}\n`);
@@ -16,6 +17,12 @@ const rootDir = fileURLToPath(new URL('../../../', import.meta.url));
 
 const updateBaseline = process.argv.includes('--update-baseline');
 const report = checkModuleBoundariesReport();
+const registryPlan = await planModuleSync(rootDir);
+const staleRegistryIssues = registryPlan.stale.map(
+  (path) =>
+    `Generated module registry file is stale: ${path}; run \`bun run modules:sync\``
+);
+report.structuralIssues.push(...staleRegistryIssues);
 
 if (updateBaseline) {
   if (report.structuralIssues.length > 0) {

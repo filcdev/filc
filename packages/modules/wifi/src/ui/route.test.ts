@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { mountModuleRoutes } from '@filcdev/iris-runtime/routes';
+import { mountModuleRouteDescriptors } from '@filcdev/iris-runtime/routes';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,22 +8,26 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 
-import { wifiAdminRoutes, wifiSelfRoute } from './route';
+import { moduleRoutes } from './routes';
 
 const mountRoutes = async (initialEntry: string) => {
   const root = createRootRoute();
-  const admin = createRoute({
-    getParentRoute: () => root,
-    path: '/admin',
-  });
+  const admin = createRoute({ getParentRoute: () => root, path: '/admin' });
   const privateLayout = createRoute({
     getParentRoute: () => root,
     id: 'private',
   });
-  root.addChildren([admin, privateLayout]);
-  mountModuleRoutes(admin, wifiAdminRoutes);
-  mountModuleRoutes(privateLayout, [wifiSelfRoute]);
-
+  const publicLayout = createRoute({
+    getParentRoute: () => root,
+    id: 'public',
+  });
+  const kiosk = createRoute({ getParentRoute: () => root, path: '/kiosk' });
+  root.addChildren([admin, privateLayout, publicLayout, kiosk]);
+  mountModuleRouteDescriptors(
+    { admin, kiosk, private: privateLayout, public: publicLayout },
+    moduleRoutes,
+    { navbarShell: () => null }
+  );
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: [initialEntry] }),
     routeTree: root,
@@ -46,6 +50,6 @@ test('mounts the admin wifi pages under the admin layout', async () => {
   );
 });
 
-test('mounts the self-service wifi page under the authenticated layout', async () => {
+test('mounts the self-service wifi page under the authenticated layout with the navbar shell', async () => {
   expect(await mountRoutes('/wifi')).toBe('/wifi');
 });

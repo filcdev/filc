@@ -1,14 +1,18 @@
-import { registerNotificationsPreferences } from '@filcdev/module-notifications/public';
-import { registerThemePreferences } from '@filcdev/module-theme/public';
-import { registerTimetablePreferences } from '@filcdev/module-timetable/public';
+import type { ModuleRuntime } from '@filcdev/kernel/module';
+import { registerPreferenceModules } from '@filcdev/kernel/preferences';
+
+import { moduleRuntimes } from '@/registry/generated-runtime';
 
 /**
- * Compose every module's module-scoped preference payload registrations.
- * Kernel owns the table, core language and helpers; this app-level wiring is
- * the only place that knows which modules register their payload definitions.
+ * Compose every module's module-scoped preference payload registrations from
+ * the generated runtime descriptors. Kernel owns the table, core language and
+ * helpers; this app-level wiring only loops over the descriptors.
  */
 export function registerModulePreferences(): void {
-  registerNotificationsPreferences();
-  registerThemePreferences();
-  registerTimetablePreferences();
+  registerPreferenceModules(
+    moduleRuntimes.flatMap((entry) => {
+      const runtime: ModuleRuntime = entry.runtime;
+      return runtime.preferences ?? [];
+    })
+  );
 }

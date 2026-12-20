@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { mountModuleRoutes } from '@filcdev/iris-runtime/routes';
+import { mountModuleRouteDescriptors } from '@filcdev/iris-runtime/routes';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,33 +8,43 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 
-import { navigatorAdminRoutes } from './route';
+import { moduleRoutes } from './routes';
 
-test('mounts all nine admin navigator pages under the admin layout', async () => {
+const mountRoutes = async (
+  initialEntry: string,
+  options: Parameters<typeof mountModuleRouteDescriptors>[2] = {}
+) => {
   const root = createRootRoute();
-  const admin = createRoute({
+  const admin = createRoute({ getParentRoute: () => root, path: '/admin' });
+  const privateLayout = createRoute({
     getParentRoute: () => root,
-    path: '/admin',
+    id: 'private',
   });
-  root.addChildren([admin]);
-  mountModuleRoutes(admin, navigatorAdminRoutes);
-
+  const publicLayout = createRoute({
+    getParentRoute: () => root,
+    id: 'public',
+  });
+  const kiosk = createRoute({ getParentRoute: () => root, path: '/kiosk' });
+  root.addChildren([admin, privateLayout, publicLayout, kiosk]);
+  mountModuleRouteDescriptors(
+    { admin, kiosk, private: privateLayout, public: publicLayout },
+    moduleRoutes,
+    options
+  );
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ['/admin/navigator'] }),
+    history: createMemoryHistory({ initialEntries: [initialEntry] }),
     routeTree: root,
   });
   await router.load();
+  const match = router.state.matches.at(-1) as { routeId?: string } | undefined;
   const routesById = router.routesById as unknown as Record<
     string,
     { fullPath?: string }
   >;
-  const mountedPaths = new Set(
-    Object.values(routesById)
-      .map((route) => route.fullPath)
-      .filter((path): path is string =>
-        Boolean(path?.startsWith('/admin/navigator'))
-      )
-  );
+  return routesById[match?.routeId ?? '']?.fullPath;
+};
+
+test('mounts all nine admin navigator pages under the admin layout', async () => {
   for (const path of [
     '/admin/navigator',
     '/admin/navigator/buildings',
@@ -46,6 +56,10 @@ test('mounts all nine admin navigator pages under the admin layout', async () =>
     '/admin/navigator/translations',
     '/admin/navigator/preview',
   ]) {
-    expect(mountedPaths.has(path)).toBe(true);
+    expect(await mountRoutes(path)).toBe(path);
   }
+});
+
+test('mounts the navigator kiosk page under /kiosk', async () => {
+  expect(await mountRoutes('/kiosk/navigator')).toBe('/kiosk/navigator');
 });

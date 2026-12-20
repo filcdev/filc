@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import {
   applyBoundaryBaseline,
   checkShimRegistry,
+  findShimCandidates,
   makeViolation,
   scanAppLocalModules,
   scanAppPassThroughReexports,
@@ -565,6 +566,22 @@ describe('app utils guardrail', () => {
     ).toEqual([]);
     expect(scanAppUtilsGuardrail(ROOT_DIR)).toEqual([]);
   });
+
+  it('keeps generated registry files free of shim markers and server imports in Iris', () => {
+    expect(
+      scanFrontendModuleImports(ROOT_DIR, [
+        'apps/iris/src',
+        'packages/iris-runtime/src',
+      ])
+    ).toEqual([]);
+    expect(
+      findShimCandidates(ROOT_DIR, [
+        'apps/chronos/src',
+        'apps/iris/src',
+        'packages',
+      ])
+    ).toEqual([]);
+  });
 });
 
 describe('shim registry policy', () => {
@@ -622,6 +639,15 @@ describe('module scaffold helper', () => {
     expect(paths).toContain('packages/modules/demo/src/manifest.ts');
     expect(paths).toContain('packages/modules/demo/src/public.ts');
     expect(paths).toContain('packages/modules/demo/src/router.ts');
+    expect(paths).toContain('packages/modules/demo/src/runtime.ts');
+    expect(paths).toContain('packages/modules/demo/src/locales/index.ts');
+    expect(paths).toContain('packages/modules/demo/src/locales/en.json');
+    expect(paths).toContain('packages/modules/demo/src/locales/hu.json');
+    expect(paths).toContain('packages/modules/demo/src/ui/presentation.ts');
+    expect(paths).toContain('packages/modules/demo/src/ui/routes.ts');
+    expect(paths).toContain('packages/modules/demo/src/ui/nav.ts');
+    expect(paths).toContain('packages/modules/demo/src/ui/settings.ts');
+    expect(paths).toContain('packages/modules/demo/src/ui/kiosk-kind.ts');
     expect(paths).toContain('packages/modules/demo/src/manifest.test.ts');
     expect(paths.some((path) => path.includes('migrations'))).toBe(false);
     expect(existsSync(join(root, 'packages/modules/demo/package.json'))).toBe(
@@ -646,8 +672,24 @@ describe('module scaffold helper', () => {
     const pkg = JSON.parse(
       readFileSync(join(packageDir, 'package.json'), 'utf8')
     ) as {
+      exports: Record<string, string>;
       scripts: Record<string, string>;
     };
     expect(pkg.scripts.test).toBe('bun test');
+    expect(pkg.exports['./runtime']).toBe('./src/runtime.ts');
+    expect(pkg.exports['./ui/presentation']).toBe('./src/ui/presentation.ts');
+    expect(pkg.exports['./ui/routes']).toBe('./src/ui/routes.ts');
+    expect(pkg.exports['./ui/nav']).toBe('./src/ui/nav.ts');
+    expect(pkg.exports['./ui/settings']).toBe('./src/ui/settings.ts');
+    expect(pkg.exports['./ui/kiosk-kind']).toBe('./src/ui/kiosk-kind.ts');
+    const violations = scanModulePackageDirectory({
+      dependsOn: [],
+      directory: 'demo',
+      moduleDeps: new Set(),
+      moduleId: 'demo',
+      packageName: '@filcdev/module-demo',
+      rootDir: root,
+    });
+    expect(violations).toEqual([]);
   });
 });

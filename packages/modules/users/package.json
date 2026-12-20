@@ -14,13 +14,15 @@
     "./ui/users-table": "./src/ui/users-table.tsx",
     "./ui/hooks": "./src/ui/hooks.ts",
     "./ui/nav": "./src/ui/nav.ts",
-    "./ui/route": "./src/ui/route.ts",
     "./ui/avatar-cropper": "./src/ui/avatar-cropper.tsx",
     "./ui/form-schemas": "./src/ui/form-schemas.ts",
     "./ui/general-section": "./src/ui/general-section.tsx",
     "./ui/profile-hooks": "./src/ui/profile-hooks.ts",
     "./ui/profile-pane": "./src/ui/profile-pane.tsx",
-    "./locales": "./src/locales/index.ts"
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.ts",
+    "./ui/settings": "./src/ui/settings.ts"
   },
   "scripts": {
     "test": "bun test",

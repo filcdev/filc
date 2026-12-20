@@ -19,8 +19,8 @@ export {
   useUpdateSiteTheme,
   useUpdateThemeSchedule,
 } from './hooks';
-export { themeNavItem } from './nav';
-export { themeAdminRoute } from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';
 export {
   THEME_COPY,
   THEMES,

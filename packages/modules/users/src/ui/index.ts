@@ -19,5 +19,6 @@ export {
   USERS_PAGE_SIZE,
   type User,
 } from './hooks';
-export { usersNavItem } from './nav';
-export { usersAdminRoute } from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';
+export { moduleSettings } from './settings';

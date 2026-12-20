@@ -11,7 +11,7 @@ import {
 import {
   extractedModulePackages,
   moduleManifests,
-} from '../src/registry/manifests';
+} from '../src/registry/generated-modules';
 import {
   applyBoundaryBaseline,
   type BoundaryViolation,
@@ -51,6 +51,7 @@ const REQUIRED_EXPORTS = {
 const STANDARD_OPTIONAL_EXPORTS = {
   env: './src/env.ts',
   locales: './src/locales/index.ts',
+  runtime: './src/runtime.ts',
   schema: './src/server/schema.ts',
   schemas: './src/schemas.ts',
   ui: './src/ui/index.ts',
@@ -153,7 +154,7 @@ const checkModuleExports = (
     const isUiSubpath = key.startsWith('./ui/') && key.length > './ui/'.length;
     if (!isStandardKey && !isUiSubpath) {
       issues.push(
-        `Module package "${pkg.name}" has non-standard export "${key}"; allowed exports are ./contract, ./manifest, ./router, ./public, ./schema, ./schemas, ./ui (+ ./ui/<entry>), ./locales`
+        `Module package "${pkg.name}" has non-standard export "${key}"; allowed exports are ./contract, ./manifest, ./router, ./public, ./runtime, ./schema, ./schemas, ./ui (+ ./ui/<entry>), ./locales`
       );
       continue;
     }

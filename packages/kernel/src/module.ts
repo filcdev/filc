@@ -1,6 +1,9 @@
 import { getLogger } from '@logtape/logtape';
+import type { SQL, SQLWrapper } from 'drizzle-orm';
 
+import type { registerAuthHook } from './auth-hooks';
 import { conflict, notFound } from './http';
+import type { PreferenceModuleDefinition } from './preferences';
 
 const logger = getLogger(['chronos', 'modules']);
 
@@ -14,15 +17,93 @@ export const MODULE_MANIFEST_FIELDS = [
 /**
  * One module's static declaration: identity, whether the deployment requires
  * it, the module ids it needs enabled, and the top-level RPC router keys it
- * owns. Extracted module packages export their manifest through
- * `@filcdev/module-<id>/manifest`; app-local modules keep a pure `_manifest.ts`.
- * Every manifest carries exactly the same fields.
+ * owns. Every module package exports its manifest through
+ * `@filcdev/module-<id>/manifest`; there are no app-local modules and every
+ * manifest carries exactly the same fields.
  */
 export type ModuleManifest = {
   readonly id: string;
   readonly required: boolean;
   readonly dependsOn: readonly string[];
   readonly routeKeys: readonly string[];
+};
+
+/**
+ * One piece of scheduled work a module contributes to the shared cron baker.
+ * Matches the shape `baker.add` takes, narrowed to the three fields a scheduled
+ * job needs.
+ */
+export type ModuleJob = {
+  callback: () => Promise<void> | void;
+  cron: string;
+  name: string;
+};
+
+/**
+ * Structural view of a notification handler. The notifications module owns
+ * the concrete `NotificationHandler` type (payload, audience and content);
+ * kernel only needs enough shape to collect runtime descriptors without
+ * importing a module package.
+ */
+export type ModuleNotificationHandler = {
+  buildContent: (
+    payload: never,
+    locale: string
+  ) => { title: string; content: string };
+  getAudience: (payload: never) => Promise<readonly unknown[]>;
+  getDelay: () => number;
+  preferenceKey?: string;
+  type: string;
+};
+
+export type ModuleAuthHookRegistrar = typeof registerAuthHook;
+
+/**
+ * Structural view of the school-backed teacher link resolver owned by the
+ * notifications module. School registers it through `ModuleHost`, so school
+ * does not need a package dependency on notifications.
+ */
+export type ModuleTeacherLinkResolver = {
+  isTeacherUser: (userId: string) => Promise<boolean>;
+  linkedTeacherExists: (userId: string | SQLWrapper) => SQL<boolean>;
+};
+
+/**
+ * App-provided extension points modules may call from their runtime
+ * `serverExtensions`, keeping the module dependency graph acyclic. Modules
+ * that already declare another module in `dependsOn` call that module's
+ * `./public` surface directly instead.
+ */
+export type ModuleHost = {
+  registerTeacherLinkResolver: (
+    resolver: ModuleTeacherLinkResolver | null
+  ) => void;
+};
+
+/**
+ * Optional runtime descriptor a module exports from `./runtime` (`src/runtime.ts`).
+ * Chronos collects every descriptor through the generated runtime registry and
+ * invokes the callbacks at boot, so adding a backend module needs no edits to
+ * the app's registry files. Tables and routers stay separate so `db` and
+ * `env-config` never load runtime behaviour early.
+ */
+export type ModuleRuntime = {
+  /**
+   * Deployment-level availability (for example a module-owned env kill switch).
+   * When present and returning false, the module is forced off and cannot be
+   * toggled on, regardless of persisted `module_state`.
+   */
+  available?: () => boolean;
+  /** Scheduled work, registered on the shared cronbake baker at boot. */
+  jobs?: readonly ModuleJob[];
+  /** Notification handlers, registered on the notification engine at boot. */
+  notifications?: readonly ModuleNotificationHandler[];
+  /** Module-scoped preference payload definitions registered at boot. */
+  preferences?: readonly PreferenceModuleDefinition[];
+  /** Install auth lifecycle hooks (called before auth handles requests). */
+  authHooks?: (register: ModuleAuthHookRegistrar) => void;
+  /** Register server extension points through the app-provided host. */
+  serverExtensions?: (host: ModuleHost) => void;
 };
 
 export type ModuleStateView = {

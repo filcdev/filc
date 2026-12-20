@@ -23,6 +23,7 @@ export {
   createApiKeySchema,
   renameApiKeySchema,
 } from './form-schemas';
-export { apiKeysNavItem } from './nav';
-export { apiKeysAdminRoute } from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';
 export { useCopyToClipboard } from './use-copy-to-clipboard';
+export { moduleSettings } from './settings';

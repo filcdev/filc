@@ -15,14 +15,15 @@
     "./ui/hooks": "./src/ui/hooks.ts",
     "./ui/kiosk-dialog": "./src/ui/kiosk-dialog.tsx",
     "./ui/nav": "./src/ui/nav.ts",
-    "./ui/route": "./src/ui/route.ts",
     "./locales": "./src/locales/index.ts",
     "./ui/kiosk-screen": "./src/ui/kiosk-screen.tsx",
     "./ui/kiosk-shell": "./src/ui/kiosk/shell.tsx",
     "./ui/kiosk-runtime": "./src/ui/kiosk/runtime.tsx",
     "./ui/kiosk-hooks": "./src/ui/kiosk/hooks/kiosk.ts",
     "./ui/kiosk-kinds": "./src/ui/kiosk-kinds.ts",
-    "./ui/kiosk-kind-tv": "./src/ui/kiosk-kind-tv.tsx"
+    "./ui/kiosk-kind-tv": "./src/ui/kiosk-kind-tv.tsx",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.ts"
   },
   "scripts": {
     "test": "bun test",

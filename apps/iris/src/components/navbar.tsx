@@ -1,12 +1,8 @@
 import { Lazy } from '@filcdev/iris-runtime/components/lazy';
 import { useSettingsDialog } from '@filcdev/iris-runtime/components/settings-dialog-store';
+import { useModuleNavFilter } from '@filcdev/iris-runtime/module-nav-filter';
 import { useHasPermission } from '@filcdev/iris-runtime/permissions';
 import { authClient, useSession } from '@filcdev/kernel/auth/client';
-import { useModuleNavFilter } from '@filcdev/module-modules/ui/hooks';
-import { newsPublicNavItem } from '@filcdev/module-news/ui/nav';
-import { NotificationBell } from '@filcdev/module-notifications/ui/notification-bell';
-import { timetablePublicNavItems } from '@filcdev/module-timetable/ui/nav';
-import { wifiSelfNavItem } from '@filcdev/module-wifi/ui/nav';
 import {
   Avatar,
   AvatarFallback,
@@ -40,16 +36,8 @@ import type { ElementType, ReactNode } from 'react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { moduleNav } from '@/generated/module-nav';
 import { ADMIN_UI_PERMISSIONS } from '@/utils/admin-ui-permissions';
-
-// The bug report dialog is a click away and costs real weight (TanStack Form,
-// the date picker, its calendar). It loads on first use instead of with every
-// page that renders the navbar. The settings dialog is mounted once at the app
-// root instead — several components open it, and only one instance may exist.
-const loadBugReportDialog = () =>
-  import('@filcdev/module-bug-report/ui/bug-report-dialog').then((m) => ({
-    default: m.BugReportDialog,
-  }));
 
 type NavbarProps = {
   children?: ReactNode;
@@ -66,24 +54,12 @@ type NavItem = {
 };
 
 const NAV_ITEMS: NavItem[] = [
-  ...timetablePublicNavItems.map((item) => ({
+  ...moduleNav.navbarItems.map((item) => ({
     icon: item.icon,
     labelKey: item.titleKey,
     moduleId: item.moduleId,
     to: item.url,
   })),
-  {
-    icon: newsPublicNavItem.icon,
-    labelKey: newsPublicNavItem.titleKey,
-    moduleId: newsPublicNavItem.moduleId,
-    to: newsPublicNavItem.url,
-  },
-  {
-    icon: wifiSelfNavItem.icon,
-    labelKey: wifiSelfNavItem.titleKey,
-    moduleId: wifiSelfNavItem.moduleId,
-    to: wifiSelfNavItem.url,
-  },
   {
     adminOnly: true,
     icon: UserCog,
@@ -142,8 +118,10 @@ export function Navbar({
           )}
 
           <div className="ml-auto flex min-w-0 items-center gap-3">
-            {data && <NotificationBell />}
-            {data && <Lazy load={loadBugReportDialog} />}
+            {data &&
+              moduleNav.navbarActions.map((action) => (
+                <Lazy key={action.id} load={action.load} />
+              ))}
 
             <NavbarAccount />
           </div>

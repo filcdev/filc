@@ -5,21 +5,28 @@ import {
   configureModules,
   listModuleStates,
   MODULE_STATE_REFRESH_TTL_MS,
+  type ModuleRuntime,
 } from '@filcdev/kernel/module';
-import { wifiEnv } from '@filcdev/module-wifi/env';
 import { getLogger } from '@logtape/logtape';
 
-import { moduleManifests } from '@/registry/manifests';
+import { moduleManifests } from '@/registry/generated-modules';
+import { moduleRuntimes } from '@/registry/generated-runtime';
 
 const logger = getLogger(['chronos', 'modules']);
 
 /**
- * Modules the deployment itself forbids: `CHRONOS_WIFI_ENABLED=false` remains
- * a hard kill switch and makes wifi unavailable and non-togglable regardless of
- * the persisted `module_state` rows.
+ * Modules the deployment itself forbids: a module's `./runtime` descriptor can
+ * declare `available: () => false` (for example `CHRONOS_WIFI_ENABLED=false`),
+ * making it unavailable and non-togglable regardless of persisted
+ * `module_state` rows.
  */
 const unavailableModuleIds = (): string[] =>
-  wifiEnv.wifiEnabled ? [] : ['wifi'];
+  moduleRuntimes
+    .filter((entry) => {
+      const runtime: ModuleRuntime = entry.runtime;
+      return runtime.available?.() === false;
+    })
+    .map((entry) => entry.id);
 
 /**
  * Shared source of truth for module availability. Replicas cache these rows for

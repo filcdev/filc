@@ -1,47 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
 import { mergeModuleLocales } from '@filcdev/iris-runtime/locales';
-import activityLogLocales from '@filcdev/module-activity-log/locales';
-import apiKeysLocales from '@filcdev/module-api-keys/locales';
-import bugReportLocales from '@filcdev/module-bug-report/locales';
-import dashboardLocales from '@filcdev/module-dashboard/locales';
-import doorlockLocales from '@filcdev/module-doorlock/locales';
-import healthLocales from '@filcdev/module-health/locales';
-import kioskLocales from '@filcdev/module-kiosk/locales';
-import modulesLocales from '@filcdev/module-modules/locales';
-import { MODULE_ICONS } from '@filcdev/module-modules/ui/module-presentation';
-import navigatorLocales from '@filcdev/module-navigator/locales';
-import newsLocales from '@filcdev/module-news/locales';
-import notificationsLocales from '@filcdev/module-notifications/locales';
-import rolesLocales from '@filcdev/module-roles/locales';
-import schoolLocales from '@filcdev/module-school/locales';
-import themeLocales from '@filcdev/module-theme/locales';
-import timetableLocales from '@filcdev/module-timetable/locales';
-import usersLocales from '@filcdev/module-users/locales';
-import wifiLocales from '@filcdev/module-wifi/locales';
+
+import { moduleLocales } from './generated/module-locales';
+import { modulePresentations } from './generated/module-presentations';
 
 const rootUrl = new URL('../../../', import.meta.url);
 const rootPath = decodeURIComponent(rootUrl.pathname);
-
-const moduleLocales = [
-  activityLogLocales,
-  apiKeysLocales,
-  bugReportLocales,
-  dashboardLocales,
-  doorlockLocales,
-  healthLocales,
-  kioskLocales,
-  modulesLocales,
-  navigatorLocales,
-  newsLocales,
-  notificationsLocales,
-  rolesLocales,
-  schoolLocales,
-  themeLocales,
-  timetableLocales,
-  usersLocales,
-  wifiLocales,
-];
 
 const readJson = (relativePath: string) =>
   Bun.file(`${rootPath}${relativePath}`).json() as Promise<
@@ -99,14 +64,17 @@ describe('module presentation metadata', () => {
       moduleLocales
     );
     const ids = await manifestIds();
-    expect(ids.length).toBe(17);
-    expect(Object.keys(MODULE_ICONS).sort()).toEqual([...ids].sort());
+    expect(ids.length).toBeGreaterThan(0);
+    expect(Object.keys(modulePresentations).sort()).toEqual([...ids].sort());
 
     for (const id of ids) {
-      expect(MODULE_ICONS[id as keyof typeof MODULE_ICONS]).toBeTruthy();
+      const presentation =
+        modulePresentations[id as keyof typeof modulePresentations];
+      expect(presentation).toBeTruthy();
+      expect(presentation.icon).toBeTruthy();
       for (const lng of ['en', 'hu'] as const) {
-        const name = localeAt(merged[lng], `modules.${id}.name`);
-        const description = localeAt(merged[lng], `modules.${id}.description`);
+        const name = localeAt(merged[lng], presentation.nameKey);
+        const description = localeAt(merged[lng], presentation.descriptionKey);
         expect(typeof name).toBe('string');
         expect(String(name).trim().length).toBeGreaterThan(0);
         expect(typeof description).toBe('string');

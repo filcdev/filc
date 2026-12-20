@@ -1,31 +1,42 @@
+import type { IrisModuleNav } from '@filcdev/iris-runtime/navigation';
 import { permissions } from '@filcdev/kernel/contracts/permissions';
 import { Bell, Newspaper } from 'lucide-react';
 
-/** Sidebar section for the news admin pages. */
-export const newsAdminNav = {
-  id: 'communications',
-  items: [
+/** Sidebar section and public navbar item for the news module. */
+export const moduleNav = {
+  adminSections: [
     {
-      icon: Bell,
-      permission: permissions.announcementsCreate,
-      titleKey: 'announcements.title',
-      url: '/admin/news/announcements',
-    },
-    {
-      icon: Bell,
-      permission: permissions.systemMessagesManage,
-      titleKey: 'systemMessages.title',
-      url: '/admin/news/system-messages',
+      id: 'communications',
+      items: [
+        {
+          icon: Bell,
+          moduleId: 'news',
+          order: 10,
+          permission: permissions.announcementsCreate,
+          titleKey: 'announcements.title',
+          url: '/admin/news/announcements',
+        },
+        {
+          icon: Bell,
+          moduleId: 'news',
+          order: 20,
+          permission: permissions.systemMessagesManage,
+          titleKey: 'systemMessages.title',
+          url: '/admin/news/system-messages',
+        },
+      ],
+      labelKey: 'admin.communications',
+      moduleId: 'news',
+      order: 30,
     },
   ],
-  labelKey: 'admin.communications',
-  moduleId: 'news',
-} as const;
-
-/** Public navbar entry for the news panel. */
-export const newsPublicNavItem = {
-  icon: Newspaper,
-  moduleId: 'news',
-  titleKey: 'news.title',
-  url: '/news',
-} as const;
+  navbarItems: [
+    {
+      icon: Newspaper,
+      moduleId: 'news',
+      order: 30,
+      titleKey: 'news.title',
+      url: '/news',
+    },
+  ],
+} as const satisfies IrisModuleNav;

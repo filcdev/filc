@@ -1,8 +1,7 @@
 import { recordAuditEvent, withAuditContext } from '@filcdev/kernel/audit';
 import { isModuleEnabled, refreshModuleState } from '@filcdev/kernel/module';
+import type { ModuleJob } from '@filcdev/kernel/module';
 import { getLogger } from '@logtape/logtape';
-
-import type { ModuleJob } from '@/registry/module';
 
 const logger = getLogger(['chronos', 'cron']);
 

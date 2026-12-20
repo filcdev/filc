@@ -2,18 +2,14 @@ import { registerAuthHook } from '@filcdev/kernel/auth-hooks';
 import { isInlineImage, withStoredImage } from '@filcdev/kernel/auth/avatars';
 import { env } from '@filcdev/kernel/env';
 import { ensureUserPreferences } from '@filcdev/kernel/preferences-store';
-import { registerSchoolAuthHooks } from '@filcdev/module-school/public';
-import { registerWifiAuthHooks } from '@filcdev/module-wifi/public';
 
 /**
- * Compose module and app auth lifecycle hooks. The app entrypoint calls this
- * before auth handles requests; the auth config only invokes the kernel
- * registry, keeping module tables out of `features/auth/authentication.ts`.
+ * App-level auth lifecycle hooks (core preferences row, admin role, avatar
+ * ingestion). Module-owned auth hooks are registered from generated runtime
+ * descriptors in `registry/extensions.ts`, before these run. The app
+ * entrypoint calls this before auth handles requests.
  */
 export function registerModuleAuthHooks(): void {
-  registerSchoolAuthHooks();
-  registerWifiAuthHooks();
-
   registerAuthHook('user.create.after', async (user) => {
     if (!user.id) {
       return;

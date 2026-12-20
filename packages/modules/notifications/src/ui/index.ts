@@ -21,7 +21,7 @@ export {
   useUnsubscribe,
   useUpdateNotificationSettings,
 } from './hooks';
-export { notificationsDevNavItem } from './nav';
+export { moduleNav } from './nav';
 export { NotificationBell } from './notification-bell';
 export {
   NotificationHighlights,
@@ -36,10 +36,7 @@ export {
   type NotificationPreferencesState,
 } from './notification-preferences-reducer';
 export { NotificationsPane } from './notifications-pane';
-export {
-  notificationsAdminDevRoute,
-  notificationsSettingsRoute,
-  notificationsUnsubscribeRoute,
-} from './route';
+export { moduleRoutes } from './routes';
 export { NotificationsSettingsPage } from './settings-notifications-page';
 export { UnsubscribePage } from './unsubscribe-page';
+export { moduleSettings } from './settings';

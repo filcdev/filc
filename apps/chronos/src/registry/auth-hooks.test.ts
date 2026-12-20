@@ -2,7 +2,7 @@ import { afterAll, beforeEach, describe, expect, it, mock } from 'bun:test';
 
 import { user as userTable } from '@filcdev/kernel/database/schema/authentication';
 import { userPreferences } from '@filcdev/kernel/preferences';
-import { wifiUser } from '@filcdev/module-wifi/public';
+import { registerWifiAuthHooks, wifiUser } from '@filcdev/module-wifi/public';
 
 /**
  * App auth hooks read module tables through `@filcdev/kernel/db`. The database,
@@ -102,7 +102,8 @@ await mock.module('@filcdev/kernel/auth/avatars', () => ({
   },
 }));
 
-const { teacher } = await import('@filcdev/module-school/public');
+const { registerSchoolAuthHooks, teacher } =
+  await import('@filcdev/module-school/public');
 const { registerModuleAuthHooks } = await import('@/registry/auth-hooks');
 const { resetAuthHooks, runAuthAfterHooks, runAuthBeforeHooks } =
   await import('@filcdev/kernel/auth-hooks');
@@ -114,6 +115,8 @@ beforeEach(() => {
   state.userRows.length = 0;
   state.wifiLink = undefined;
   resetAuthHooks();
+  registerSchoolAuthHooks();
+  registerWifiAuthHooks();
   registerModuleAuthHooks();
 });
 

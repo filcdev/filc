@@ -3,24 +3,10 @@
 @import '@filcdev/ui/themes.css';
 @import '@fontsource-variable/outfit';
 @import '@fontsource-variable/host-grotesk/wght.css';
+@import './generated/module-sources.css';
 
 @source '../../../packages/ui/src';
 @source '../../../packages/iris-runtime/src';
-@source '../../../packages/modules/activity-log/src/ui';
-@source '../../../packages/modules/api-keys/src/ui';
-@source '../../../packages/modules/bug-report/src/ui';
-@source '../../../packages/modules/dashboard/src/ui';
-@source '../../../packages/modules/doorlock/src/ui';
-@source '../../../packages/modules/kiosk/src/ui';
-@source '../../../packages/modules/modules/src/ui';
-@source '../../../packages/modules/navigator/src/ui';
-@source '../../../packages/modules/news/src/ui';
-@source '../../../packages/modules/notifications/src/ui';
-@source '../../../packages/modules/roles/src/ui';
-@source '../../../packages/modules/theme/src/ui';
-@source '../../../packages/modules/timetable/src/ui';
-@source '../../../packages/modules/users/src/ui';
-@source '../../../packages/modules/wifi/src/ui';
 
 @theme inline {
   --font-sans: "Outfit Variable", sans-serif;

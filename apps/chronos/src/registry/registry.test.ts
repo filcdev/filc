@@ -6,7 +6,11 @@ import { MODULE_MANIFEST_FIELDS } from '@filcdev/kernel/module';
 
 import { checkModuleBoundaries } from '../../scripts/boundaries';
 import { collectSchemaOwnership } from '../../scripts/boundary-scanner';
-import { extractedModulePackages, moduleManifests } from './manifests';
+import {
+  extractedModulePackages,
+  generatedModules,
+  moduleManifests,
+} from './generated-modules';
 
 const ROOT_DIR = fileURLToPath(new URL('../../../../', import.meta.url));
 
@@ -111,9 +115,20 @@ describe('module registry', () => {
 
   it('has extracted package entries for every package manifest', () => {
     expect(extractedModulePackages.length).toBeGreaterThan(0);
+    expect(extractedModulePackages).toBe(generatedModules);
     for (const entry of extractedModulePackages) {
       expect(moduleManifests).toContain(entry.manifest);
+      expect(entry.id).toBe(entry.manifest.id);
+      expect(entry.routeKeys).toEqual(entry.manifest.routeKeys);
+      expect(entry.packageName).toBe(`@filcdev/module-${entry.directory}`);
+      expect(typeof entry.hasEnv).toBe('boolean');
+      expect(typeof entry.hasSchema).toBe('boolean');
     }
+  });
+
+  it('keeps generated metadata sorted by manifest id and deterministic', () => {
+    const ids = generatedModules.map((entry) => entry.id);
+    expect(ids).toEqual([...ids].sort((a, b) => a.localeCompare(b)));
   });
 
   it('gives every manifest the same canonical field set', () => {

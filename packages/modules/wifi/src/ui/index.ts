@@ -53,15 +53,8 @@ export {
   useWifiSelf,
   useWifiStatus,
 } from './hooks';
-export { wifiAdminNav, wifiSelfNavItem } from './nav';
-export {
-  wifiAdminDashboardRoute,
-  wifiAdminNasRoute,
-  wifiAdminRoutes,
-  wifiAdminSpeedProfilesRoute,
-  wifiAdminUsersRoute,
-  wifiSelfRoute,
-} from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';
 export { WifiAuthChart } from './wifi-auth-chart';
 export {
   WifiDeviceDialog,

@@ -8,12 +8,14 @@
   "packageManager": "bun@1.5.0",
   "private": true,
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
-    "typecheck": "turbo run typecheck",
+    "dev": "bun run modules:sync && turbo run dev",
+    "build": "bun run modules:sync && turbo run build",
+    "typecheck": "bun run modules:sync && turbo run typecheck",
     "test": "turbo run test",
+    "modules:sync": "bun run apps/chronos/scripts/modules-sync.ts",
+    "modules:check": "bun run apps/chronos/scripts/modules-sync.ts --check",
     "openapi:check": "bun --cwd apps/chronos run openapi:check",
-    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun --cwd apps/chronos run modules:check && bun typecheck && bun run build && bun run openapi:check",
+    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun run modules:check && bun --cwd apps/chronos run modules:check && bun typecheck && bun run build && bun run openapi:check",
     "prepare": "lefthook install --reset-hooks-path || true"
   },
   "workspaces": {

@@ -339,12 +339,14 @@
     "packages/modules/health": {
       "name": "@filcdev/module-health",
       "dependencies": {
+        "@filcdev/iris-runtime": "workspace:*",
         "@filcdev/kernel": "workspace:*",
         "@logtape/logtape": "^2.4.3",
         "@orpc/contract": "catalog:",
         "@orpc/server": "catalog:",
         "dayjs": "catalog:",
         "drizzle-orm": "^0.45.4",
+        "lucide-react": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {
@@ -529,11 +531,13 @@
     "packages/modules/school": {
       "name": "@filcdev/module-school",
       "dependencies": {
+        "@filcdev/iris-runtime": "workspace:*",
         "@filcdev/kernel": "workspace:*",
         "@logtape/logtape": "^2.4.3",
         "@orpc/contract": "catalog:",
         "@orpc/server": "catalog:",
         "drizzle-orm": "^0.45.4",
+        "lucide-react": "catalog:",
         "zod": "catalog:",
       },
       "devDependencies": {

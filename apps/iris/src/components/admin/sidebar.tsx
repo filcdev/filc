@@ -1,21 +1,6 @@
+import { useModuleNavFilter } from '@filcdev/iris-runtime/module-nav-filter';
 import { hasPermission } from '@filcdev/iris-runtime/permissions';
 import { useSession } from '@filcdev/kernel/auth/client';
-import { activityLogNavItem } from '@filcdev/module-activity-log/ui/nav';
-import { apiKeysNavItem } from '@filcdev/module-api-keys/ui/nav';
-import { bugReportNavItem } from '@filcdev/module-bug-report/ui/nav';
-import { dashboardNavItem } from '@filcdev/module-dashboard/ui/nav';
-import { doorlockAdminNav } from '@filcdev/module-doorlock/ui/nav';
-import { kioskNavItem } from '@filcdev/module-kiosk/ui/nav';
-import { useModuleNavFilter } from '@filcdev/module-modules/ui/hooks';
-import { modulesNavItem } from '@filcdev/module-modules/ui/nav';
-import { navigatorAdminNav } from '@filcdev/module-navigator/ui/nav';
-import { newsAdminNav } from '@filcdev/module-news/ui/nav';
-import { notificationsDevNavItem } from '@filcdev/module-notifications/ui/nav';
-import { rolesNavItem } from '@filcdev/module-roles/ui/nav';
-import { themeNavItem } from '@filcdev/module-theme/ui/nav';
-import { timetableAdminNav } from '@filcdev/module-timetable/ui/nav';
-import { usersNavItem } from '@filcdev/module-users/ui/nav';
-import { wifiAdminNav } from '@filcdev/module-wifi/ui/nav';
 import {
   Sidebar,
   SidebarContent,
@@ -35,6 +20,8 @@ import { ChevronDown, GraduationCap, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { moduleNav } from '@/generated/module-nav';
+
 type MenuIcon = LucideIcon;
 
 type MenuItem = {
@@ -52,155 +39,32 @@ type MenuCategory = {
   moduleId?: string;
 };
 
-type ModuleNavSection = {
-  id: string;
-  labelKey: string;
-  moduleId?: string;
-  items: readonly {
-    icon: MenuIcon;
-    permission?: string;
-    titleKey: string;
-    url: string;
-  }[];
-};
-
 /**
- * The sidebar menu tree. Module-owned entries declare their module and are
- * hidden while that module is disabled; the dev tools only appear in
- * development. It lives in a hook because the tree is data, not markup.
+ * The sidebar menu tree, assembled from the generated module nav sections.
+ * Module-owned entries declare their module and are hidden while that module
+ * is disabled; development-only sections are filtered here.
  */
 function useAdminMenuCategories(): MenuCategory[] {
   const { t } = useTranslation();
   const isModuleVisible = useModuleNavFilter();
 
   return useMemo(() => {
-    const section = (nav: ModuleNavSection): MenuCategory => ({
-      id: nav.id,
-      items: nav.items.map((item) => ({
-        icon: item.icon,
-        moduleId: nav.moduleId,
-        permission: item.permission,
-        title: t(item.titleKey),
-        url: item.url,
-      })),
-      label: t(nav.labelKey),
-      moduleId: nav.moduleId,
-    });
-
-    const categories: MenuCategory[] = [
-      {
-        id: 'overview',
-        items: [
-          {
-            icon: dashboardNavItem.icon,
-            moduleId: dashboardNavItem.moduleId,
-            title: t(dashboardNavItem.titleKey),
-            url: dashboardNavItem.url,
-          },
-        ],
-        label: t('dashboard.overview'),
-        moduleId: 'dashboard',
-      },
-      section(timetableAdminNav),
-      section(newsAdminNav),
-      section(doorlockAdminNav),
-      {
-        id: 'management',
-        items: [
-          {
-            icon: usersNavItem.icon,
-            moduleId: usersNavItem.moduleId,
-            permission: usersNavItem.permission,
-            title: t(usersNavItem.titleKey),
-            url: usersNavItem.url,
-          },
-          {
-            icon: rolesNavItem.icon,
-            moduleId: rolesNavItem.moduleId,
-            permission: rolesNavItem.permission,
-            title: t(rolesNavItem.titleKey),
-            url: rolesNavItem.url,
-          },
-          {
-            icon: apiKeysNavItem.icon,
-            moduleId: apiKeysNavItem.moduleId,
-            permission: apiKeysNavItem.permission,
-            title: t(apiKeysNavItem.titleKey),
-            url: apiKeysNavItem.url,
-          },
-          {
-            icon: bugReportNavItem.icon,
-            moduleId: bugReportNavItem.moduleId,
-            permission: bugReportNavItem.permission,
-            title: t(bugReportNavItem.titleKey),
-            url: bugReportNavItem.url,
-          },
-          {
-            icon: activityLogNavItem.icon,
-            moduleId: activityLogNavItem.moduleId,
-            permission: activityLogNavItem.permission,
-            title: t(activityLogNavItem.titleKey),
-            url: activityLogNavItem.url,
-          },
-          {
-            icon: modulesNavItem.icon,
-            moduleId: modulesNavItem.moduleId,
-            permission: modulesNavItem.permission,
-            title: t(modulesNavItem.titleKey),
-            url: modulesNavItem.url,
-          },
-        ],
-        label: t('admin.management'),
-      },
-      {
-        id: 'appearance',
-        items: [
-          {
-            icon: themeNavItem.icon,
-            moduleId: themeNavItem.moduleId,
-            permission: themeNavItem.permission,
-            title: t(themeNavItem.titleKey),
-            url: themeNavItem.url,
-          },
-        ],
-        label: t('admin.appearance'),
-        moduleId: themeNavItem.moduleId,
-      },
-      section(navigatorAdminNav),
-      {
-        id: 'kiosks',
-        items: [
-          {
-            icon: kioskNavItem.icon,
-            moduleId: kioskNavItem.moduleId,
-            permission: kioskNavItem.permission,
-            title: t(kioskNavItem.titleKey),
-            url: kioskNavItem.url,
-          },
-        ],
-        label: t('admin.kiosks'),
-        moduleId: kioskNavItem.moduleId,
-      },
-      section(wifiAdminNav),
-      ...(import.meta.env.MODE === 'development'
-        ? [
-            {
-              id: 'developer',
-              items: [
-                {
-                  icon: notificationsDevNavItem.icon,
-                  moduleId: notificationsDevNavItem.moduleId,
-                  permission: notificationsDevNavItem.permission,
-                  title: t(notificationsDevNavItem.titleKey),
-                  url: notificationsDevNavItem.url,
-                },
-              ],
-              label: t('admin.developer'),
-              moduleId: notificationsDevNavItem.moduleId,
-            },
-          ]
-        : []),
-    ];
+    const categories: MenuCategory[] = moduleNav.adminSections
+      .filter(
+        (section) => !section.devOnly || import.meta.env.MODE === 'development'
+      )
+      .map((section) => ({
+        id: section.id,
+        items: section.items.map((item) => ({
+          icon: item.icon,
+          moduleId: item.moduleId,
+          permission: item.permission,
+          title: t(item.titleKey),
+          url: item.url,
+        })),
+        label: t(section.labelKey),
+        moduleId: section.moduleId,
+      }));
 
     return categories
       .filter((category) => isModuleVisible(category.moduleId))

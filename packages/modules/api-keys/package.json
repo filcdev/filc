@@ -13,14 +13,16 @@
     "./ui/api-keys-table": "./src/ui/api-keys-table.tsx",
     "./ui/hooks": "./src/ui/hooks.ts",
     "./ui/nav": "./src/ui/nav.ts",
-    "./ui/route": "./src/ui/route.ts",
     "./ui/api-keys-card": "./src/ui/api-keys-card.tsx",
     "./ui/api-keys-pane": "./src/ui/api-keys-pane.tsx",
     "./ui/create-api-key-dialog": "./src/ui/create-api-key-dialog.tsx",
     "./ui/form-schemas": "./src/ui/form-schemas.ts",
     "./ui/rename-api-key-dialog": "./src/ui/rename-api-key-dialog.tsx",
     "./ui/use-copy-to-clipboard": "./src/ui/use-copy-to-clipboard.ts",
-    "./locales": "./src/locales/index.ts"
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.ts",
+    "./ui/settings": "./src/ui/settings.ts"
   },
   "scripts": {
     "test": "bun test",

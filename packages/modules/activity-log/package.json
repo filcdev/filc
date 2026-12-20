@@ -7,6 +7,7 @@
     "./manifest": "./src/manifest.ts",
     "./router": "./src/router.ts",
     "./public": "./src/public.ts",
+    "./runtime": "./src/runtime.ts",
     "./schema": "./src/server/schema.ts",
     "./schemas": "./src/schemas.ts",
     "./env": "./src/env.ts",
@@ -15,7 +16,8 @@
     "./ui/activity-log-page": "./src/ui/activity-log-page.tsx",
     "./ui/hooks": "./src/ui/hooks.ts",
     "./ui/nav": "./src/ui/nav.ts",
-    "./ui/route": "./src/ui/route.tsx"
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.tsx"
   },
   "scripts": {
     "test": "bun test",

@@ -33,5 +33,5 @@ export {
   useUpdateNavigatorTranslation,
   useUpdateStair,
 } from './hooks';
-export { navigatorAdminNav } from './nav';
-export { navigatorAdminRoutes } from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';

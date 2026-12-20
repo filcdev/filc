@@ -30,7 +30,7 @@ This is a Bun + Turborepo monorepo.
 | `packages/ui`           | Shared design system (`@filcdev/ui`): shadcn-style primitives, theme tokens, seasonal skins and `SiteThemeArt`                                                                                                                                                                              |
 | `packages/tsconfig`     | Shared TypeScript config presets (`@filcdev/tsconfig`)                                                                                                                                                                                                                                      |
 
-The kiosk disk image (`../kiosk`) and the FreeRADIUS deployment (`../radius`) live in separate sibling repositories outside this monorepo. Each module package owns its contract, handlers, manifest, schema/wire schemas, UI code routes and locale fragment; see [docs/module-authoring.md](docs/module-authoring.md) for the package anatomy and checklist.
+The kiosk disk image (`../kiosk`) and the FreeRADIUS deployment (`../radius`) live in separate sibling repositories outside this monorepo. Each module package owns its contract, handlers, manifest, schema/wire schemas, UI code routes/nav/presentation and locale fragment; `bun run modules:sync` generates the central Chronos/API composition and Iris frontend registry, `bun run modules:check` fails when they are stale, and `bun --cwd apps/chronos run scaffold:module -- <id>` creates a golden package skeleton. See [docs/module-authoring.md](docs/module-authoring.md) for the package anatomy and checklist.
 
 ## Quickstart
 

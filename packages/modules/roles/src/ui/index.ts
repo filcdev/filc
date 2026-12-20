@@ -9,5 +9,5 @@ export {
   useUpdateRole,
   type Role,
 } from './hooks';
-export { rolesNavItem } from './nav';
-export { rolesAdminRoute } from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';

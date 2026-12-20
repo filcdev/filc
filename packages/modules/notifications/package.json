@@ -7,6 +7,7 @@
     "./manifest": "./src/manifest.ts",
     "./router": "./src/router.ts",
     "./public": "./src/public.ts",
+    "./runtime": "./src/runtime.ts",
     "./schema": "./src/server/schema.ts",
     "./schemas": "./src/schemas.ts",
     "./env": "./src/env.ts",
@@ -21,10 +22,12 @@
     "./ui/notification-preferences-reducer": "./src/ui/notification-preferences-reducer.ts",
     "./ui/notification-viewer-dialog": "./src/ui/notification-viewer-dialog.tsx",
     "./ui/notifications-pane": "./src/ui/notifications-pane.tsx",
-    "./ui/route": "./src/ui/route.ts",
     "./ui/settings-notifications-page": "./src/ui/settings-notifications-page.tsx",
     "./ui/unsubscribe-page": "./src/ui/unsubscribe-page.tsx",
-    "./locales": "./src/locales/index.ts"
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.ts",
+    "./ui/settings": "./src/ui/settings.ts"
   },
   "scripts": {
     "test": "bun test",

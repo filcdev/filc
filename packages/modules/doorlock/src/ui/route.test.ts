@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { mountModuleRoutes } from '@filcdev/iris-runtime/routes';
+import { mountModuleRouteDescriptors } from '@filcdev/iris-runtime/routes';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,19 +8,29 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 
-import { doorlockAdminRoutes, doorlockSelfRoute } from './route';
+import { moduleRoutes } from './routes';
 
-const mountRoutes = async (initialEntry: string) => {
+const mountRoutes = async (
+  initialEntry: string,
+  options: Parameters<typeof mountModuleRouteDescriptors>[2] = {}
+) => {
   const root = createRootRoute();
   const admin = createRoute({ getParentRoute: () => root, path: '/admin' });
   const privateLayout = createRoute({
     getParentRoute: () => root,
     id: 'private',
   });
-  root.addChildren([admin, privateLayout]);
-  mountModuleRoutes(admin, doorlockAdminRoutes);
-  mountModuleRoutes(privateLayout, [doorlockSelfRoute]);
-
+  const publicLayout = createRoute({
+    getParentRoute: () => root,
+    id: 'public',
+  });
+  const kiosk = createRoute({ getParentRoute: () => root, path: '/kiosk' });
+  root.addChildren([admin, privateLayout, publicLayout, kiosk]);
+  mountModuleRouteDescriptors(
+    { admin, kiosk, private: privateLayout, public: publicLayout },
+    moduleRoutes,
+    options
+  );
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: [initialEntry] }),
     routeTree: root,

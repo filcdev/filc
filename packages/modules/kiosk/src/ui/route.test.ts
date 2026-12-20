@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { mountModuleRoutes } from '@filcdev/iris-runtime/routes';
+import { mountModuleRouteDescriptors } from '@filcdev/iris-runtime/routes';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,56 +8,47 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 
-import { kioskAdminRoute, kioskScreenRoutes } from './route';
+import { moduleRoutes } from './routes';
 
-test('mounts the admin page at /admin/kiosks under the admin layout', async () => {
+const mountRoutes = async (
+  initialEntry: string,
+  options: Parameters<typeof mountModuleRouteDescriptors>[2] = {}
+) => {
   const root = createRootRoute();
-  const admin = createRoute({
+  const admin = createRoute({ getParentRoute: () => root, path: '/admin' });
+  const privateLayout = createRoute({
     getParentRoute: () => root,
-    path: '/admin',
+    id: 'private',
   });
-  root.addChildren([admin]);
-  mountModuleRoutes(admin, [kioskAdminRoute]);
-
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ['/admin/kiosks'] }),
-    routeTree: root,
-  });
-  await router.load();
-  const matches = router.state.matches;
-  const match = matches.at(-1) as { routeId?: string } | undefined;
-  const routeId = match?.routeId ?? '';
-
-  expect(match?.routeId).toBe('/admin/kiosks');
-  const routesById = router.routesById as unknown as Record<
-    string,
-    { fullPath?: string }
-  >;
-  expect(routesById[routeId]?.fullPath).toBe('/admin/kiosks');
-});
-
-test('mounts the index and TV kiosk pages under /kiosk', async () => {
-  const root = createRootRoute();
-  const kiosk = createRoute({
+  const publicLayout = createRoute({
     getParentRoute: () => root,
-    path: '/kiosk',
+    id: 'public',
   });
-  root.addChildren([kiosk]);
-  mountModuleRoutes(kiosk, kioskScreenRoutes);
-
+  const kiosk = createRoute({ getParentRoute: () => root, path: '/kiosk' });
+  root.addChildren([admin, privateLayout, publicLayout, kiosk]);
+  mountModuleRouteDescriptors(
+    { admin, kiosk, private: privateLayout, public: publicLayout },
+    moduleRoutes,
+    options
+  );
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ['/kiosk/tv'] }),
+    history: createMemoryHistory({ initialEntries: [initialEntry] }),
     routeTree: root,
   });
   await router.load();
   const match = router.state.matches.at(-1) as { routeId?: string } | undefined;
-  expect(match?.routeId).toBe('/kiosk/tv');
   const routesById = router.routesById as unknown as Record<
     string,
     { fullPath?: string }
   >;
-  expect(routesById[match?.routeId ?? '']?.fullPath).toBe('/kiosk/tv');
-  expect(
-    Object.values(routesById).some((route) => route.fullPath === '/kiosk/')
-  ).toBe(true);
+  return routesById[match?.routeId ?? '']?.fullPath;
+};
+
+test('mounts the admin page at /admin/kiosks under the admin layout', async () => {
+  expect(await mountRoutes('/admin/kiosks')).toBe('/admin/kiosks');
+});
+
+test('mounts the index and TV kiosk pages under /kiosk', async () => {
+  expect(await mountRoutes('/kiosk/tv')).toBe('/kiosk/tv');
+  expect(await mountRoutes('/kiosk')).toBe('/kiosk/');
 });

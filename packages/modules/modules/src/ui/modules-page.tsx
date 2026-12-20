@@ -2,6 +2,7 @@ import { QueryBoundary } from '@filcdev/iris-runtime/components/query-boundary';
 import { StatCard } from '@filcdev/iris-runtime/components/stat-card';
 import type { Translate } from '@filcdev/iris-runtime/i18n';
 import { useTranslation } from '@filcdev/iris-runtime/i18n';
+import { ModuleIcon } from '@filcdev/iris-runtime/module-presentation';
 import {
   Alert,
   AlertDescription,
@@ -45,7 +46,6 @@ import { useState } from 'react';
 import type { ModuleState } from '../schemas';
 import { useModules, useUpdateModule } from './hooks';
 import { getModuleToggleAction, type ModuleBlocker } from './module-flags';
-import { ModuleIcon } from './module-presentation';
 
 type ModuleFilter = 'all' | 'enabled' | 'disabled';
 

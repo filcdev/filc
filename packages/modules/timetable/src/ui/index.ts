@@ -43,20 +43,10 @@ export {
   useSelectGroup,
   useTimetableGroupDisplay,
 } from './hooks/timetable-groups';
-export { timetableAdminNav, timetablePublicNavItems } from './nav';
+export { moduleNav } from './nav';
 export { PublicSubstitutionsPage } from './public-substitutions-page';
 export { PublicTimetablePage } from './public-timetable-page';
-export {
-  timetableAdminImportRoute,
-  timetableAdminManageRoute,
-  timetableAdminMovedLessonsRoute,
-  timetableAdminRoutes,
-  timetableAdminSubstitutionsRoute,
-  timetableAdminTeachersRoute,
-  timetablePublicRoute,
-  timetablePublicRoutes,
-  timetableSubstitutionsRoute,
-} from './route';
+export { moduleRoutes } from './routes';
 export { SubstitutionDialog } from './substitution-dialog';
 export { TeacherDialog } from './teacher-dialog';
 export { TimetableEditDialog } from './timetable-edit-dialog';
@@ -78,3 +68,4 @@ export type {
   TimetableItem,
   TimetableViewModel,
 } from './types';
+export { moduleSettings } from './settings';

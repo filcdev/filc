@@ -10,5 +10,5 @@ export {
   useUpdateKiosk,
 } from './hooks';
 export { KioskDialog } from './kiosk-dialog';
-export { kioskNavItem } from './nav';
-export { kioskAdminRoute, kioskScreenRoutes } from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';

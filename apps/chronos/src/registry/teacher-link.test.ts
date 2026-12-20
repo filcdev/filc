@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from 'bun:test';
 
-import { type SQL, sql, type SQLWrapper } from 'drizzle-orm';
+import { type SQL, type SQLWrapper } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 
 const noop = () => undefined;
@@ -14,31 +14,24 @@ await mock.module('@logtape/logtape', () => ({
     warning: noop,
   }),
 }));
-await mock.module('@filcdev/module-navigator/public', () => ({
-  registerNavigatorKioskKind: noop,
-}));
-await mock.module('@filcdev/module-news/public', () => ({
-  registerNewsNotificationPreviews: noop,
-}));
-await mock.module('@filcdev/module-timetable/public', () => ({
-  registerTimetableNotificationPreviews: noop,
-}));
-await mock.module('@/registry/auth-hooks', () => ({
-  registerModuleAuthHooks: noop,
-}));
-await mock.module('@/registry/preferences', () => ({
-  registerModulePreferences: noop,
-}));
 
-const schoolCalls = { isTeacherUser: [] as string[], linked: 0 };
-await mock.module('@filcdev/module-school/public', () => ({
-  isTeacherUser: (userId: string) => {
-    schoolCalls.isTeacherUser.push(userId);
-    return Promise.resolve(true);
-  },
-  linkedTeacherExists: (userId: SQLWrapper) => {
-    schoolCalls.linked += 1;
-    return sql<boolean>`${userId} is not null`;
+const state = { selects: 0, teacherFound: false };
+await mock.module('@filcdev/kernel/db', () => ({
+  db: {
+    select: () => {
+      state.selects += 1;
+      const rows = state.teacherFound ? [{ id: 't1' }] : [];
+      return {
+        from: () => ({
+          where: () => {
+            const builder = Object.assign(Promise.resolve(rows), {
+              limit: () => Promise.resolve(rows),
+            });
+            return builder;
+          },
+        }),
+      };
+    },
   },
 }));
 
@@ -53,6 +46,10 @@ await mock.module('@filcdev/module-notifications/public', () => ({
   },
 }));
 
+const { schoolRuntime } = await import('@filcdev/module-school/runtime');
+await mock.module('@/registry/generated-runtime', () => ({
+  moduleRuntimes: [{ id: 'school', runtime: schoolRuntime }],
+}));
 const { registerModuleExtensions } = await import('./extensions');
 const { applyModuleStateChanges, configureModules, resetModuleRuntime } =
   await import('@filcdev/kernel/module');
@@ -67,8 +64,8 @@ const render = (expression: SQL) => dialect.sqlToQuery(expression);
 
 beforeEach(() => {
   registered = null;
-  schoolCalls.isTeacherUser.length = 0;
-  schoolCalls.linked = 0;
+  state.selects = 0;
+  state.teacherFound = false;
   resetModuleRuntime();
   configureModules(manifests);
   registerModuleExtensions();
@@ -87,12 +84,11 @@ test('delegates teacher checks to school while the school module is enabled', as
   if (!resolver) {
     throw new Error('resolver not registered');
   }
+  state.teacherFound = true;
   expect(await resolver.isTeacherUser('teacher-1')).toBe(true);
-  expect(schoolCalls.isTeacherUser).toEqual(['teacher-1']);
-  expect(render(resolver.linkedTeacherExists('user-1')).sql).toContain(
-    'is not null'
-  );
-  expect(schoolCalls.linked).toBe(1);
+  expect(state.selects).toBeGreaterThan(0);
+  const rendered = render(resolver.linkedTeacherExists('user-1'));
+  expect(rendered.sql).not.toBe('false');
 });
 
 test('falls back to non-teacher defaults while the school module is disabled', async () => {
@@ -100,13 +96,13 @@ test('falls back to non-teacher defaults while the school module is disabled', a
   if (!resolver) {
     throw new Error('resolver not registered');
   }
+  state.teacherFound = true;
   applyModuleStateChanges([{ enabled: false, moduleId: 'school' }]);
 
   expect(await resolver.isTeacherUser('teacher-1')).toBe(false);
-  expect(schoolCalls.isTeacherUser).toEqual([]);
   expect(render(resolver.linkedTeacherExists('user-1'))).toEqual({
     params: [],
     sql: 'false',
   });
-  expect(schoolCalls.linked).toBe(0);
+  expect(state.selects).toBe(0);
 });

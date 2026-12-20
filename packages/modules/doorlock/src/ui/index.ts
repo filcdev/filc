@@ -23,12 +23,5 @@ export {
   useUpsertDoorlockCard,
   useUpsertDoorlockDevice,
 } from './hooks';
-export { doorlockAdminNav } from './nav';
-export {
-  doorlockAdminCardsRoute,
-  doorlockAdminDashboardRoute,
-  doorlockAdminDevicesRoute,
-  doorlockAdminLogsRoute,
-  doorlockAdminRoutes,
-  doorlockSelfRoute,
-} from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';

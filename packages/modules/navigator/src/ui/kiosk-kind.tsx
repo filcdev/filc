@@ -384,3 +384,6 @@ export const navigatorKioskKindUiDefinition = {
       : { success: false as const };
   },
 };
+
+/** Kiosk UI kind contributions registered by the generated Iris registry. */
+export const moduleKioskKinds = [navigatorKioskKindUiDefinition] as const;

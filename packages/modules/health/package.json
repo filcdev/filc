@@ -7,7 +7,8 @@
     "./manifest": "./src/manifest.ts",
     "./router": "./src/router.ts",
     "./public": "./src/public.ts",
-    "./locales": "./src/locales/index.ts"
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts"
   },
   "scripts": {
     "typecheck": "tsc"
@@ -19,7 +20,9 @@
     "@orpc/server": "catalog:",
     "dayjs": "catalog:",
     "drizzle-orm": "^0.45.4",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@filcdev/iris-runtime": "workspace:*",
+    "lucide-react": "catalog:"
   },
   "devDependencies": {
     "@filcdev/tsconfig": "workspace:*",

@@ -29,11 +29,15 @@ kernel auth in `packages/kernel/src/auth/` and the boundary checker in
   `activity-log`), is its own golden package owning contract/wire
   schemas/router/manifest/UI code routes/locales. The boundary scanner rejects
   any app-local `_manifest.ts` or restored core-admin directory.
-- Runtime `jobs`/`notifications` declarations are composed through
-  `apps/chronos/src/registry/index.ts`; packages expose their runtime
-  contributions through `./public`. The Chronos `src/` has no `utils/`,
-  `modules/` or `features/` directory; `src/registry/` holds app module
-  infrastructure (`manifests`, `runtime`, `index`, `module`, `schemas`,
+- Modules declare backend runtime contributions (jobs, notifications,
+  preferences, auth hooks, server extensions) in an optional `src/runtime.ts`
+  exported as `./runtime` (one `*Runtime` descriptor `satisfies ModuleRuntime`
+  from `@filcdev/kernel/module`); Chronos composes them through the generated
+  runtime registry with no per-module edits to `src/registry/*`. The Chronos
+  `src/` has no `utils/`, `modules/` or `features/` directory;
+  `src/registry/` holds app module infrastructure (`generated-modules`,
+  `generated-routers`, `generated-schemas`, `generated-env`,
+  `generated-runtime`, `runtime`, `index`, `module`, `module-host`,
   `extensions`, `auth-hooks`, `preferences`, `cron`, `cron-job`), and
   `src/{security,telemetry,openapi-spec,middleware}` hold transport glue.
   Tables go in the schema file, never in a manifest or `_module.ts`.
@@ -47,41 +51,60 @@ bun --cwd apps/chronos run scaffold:module -- <id> \
 ```
 
 This writes `packages/modules/<dir>/package.json` (private, ESM, explicit
-exports, `test`/`typecheck` scripts), `tsconfig.json` extending
-`@filcdev/tsconfig/node.json`, and `src/{manifest,contract,router,public}.ts`
-plus a manifest smoke test. It creates no migrations and defaults the route key
-to camelCase(`id`); pass `--route-key` when the appContract/router key differs.
-`--dry-run` prints the files first.
+golden exports, `test`/`typecheck` scripts), `tsconfig.json` extending
+`@filcdev/tsconfig/react-library.json` (with `resolveJsonModule`),
+`src/{manifest,contract,router,public,runtime}.ts`, `src/locales/{index,en,hu}`
+(with `modules.<id>.{name,description}`), `src/ui/{presentation,page,routes,nav,settings,kiosk-kind,index}.*`
+(presentation descriptor, placeholder admin page/route, nav entry, and empty
+optional settings/kiosk-kind entry points) plus a manifest smoke test. It
+creates no migrations and defaults the route key to camelCase(`id`); pass
+`--route-key` when the appContract/router key differs. `--dry-run` prints the
+files first. A real run then invokes `modules:sync`, which validates the
+package, regenerates the central module composition and Iris registry and adds
+the new package to the `@filcdev/module-*` workspace dependencies of
+`packages/api`, `apps/chronos` and `apps/iris`; run `bun install` to link the
+new workspace package. `packages/modules/*` is already in the root workspace
+glob. The scaffolded module (including its generated registries) is covered by
+`modules-sync.test.ts` + `boundaries.test.ts` fixtures (including a temp
+workspace `tsc` check).
 
-Then add the workspace package to `apps/chronos` (and any consumer) with
-`bun add` / `bun install`; `packages/modules/*` is already in the root workspace
-glob.
+After changing module files, exports, route keys or manifests, run
+`bun run modules:sync` (never hand-edit the generated files) and `bun fmt`.
 
 ### Golden anatomy and exports
 
 Required explicit exports (no wildcard, no `.` root):
 
-| Export       | File              | Purpose                                                                                       |
-| ------------ | ----------------- | --------------------------------------------------------------------------------------------- |
-| `./contract` | `src/contract.ts` | oRPC contract fragment, `oc.errors(apiErrors).router(...)` once                               |
-| `./manifest` | `src/manifest.ts` | exactly `{ id, required, dependsOn, routeKeys }`                                              |
-| `./router`   | `src/router.ts`   | plain object literal mirroring the contract; `implement(contract).$context<ChronosContext>()` |
-| `./public`   | `src/public.ts`   | the only server surface other modules may import                                              |
+| Export              | File                     | Purpose                                                                                       |
+| ------------------- | ------------------------ | --------------------------------------------------------------------------------------------- |
+| `./contract`        | `src/contract.ts`        | oRPC contract fragment, `oc.errors(apiErrors).router(...)` once                               |
+| `./manifest`        | `src/manifest.ts`        | exactly `{ id, required, dependsOn, routeKeys }`                                              |
+| `./router`          | `src/router.ts`          | plain object literal mirroring the contract; `implement(contract).$context<ChronosContext>()` |
+| `./public`          | `src/public.ts`          | the only server surface other modules may import                                              |
+| `./locales`         | `src/locales/index.ts`   | default `{ en, hu }` fragments; both languages, including `modules.<id>.{name,description}`   |
+| `./ui/presentation` | `src/ui/presentation.ts` | one `*Presentation` descriptor (`icon`, `nameKey`, `descriptionKey`) for the admin cards      |
 
 Optional explicit exports as needed:
 
 - `./schema` → `src/server/schema.ts` (Drizzle table map; leaf imports only).
 - `./schemas` → `src/schemas.ts` (hand-written zod wire schemas/types shared by
   contract, handlers and UI; no drizzle imports).
-- `./ui` → `src/ui/index.ts` plus explicit `./ui/<entry>` (`./ui/route`,
-  `./ui/nav`, dialogs, hooks) for Iris.
-- `./locales` → `src/locales/index.ts` exporting `{ en, hu }` from
-  `src/locales/{en,hu}.json`, merged into Iris i18n with `mergeModuleLocales`
-  from `@filcdev/iris-runtime/locales` (all 17 packages own one, including
-  `modules.<id>.{name,description}` presentation metadata; `admin.wifi` +
+- `./ui` → `src/ui/index.ts` plus explicit `./ui/<entry>` (dialogs, hooks,
+  pages) for Iris. Golden generated-registry UI entries: `./ui/routes`
+  (`src/ui/routes.ts` or `.tsx`, export `moduleRoutes: readonly
+IrisModuleRouteDescriptor[]`), optional `./ui/nav` (`moduleNav`),
+  optional `./ui/settings` (`moduleSettings`), optional `./ui/kiosk-kind`
+  (`moduleKioskKinds`), and `./ui/presentation`.
+- `./locales` → `src/locales/index.ts` default-exporting `{ en, hu }` from
+  `src/locales/{en,hu}.json`; generator collects the fragments into
+  `apps/iris/src/generated/module-locales.ts`, merged into Iris i18n with
+  `mergeModuleLocales` from `@filcdev/iris-runtime/locales` (`admin.wifi` +
   `welcome.wifi*` remain in Iris).
 - `./env` → `src/env.ts` (`defineEnvFragment` + `moduleEnv`; accepted as a
   standard optional module package export by the boundary checker).
+- `./runtime` → `src/runtime.ts` (one `*Runtime` descriptor `satisfies
+ModuleRuntime`; optional generated runtime wiring: `available`, `jobs`,
+  `notifications`, `preferences`, `authHooks`, `serverExtensions`).
 
 Package dependencies: `@filcdev/kernel` (including `./contracts/*`), `zod`,
 `@orpc/contract`, `@orpc/server`, `drizzle-orm`/`@orpc/tanstack-query`/React
@@ -90,6 +113,42 @@ only when needed. Module packages must **not** depend on `@filcdev/api`, use
 code. Manifest fields must be exact: `validateModuleManifests` rejects extra or
 missing fields, duplicate ids, unowned/duplicate route keys, unknown
 dependencies and cycles.
+
+### Generator validation and guardrails
+
+`apps/chronos/scripts/modules-sync.ts` (descriptor parsing in
+`module-ui-scan.ts`) validates every package at sync time and fails with an
+actionable message when:
+
+- required exports (`./contract`, `./manifest`, `./router`, `./public`,
+  `./locales`, `./ui/presentation`) are missing or point at the wrong/missing
+  source file, or optional exports (`./runtime`, `./schema`, `./schemas`,
+  `./env`, `./ui`, `./ui/routes`, `./ui/nav`, `./ui/settings`,
+  `./ui/kiosk-kind`) disagree with the files present; non-standard/wildcard
+  exports are rejected;
+- module ids, route keys, presentation ids or locale fragments collide;
+  contract/router exports cannot resolve to each manifest route key; a runtime
+  file lacks exactly one `*Runtime` export, a schema file lacks one `*Schema`
+  map, or an env file lacks one `*EnvFragment`;
+- UI descriptors collide: route paths per layout, admin nav section
+  ids/orders/labelKeys, admin item URLs/orders, navbar item URLs, navbar
+  action ids, settings pane ids/orders (must be a known `SettingsSection`) or
+  kiosk kind ids;
+- a presentation descriptor misses its icon/nameKey/descriptionKey or keys do
+  not match `modules.<id>.{name,description}`, or `src/locales/{en,hu}.json`
+  lacks a non-empty `modules.<id>.name`/`description`.
+
+Modules with no UI routes/nav/settings/kiosk-kind (for example `health`, which
+still owns presentation + locales) are valid and simply omitted from those
+generated registry files. Every generated file carries a do-not-edit header and
+is deterministic across runs. `bun run modules:sync` writes only stale files;
+`bun run modules:check` (`modules-sync.ts --check`) fails when any generated
+file or `@filcdev/module-*` dependency block is stale, and
+`bun --cwd apps/chronos run modules:check` runs that stale check together with
+the boundary ratchet. Root `dev`, `build` and `typecheck` run `modules:sync`
+once before `turbo run ...` (package scripts do not re-enter it, so there is no
+recursion). The scaffold CLI (`scaffold-module.ts` + `module-scaffold.ts`) is
+tested dry-run and real in a temp workspace by `modules-sync.test.ts`.
 
 ## 3. Author the backend pieces
 
@@ -114,27 +173,78 @@ dependencies and cycles.
 
 ### Manifest and registry wiring
 
-- Export the manifest from `src/manifest.ts` and add
-  `{ directory, manifest, packageName }` to `extractedModulePackages` in
-  `apps/chronos/src/registry/manifests.ts`.
-- Every contract/router key must appear in exactly one manifest's `routeKeys`.
-- Add runtime `jobs`/`notifications` through the module's `./public` exports and
-  list its runtime contribution in `apps/chronos/src/registry/index.ts` when
-  needed. Notification handlers are registered with their owning module id;
-  non-oRPC surfaces (cron callbacks, WebSocket, unsubscribe, etc.) must check
-  `isModuleEnabledFresh`/module state themselves.
+- Export the manifest from `src/manifest.ts`; `apps/chronos/scripts/modules-sync.ts` via `bun run modules:sync`
+  (root `bun run modules:sync`) scans `packages/modules/*/package.json` and each
+  manifest, sorts modules by manifest id, and generates:
+  - `packages/api/src/contract/generated.ts` — contracts keyed by route key,
+    composed into `appContract` by `packages/api/src/contract/index.ts`;
+  - `apps/chronos/src/registry/generated-modules.ts` — metadata (`id`,
+    `directory`, `packageName`, `manifest`, `routeKeys`, `hasEnv`,
+    `hasSchema`, `hasRuntime`) + `extractedModulePackages` / `moduleManifests`,
+    imported directly (no wrapper re-export file);
+  - `apps/chronos/src/registry/generated-routers.ts` — `moduleRouters` keyed by
+    route key, consumed by `src/router.ts` through the contract-typed
+    `base.router(...)` and constrained with `Record<keyof AppContract, unknown>`;
+  - `apps/chronos/src/registry/generated-schemas.ts` — spread of module
+    `./schema` maps, leaf imports only;
+  - `apps/chronos/src/registry/generated-env.ts` — `moduleEnvFragments`, leaf
+    imports only, consumed by `env-config.ts`;
+  - `apps/chronos/src/registry/generated-runtime.ts` — `moduleRuntimes`
+    (`{ id, runtime }` entries, sorted by module id) collected from each
+    package's optional `./runtime` export, typed against `ModuleRuntime`;
+  - the Iris frontend registry under `apps/iris/src/generated/` —
+    `module-presentations.ts`, `module-locales.ts`, `module-routes.ts`,
+    `module-nav.ts`, `module-settings.ts`, `module-kiosk-kinds.ts`,
+    `configure.ts` and `module-sources.css` — composed from the module UI
+    descriptors below;
+  - sorted `@filcdev/module-*` workspace deps in `packages/api/package.json`,
+    `apps/chronos/package.json` and `apps/iris/package.json`.
+- Every contract/router key must appear in exactly one manifest's `routeKeys`;
+  its route key must match an exported `<routeKey>Contract` and
+  `<routeKey>Router` (or the module's sole `*Contract`/`*Router` export when it
+  has one route key). A schema file must export exactly one `*Schema` map and an
+  env file exactly one `*EnvFragment` and a runtime file exactly one `*Runtime`
+  descriptor; package exports must include the matching subpath (`./runtime` is
+  optional and required only when `src/runtime.ts` exists).
+- Never hand-edit the generated files; `bun run modules:check` (root
+  `modules:sync --check`, part of `verify`) fails when they or the synced
+  dependencies are stale.
+- Runtime wiring is driven by `./runtime` descriptors. The kernel
+  `ModuleRuntime` type covers `jobs?: ModuleJob[]`, `notifications?:
+ModuleNotificationHandler[]`, `preferences?: PreferenceModuleDefinition[]`,
+  `authHooks?: (register: ModuleAuthHookRegistrar) => void` and
+  `serverExtensions?: (host: ModuleHost) => void` and `available?:
+() => boolean` (deployment kill switch such as `CHRONOS_WIFI_ENABLED`).
+  `registerModuleExtensions()`
+  loops the generated descriptors to register preferences, module auth hooks
+  and server extensions; `registry/index.ts` merges manifests with the same
+  descriptors for cron and notifications; `registry/module-host.ts` implements
+  the `ModuleHost` ports (`registerTeacherLinkResolver` currently) so modules
+  can reach cross-cutting extension points without importing an unrelated
+  module or inverting `dependsOn`. Modules use their declared `dependsOn`
+  `./public` surfaces directly for other cross-module calls. Notification
+  handlers register with their owning module id, and non-oRPC surfaces (cron
+  callbacks, WebSocket, unsubscribe, etc.) check `isModuleEnabledFresh`/module
+  state themselves. Deployment availability is declared on the runtime
+  descriptor (`available`), so `registry/runtime.ts` forces unavailable modules
+  off generically. Adding a module with runtime and UI contributions needs no
+  central app edits: backend composition, runtime descriptors/extensions and
+  the complete Iris frontend registry are generated by `modules:sync`.
 
 ### App composition
 
-- Contract composition: add the module contract to `appContract` in
-  `packages/api/src/contract/index.ts` (contracts stay in the owning module
-  package).
-- Router composition: add the router to the typed literal in
-  `apps/chronos/src/router.ts`; global middleware order stays
-  `use(auditLog).use(rateLimit).use(moduleGate)`.
-- Runtime schema: add the module schema map to
-  `apps/chronos/src/registry/schemas.ts`. `drizzle.config.ts` already globs
-  `packages/modules/*/src/server/schema.ts` only.
+- Contract composition, router composition, schema/env fragment wiring and
+  runtime descriptors are generated from the module exports by `modules:sync`;
+  add no per-module imports to `packages/api/src/contract/index.ts`,
+  `apps/chronos/src/router.ts`,
+  `registry/{index,extensions,preferences,auth-hooks,generated-runtime}.ts` or
+  `env-config.ts` (existing modules are migrated to `./runtime`). Import
+  generated backend metadata directly from `registry/generated-*.ts`; there are
+  no re-export wrapper files. Global
+  middleware order stays `use(auditLog).use(rateLimit).use(moduleGate)`.
+- `drizzle.config.ts` already globs `packages/modules/*/src/server/schema.ts`
+  only; keep module schema files leaf-only (the generator only spreads the
+  exported `*Schema` map).
 - Table ownership/FKs: `@filcdev/module-school` owns `building`, `classroom`,
   `classroomType`, `cohort`, `cohortGroup`, `teacher`, plus the cohort list
   contract/router/wire schema. Consumers depend on `school`; runtime school
@@ -148,16 +258,18 @@ dependencies and cycles.
   module's `env.ts`, then register the fragment in
   `apps/chronos/src/env-config.ts` (`configureEnv([...])`). Kernel env keeps
   only shared/core vars; duplicate keys fail at boot.
-- Auth hooks: register through `registerAuthHook` from
-  `@filcdev/kernel/auth-hooks` and wire in
-  `apps/chronos/src/registry/auth-hooks.ts` (composed by
-  `registerModuleExtensions()` before auth handles requests). Check module
-  state inside the hook.
-- Preferences: register a module-scoped payload definition with
-  `registerPreferenceModule` (`PreferenceModuleDefinition`: `moduleId`,
-  `defaults`, optional `parse`/`validate`/`merge`, `updatable`) from
-  `@filcdev/kernel/preferences` in `apps/chronos/src/registry/preferences.ts`
-  (or call your package's `register*Preferences` helper there). Kernel owns
+- Auth hooks: export `authHooks: () => registerSchoolAuthHooks()` (or call
+  `registerAuthHook` from `@filcdev/kernel/auth-hooks` inside the callback) in
+  your module's `./runtime`; `registerModuleExtensions()` installs them before
+  auth handles requests. Check module state inside the hook. App-level hooks
+  (core preferences row, admin role, avatar ingestion) stay in
+  `apps/chronos/src/registry/auth-hooks.ts`.
+- Preferences: declare a `PreferenceModuleDefinition` (`moduleId`, `defaults`,
+  optional `parse`/`validate`/`merge`, `updatable`) from
+  `@filcdev/kernel/preferences` and expose it as `preferences: [definition]` in
+  your module's `./runtime`; `registry/extensions.ts` registers it through
+  `registry/preferences.ts`. Keep any `register*Preferences()` helper for
+  direct tests/public callers. Kernel owns
   `user_preferences` (core `language` only), `user_module_preferences`
   (`user_id` FK cascade, `module_id`, `preferences` jsonb, unique
   `(user_id, module_id)`) and the module store helpers
@@ -200,19 +312,54 @@ dependencies and cycles.
 
 ## 4. UI in Iris (module `./ui`)
 
-- Keep Iris file routes for app shell; module pages are code-based routes. In
-  `packages/modules/<id>/src/ui/route.ts`, export an `IrisModuleRouteFactory`
-  (`(parentRoute) => createRoute({ getParentRoute, path: '/...', component:
-lazyRouteComponent(...), loader: ...prefetch... })` from
-  `@filcdev/iris-runtime/routes`) and mount it in `apps/iris/src/router.tsx`
-  with `mountModuleRoutes(...)` at module scope before `createRouter`. See
-  `bug-report` for the reference shape (`ui/index.ts`, `ui/route.ts`,
-  `ui/nav.ts`, `ui/hooks.ts`, `ui/bug-report-dialog.tsx`), `theme` for the
-  admin code route + nav metadata, `kiosk` for `/admin/kiosks` + `/kiosk/*`
-  screen routes and locales, and `wifi` for multiple code routes
-  (`wifiAdminRoutes` for `/admin/wifi`, `/users`, `/nas`, `/speed-profiles` and
-  `wifiSelfRoute` for `/wifi`) + nav (`wifiAdminNav`, `wifiSelfNavItem`),
-  hooks/dialogs/chart/filters/forms/pages and `./locales`.
+- Keep Iris file routes for app shell; module pages are code-based routes
+  described by typed exports and collected by `bun run modules:sync` into
+  `apps/iris/src/generated/*` (no app edits, no runtime filesystem scanning).
+  Create `src/ui/routes.ts` (`.tsx` if JSX wrappers are needed) exporting
+  `moduleRoutes: readonly IrisModuleRouteDescriptor[]` from
+  `@filcdev/iris-runtime/routes`, e.g. `{ layout: 'admin', route:
+adminRoute }`; layouts are `admin | private | public | kiosk`. A descriptor
+  with `shell: 'navbar'` mounts under the app Navbar slot (wifi self page).
+  `apps/iris/src/router.tsx` calls `mountModuleRouteDescriptors` generically
+  before `createRouter`. Route descriptors and the small metadata modules
+  (nav/presentation/settings/kiosk-kind) are statically imported so SSR and
+  route indexing stay synchronous; each page component stays behind
+  `lazyRouteComponent` and heavy navbar actions keep their module-level `Lazy`
+  load functions for code-splitting. See `bug-report` for the compact shape, `theme` for admin
+  route + nav, `kiosk` for `/admin/kiosks` + `/kiosk/*` routes,
+  `navigator` for its nine admin routes + kiosk route, and `wifi` for multiple
+  admin routes + self route with `shell: 'navbar'`.
+- `src/ui/nav.ts` exports `moduleNav` (`satisfies IrisModuleNav` from
+  `@filcdev/iris-runtime/navigation`): `adminSections` (section id, labelKey,
+  order, optional moduleId/devOnly, items with icon/titleKey/url/order/moduleId
+  and optional permission), `navbarItems` (titleKey/url/order/moduleId/icon)
+  and optional `navbarActions` (id/order/load/signedInOnly for lazy navbar
+  islands such as the notification bell and bug-report dialog). Sections with
+  the same id (for example `management`) merge; every nav item declares its
+  `moduleId`, and the sidebar/navbar filter through the shared module-state
+  query (`useModules`/`useModuleNavFilter` from
+  `@filcdev/iris-runtime/module-nav-filter`, `staleTime: 0`). The generator
+  validates unique section/item orders and URLs/ids.
+- `src/ui/presentation.ts` exports one `*Presentation` descriptor
+  (`satisfies ModulePresentation`) with the Lucide icon and the
+  `modules.<id>.name` / `modules.<id>.description` keys; every module, including
+  server-only `health`/`school`, owns one. The generator emits
+  `module-presentations.ts`; `configureGeneratedModuleUi()` installs them so
+  `/admin/modules` can resolve any module icon without importing modules.
+- Settings contributions: `src/ui/settings.ts` exports `moduleSettings`
+  (`satisfies readonly IrisModuleSettingsPane[]` with `id` from
+  `SettingsSection`, `labelKey`, `icon`, `order`, `component`). The shell
+  `settings-dialog.tsx` builds its nav and panes from generated
+  `moduleSettingsPanes` plus the two app-level composite panes (`general`
+  composing users+timetable, `appearance` composing theme+timetable) in
+  `apps/iris/src/components/settings/`. Module panes own their props
+  `{ active, onClose }`; keep single-module panes module-owned.
+- Kiosk kinds: `src/ui/kiosk-kind.ts(x)` optional export `moduleKioskKinds`
+  contributes browser UI descriptors; the generator emits
+  `module-kiosk-kinds.ts` and `configure.ts` registers them into
+  `@filcdev/module-kiosk`'s `registerKioskKindUi` registry (server kind
+  registration still lives in the owning module's `./runtime`). The built-in TV
+  kind remains in kiosk.
 - Module UI imports `getIrisRuntime`/`prefetch` from
   `@filcdev/iris-runtime/orpc`, `useHasPermission` from
   `@filcdev/iris-runtime/permissions`, shared components/date/sort helpers from
@@ -239,14 +386,15 @@ lazyRouteComponent(...), loader: ...prefetch... })` from
   `preferences.{title,description,general,appearance,appearanceDescription,loadError,saveSuccess,saveError}`,
   plus `admin.*` shell keys and `admin.wifi` + `welcome.wifi*`.
 - Module presentation icons come from the single registry
-  `packages/modules/modules/src/ui/module-presentation.ts` (`MODULE_ICONS`,
-  keyed by every manifest id) so server-only modules need no UI export; a test
-  beside Iris (`apps/iris/src/module-presentation.test.ts`) asserts every
-  manifest id has an icon plus en/hu name/description and locale parity.
+  each module's `src/ui/presentation.ts`, generated into
+  `apps/iris/src/generated/module-presentations.ts`; a test beside Iris
+  (`apps/iris/src/module-presentation.test.ts`) asserts every manifest id has a
+  generated icon plus en/hu name/description and locale parity.
 - The module flags UI (`/admin/modules`) is module-owned in
-  `@filcdev/module-modules`: `./ui/route` mounts the code route, page/hooks/
-  flags/icon registry live in `packages/modules/modules/src/ui/`
-  (`modules-page.tsx`, `hooks.ts`, `module-flags.ts`, `module-presentation.ts`),
+  `@filcdev/module-modules`: `./ui/routes` mounts the code route, page/hooks/
+  flags live in `packages/modules/modules/src/ui/` (`modules-page.tsx`,
+  `hooks.ts`, `module-flags.ts`), module icons resolve from the generated
+  presentation registry via `@filcdev/iris-runtime/module-presentation`,
   with permission `modules:manage`, sidebar key `admin.modules`, and locale
   namespace `featureFlags` plus `admin.modules`/`modules.<id>` metadata. It
   renders a responsive card grid with icon, pretty name, subtle id, localized
@@ -270,9 +418,11 @@ lazyRouteComponent(...), loader: ...prefetch... })` from
   `util/cookie-popup`) plus thin `settings/general-pane.tsx` and
   `settings/appearance-pane.tsx` composing module sections behind one Save;
   `apps/iris/src/hooks/` is removed.
-- `apps/iris/src/global.css` keeps `@source` entries for `packages/ui`,
-  `packages/iris-runtime` and every module's `src/ui` tree; add one when a new
-  module ships Tailwind classes.
+- `apps/iris/src/global.css` imports generated
+  `apps/iris/src/generated/module-sources.css` (one `@source` per module
+  `src/ui` tree) and keeps manual `@source` entries only for `packages/ui` and
+  `packages/iris-runtime`; `modules:sync` adds a new module's source
+  automatically.
 - Module UI may import browser-safe kernel subpaths
   (`@filcdev/kernel/auth/client`, `/auth/avatar`, `/auth`, `/contracts/*`) and
   shared UI helpers from `@filcdev/iris-runtime/*` (`stat-card`, `admin-types`,
@@ -284,11 +434,14 @@ lazyRouteComponent(...), loader: ...prefetch... })` from
 ## 5. Tests, boundaries and shims
 
 - Package tests run with `bun test` in the package directory; Chronos' isolated
-  suite is configured in `apps/chronos/package.json`. Mock package specifiers
+  suite is configured in `apps/chronos/package.json` and includes
+  `scripts/modules-sync.test.ts` (generator validation, scaffold CLI
+  dry-run/real in a temp workspace) and `scripts/boundaries.test.ts`. Mock package specifiers
   (`@filcdev/kernel/db`, `@filcdev/kernel/env`), never app aliases. Add tests
   for gating of any non-oRPC surface, audit rows, and dependency behavior.
 - `bun --cwd apps/chronos run modules:check` (part of root `bun run verify`)
-  validates manifests and scans imports/schemas/exports against
+  checks stale generated registry files/deps, validates manifests and scans
+  imports/schemas/exports against
   `apps/chronos/scripts/module-boundary-baseline.json` (currently **0/0
   entries, 0 stale**, no `cross-module-fk` entries). It rejects `@/`/`apps/`/
   private `/src/` imports in packages, kernel→module, module→`@filcdev/api`,
@@ -349,25 +502,28 @@ lazyRouteComponent(...), loader: ...prefetch... })` from
    `src/server/schema.ts` (leaf imports; any cross-module FK only toward a
    declared lower-layer `dependsOn` module), shared services into `src/public.ts`.
    Replace old app files with nothing; update imports to
-   `@filcdev/module-<id>/...` and add the package manifest to
-   `extractedModulePackages`.
-4. **Wire composition:** update `packages/api/src/contract/index.ts` import,
-   `apps/chronos/src/router.ts`, `apps/chronos/src/registry/schemas.ts`, env
-   fragments in `env-config.ts`, hooks/preferences in their app registries
-   (`apps/chronos/src/registry/{auth-hooks,preferences}.ts`), and
-   `apps/chronos/package.json` dependency, and remove any old app files once
-   nothing references them.
-5. **Move UI (optional slice):** put React hooks/components/pages in `src/ui/*`
-   using `@filcdev/iris-runtime`; export `./ui/route` factory, `./ui/nav`
-   metadata and explicit dialog entries; mount in `apps/iris/src/router.tsx`;
-   admin pages are module code routes, not app file routes. Import shared
+   `@filcdev/module-<id>/...`.
+4. **Sync composition:** run `bun run modules:sync` to regenerate the API
+   contract map, Chronos module metadata/routers/schemas/env/runtime, the Iris
+   generated registry under `apps/iris/src/generated/` and the
+   `@filcdev/module-*` workspace deps, then `bun install`. Move any jobs,
+   notifications, preferences, auth hooks and server extensions into
+   `packages/modules/<id>/src/runtime.ts` (`./runtime`) instead of editing
+   `apps/chronos/src/registry/*`; add explicit `./runtime` to `package.json`
+   when present. Remove any old app files once nothing references them.
+5. **Move UI:** put React hooks/components/pages in `src/ui/*` using
+   `@filcdev/iris-runtime`; export `./ui/presentation`, `./locales`,
+   `./ui/routes` descriptors, `./ui/nav` `moduleNav`, optional
+   `./ui/settings` and `./ui/kiosk-kind`, plus explicit dialog entries. Add no
+   app imports: `apps/iris` mounts/serves them through the generated registry.
+   Admin pages are module code routes, not app file routes. Import shared
    runtime helpers directly from `@filcdev/iris-runtime/*` (no re-export
-   shims). Update sidebar/navbar imports. Locales can stay in Iris initially;
-   if extracted, export `./locales` and merge in Iris i18n with both languages
-   kept complete.
-6. **Run checks:** package `bun test` / `tsc`, then `bun fmt`,
+   shims).
+6. **Run checks:** package `bun test` / `tsc`, then `bun run modules:sync`
+   (and `bun run modules:check`), `bun fmt`,
    `bun --cwd apps/chronos run modules:check`, `openapi:generate` +
-   `openapi:check`, and eventually full `bun run verify` / `bun run test`.
+   `openapi:check` after any contract change, and eventually full
+   `bun run verify` / `bun run test`.
    Verify UI changes in a browser, not just tests.
 
 ## Current ownership notes
@@ -404,12 +560,13 @@ lazyRouteComponent(...), loader: ...prefetch... })` from
   only that payload.
   `initializeNotificationEngine(modules)` takes the app registry; dispatch
   gates notifications + the owning handler module; previews register via
-  `registerNotificationPreview`/`resolveNotificationPreview` in `./public`,
-  wired in `apps/chronos/src/registry/extensions.ts`. Its role-aware channel
-  defaults use the `TeacherLinkResolver` hook exported from `./public`; a
-  school-backed resolver is registered in `apps/chronos/src/registry/extensions.ts`
-  gated on the school module, and disabled school falls back to non-teacher
-  defaults. The module has no `school` package dependency.
+  `registerNotificationPreview`/`resolveNotificationPreview` in `./public`;
+  news and timetable call their registration from `./runtime`
+  `serverExtensions`. Its role-aware channel defaults use the
+  `TeacherLinkResolver` hook exported from `./public`; the school `./runtime`
+  registers a school-backed resolver through `ModuleHost`, gated on the school
+  module, and disabled school falls back to non-teacher defaults. The module
+  has no `school` package dependency.
 - `news` owns news tables/handlers/contract, `newsNotifications` +
   `registerNewsNotificationPreviews`, env delays, UI code routes
   (`/admin/news/announcements`, `/admin/news/system-messages`, public `/news`)
@@ -443,14 +600,14 @@ lazyRouteComponent(...), loader: ...prefetch... })` from
   six tables, env fragment, `./public` (`registerWifiAuthHooks`, `wifiJobs`,
   `wifiUser`, `canonicalizeMac`, `cleanUpWifiAuthLogs`, `syncSpeedProfiles`),
   full admin/self UI code routes, nav and locales. `wifiJobs` composes as the
-  wifi runtime `Module`; the auth hook is gated on fresh wifi state.
+  wifi `./runtime` `jobs` + `authHooks`; the auth hook is gated on fresh wifi state.
 - `activity-log` owns the audit persistence/wire/query, registers the Drizzle
   sink, owns the `CHRONOS_ACTIVITY_LOG_RETENTION_DAYS` env fragment (default
   180), `cleanUpActivityLogs` and the daily `clean-up-activity-logs` cron
-  (`activityLogJobs`, composed in `registry/index.ts`); other modules use
+  (`activityLogJobs`, declared in `./runtime`); other modules use
   `@filcdev/kernel/audit`. `theme` owns the site theme + annual schedule, the
   `theme` preference payload (`colorScheme`, `theme`, `siteThemeAcknowledged`,
-  `siteThemeEnabled`) and `GET`/`PATCH /theme/settings`
+  `siteThemeEnabled`, declared in `./runtime`) and `GET`/`PATCH /theme/settings`
   (`getThemeSettings`/`patchThemeSettings`), settings `site-theme-notice`,
   `use-theme-sync`, `appearance-section` and `preferences` locale keys. `users`
   is required and owns core `language` through `GET`/`PATCH
@@ -467,6 +624,9 @@ lazyRouteComponent(...), loader: ...prefetch... })` from
 ## Known gaps
 
 - No manual browser pass beyond build/e2e.
+- There is intentionally no runtime filesystem module scanning: the registry
+  is generated by `modules:sync` and imported statically (so UI route
+  descriptors and registry imports stay synchronous for SSR).
 - Per-module migrations and failed-boot isolation are intentionally deferred;
   keep the single global migration stream and `module_state` gating.
 - Module state cache is replica-safe via DB read-through with a 1000 ms TTL

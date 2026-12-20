@@ -92,18 +92,19 @@ This guide gets you from a fresh clone to a running dev environment, then covers
 
   CI runs the same checks (without auto-fix) on every push and PR.
 
-- **Schema changes**: edit the owning module's `packages/modules/<id>/src/server/schema.ts` (the shared identity/RBAC/module-state/preferences tables stay in `packages/kernel/src/database/schema`), add the feature's tables to `apps/chronos/src/registry/schemas.ts`, then generate and commit the migration:
+- **Schema changes**: edit the owning module's `packages/modules/<id>/src/server/schema.ts` (the shared identity/RBAC/module-state/preferences tables stay in `packages/kernel/src/database/schema`), run `bun run modules:sync` so the generated schema map collects its `./schema` export automatically (no manual list edit), then generate and commit the migration:
 
   ```bash
+  bun run modules:sync
   cd apps/chronos
   bun run db:generate
   ```
 
   **NEVER** hand-edit generated files under `apps/chronos/src/database/migrations`.
 
-  Module preference payloads are registered through `registerPreferenceModule` in `apps/chronos/src/registry/preferences.ts` and stored in `user_module_preferences`; adding keys to a module's registered payload needs no migration. The kernel `user_preferences` table holds only core `language`.
+  Module preference payloads are declared as `preferences` in the owning module's `src/runtime.ts` (`registerPreferenceModule` definitions) and stored in `user_module_preferences`; adding keys to a module's registered payload needs no migration. The kernel `user_preferences` table holds only core `language`.
 
-- **User-facing text** must be added to both locale files: the owning module's `packages/modules/<id>/src/locales/{en,hu}.json` fragment for module UI (all 17 module packages own one, including `modules.<id>.{name,description}`), or `apps/iris/public/locales/{en,hu}/translation.json` for app-shell keys.
+- **User-facing text** must be added to both locale files: the owning module's `packages/modules/<id>/src/locales/{en,hu}.json` fragment for module UI (all 17 module packages own one, including required `modules.<id>.{name,description}`), or `apps/iris/public/locales/{en,hu}/translation.json` for app-shell keys. Module registries and Iris UI registries are generated: run `bun run modules:sync` after adding/changing a module or its golden UI descriptors (`./ui/routes`, `./ui/nav`, `./ui/settings`, `./ui/kiosk-kind`, `./ui/presentation`, `./locales`), never hand-edit `generated-*` / `apps/iris/src/generated/*`; scaffold a new package with `bun --cwd apps/chronos run scaffold:module -- <id>` (see [docs/module-authoring.md](docs/module-authoring.md)).
 - Run `bun install` after pulling changes that touch dependencies.
 
 ## Conventions

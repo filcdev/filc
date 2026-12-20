@@ -9,5 +9,5 @@ export {
   useDeleteBugReport,
   useUpdateBugReportStatus,
 } from './hooks';
-export { bugReportNavItem } from './nav';
-export { bugReportAdminRoute } from './route';
+export { moduleNav } from './nav';
+export { moduleRoutes } from './routes';

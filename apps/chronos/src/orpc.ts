@@ -1,5 +1,6 @@
 import { appContract } from '@filcdev/api/contract';
 import type { ChronosContext } from '@filcdev/kernel/context';
+import { auditLog as activityLogAuditMiddleware } from '@filcdev/module-activity-log/public';
 import { implement } from '@orpc/server';
 
 /**
@@ -9,3 +10,6 @@ import { implement } from '@orpc/server';
  * procedure is missing, extra, or mistyped.
  */
 export const base = implement(appContract).$context<ChronosContext>();
+
+/** The activity-log module's global mutation audit middleware. */
+export const auditLog = activityLogAuditMiddleware;

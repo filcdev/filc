@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { mountModuleRoutes } from '@filcdev/iris-runtime/routes';
+import { mountModuleRouteDescriptors } from '@filcdev/iris-runtime/routes';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,30 +8,42 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 
-import { themeAdminRoute } from './route';
+import { moduleRoutes } from './routes';
 
-test('mounts the admin page at /admin/theme under the admin layout', async () => {
+const mountRoutes = async (
+  initialEntry: string,
+  options: Parameters<typeof mountModuleRouteDescriptors>[2] = {}
+) => {
   const root = createRootRoute();
-  const admin = createRoute({
+  const admin = createRoute({ getParentRoute: () => root, path: '/admin' });
+  const privateLayout = createRoute({
     getParentRoute: () => root,
-    path: '/admin',
+    id: 'private',
   });
-  root.addChildren([admin]);
-  mountModuleRoutes(admin, [themeAdminRoute]);
-
+  const publicLayout = createRoute({
+    getParentRoute: () => root,
+    id: 'public',
+  });
+  const kiosk = createRoute({ getParentRoute: () => root, path: '/kiosk' });
+  root.addChildren([admin, privateLayout, publicLayout, kiosk]);
+  mountModuleRouteDescriptors(
+    { admin, kiosk, private: privateLayout, public: publicLayout },
+    moduleRoutes,
+    options
+  );
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ['/admin/theme'] }),
+    history: createMemoryHistory({ initialEntries: [initialEntry] }),
     routeTree: root,
   });
   await router.load();
-  const matches = router.state.matches;
-  const match = matches.at(-1) as { routeId?: string } | undefined;
-  const routeId = match?.routeId ?? '';
-
-  expect(match?.routeId).toBe('/admin/theme');
+  const match = router.state.matches.at(-1) as { routeId?: string } | undefined;
   const routesById = router.routesById as unknown as Record<
     string,
     { fullPath?: string }
   >;
-  expect(routesById[routeId]?.fullPath).toBe('/admin/theme');
+  return routesById[match?.routeId ?? '']?.fullPath;
+};
+
+test('mounts the admin page at /admin/theme under the admin layout', async () => {
+  expect(await mountRoutes('/admin/theme')).toBe('/admin/theme');
 });

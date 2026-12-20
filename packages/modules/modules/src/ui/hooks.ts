@@ -3,11 +3,9 @@ import { getIrisRuntime } from '@filcdev/iris-runtime/orpc';
 import type { ContractRouterClient } from '@orpc/contract';
 import type { createTanstackQueryUtils } from '@orpc/tanstack-query';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback } from 'react';
 import { toast } from 'sonner';
 
 import type { modulesContract } from '../contract';
-import { isModuleNavVisible } from './module-flags';
 
 export type ModulesApi = ContractRouterClient<{
   modules: typeof modulesContract;
@@ -30,19 +28,7 @@ export function useModules(options?: { enabled?: boolean }) {
   });
 }
 
-/**
- * Predicate for module-owned shell navigation. It shares the module list query
- * cache, so toggling a module in `/admin/modules` updates the sidebar/navbar in
- * the same render.
- */
-export function useModuleNavFilter(enabled = true) {
-  const { data } = useModules({ enabled });
-  const states = data?.items;
-  return useCallback(
-    (moduleId?: string) => isModuleNavVisible(states, moduleId),
-    [states]
-  );
-}
+export { useModuleNavFilter } from '@filcdev/iris-runtime/module-nav-filter';
 
 export function useUpdateModule() {
   const queryClient = useQueryClient();

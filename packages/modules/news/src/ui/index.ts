@@ -25,14 +25,9 @@ export {
   useUpdateSystemMessage,
   useUploadAnnouncementImage,
 } from './hooks';
-export { newsAdminNav, newsPublicNavItem } from './nav';
+export { moduleNav } from './nav';
 export { NewsItemDialog } from './news-item-dialog';
 export { NewsPage } from './news-page';
 export { NewsPanel } from './news-panel';
-export {
-  newsAdminAnnouncementsRoute,
-  newsAdminRoutes,
-  newsAdminSystemMessagesRoute,
-  newsPublicRoute,
-} from './route';
+export { moduleRoutes } from './routes';
 export { SystemMessageBanner } from './system-message-banner';

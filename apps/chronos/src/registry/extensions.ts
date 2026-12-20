@@ -1,30 +1,21 @@
-import { isModuleEnabled } from '@filcdev/kernel/module';
-import { registerNavigatorKioskKind } from '@filcdev/module-navigator/public';
-import { registerNewsNotificationPreviews } from '@filcdev/module-news/public';
-import { registerTeacherLinkResolver } from '@filcdev/module-notifications/public';
-import {
-  isTeacherUser,
-  linkedTeacherExists,
-} from '@filcdev/module-school/public';
-import { registerTimetableNotificationPreviews } from '@filcdev/module-timetable/public';
-import { sql } from 'drizzle-orm';
+import { registerAuthHook } from '@filcdev/kernel/auth-hooks';
+import type { ModuleRuntime } from '@filcdev/kernel/module';
 
 import { registerModuleAuthHooks } from '@/registry/auth-hooks';
+import { moduleRuntimes } from '@/registry/generated-runtime';
+import { moduleHost } from '@/registry/module-host';
 import { registerModulePreferences } from '@/registry/preferences';
 
-/** Install every module-owned auth hook and preference field once at boot. */
+/** Install every module-owned preference, auth hook and extension once at boot. */
 export function registerModuleExtensions(): void {
   registerModulePreferences();
+  for (const entry of moduleRuntimes) {
+    const runtime: ModuleRuntime = entry.runtime;
+    runtime.authHooks?.(registerAuthHook);
+  }
   registerModuleAuthHooks();
-  registerNavigatorKioskKind();
-  registerNewsNotificationPreviews();
-  registerTimetableNotificationPreviews();
-  registerTeacherLinkResolver({
-    isTeacherUser: async (userId) =>
-      isModuleEnabled('school') ? isTeacherUser(userId) : false,
-    linkedTeacherExists: (userId) =>
-      isModuleEnabled('school')
-        ? linkedTeacherExists(userId)
-        : sql<boolean>`false`,
-  });
+  for (const entry of moduleRuntimes) {
+    const runtime: ModuleRuntime = entry.runtime;
+    runtime.serverExtensions?.(moduleHost);
+  }
 }

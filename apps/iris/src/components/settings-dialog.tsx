@@ -2,10 +2,7 @@ import {
   type SettingsSection,
   useSettingsDialog,
 } from '@filcdev/iris-runtime/components/settings-dialog-store';
-import { ApiKeysPane } from '@filcdev/module-api-keys/ui/api-keys-pane';
-import { NotificationsPane } from '@filcdev/module-notifications/ui/notifications-pane';
-import { GroupsPane } from '@filcdev/module-timetable/ui/groups-pane';
-import { ProfilePane } from '@filcdev/module-users/ui/profile-pane';
+import type { IrisModuleSettingsPane } from '@filcdev/iris-runtime/settings';
 import { Button } from '@filcdev/ui/components/button';
 import {
   Dialog,
@@ -16,61 +13,38 @@ import {
 import { Separator } from '@filcdev/ui/components/separator';
 import { useIsMobile } from '@filcdev/ui/hooks/use-mobile';
 import { cn } from '@filcdev/ui/lib/utils';
-import {
-  Bell,
-  ChevronLeft,
-  CircleUserRound,
-  KeyRound,
-  type LucideIcon,
-  Palette,
-  SlidersHorizontal,
-  Users,
-} from 'lucide-react';
-import { type ComponentType, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, Palette, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AppearancePane } from '@/components/settings/appearance-pane';
 import { GeneralPane } from '@/components/settings/general-pane';
+import { moduleSettingsPanes } from '@/generated/module-settings';
 
-const NAV: {
-  icon: LucideIcon;
-  labelKey: string;
-  section: SettingsSection;
-}[] = [
-  { icon: CircleUserRound, labelKey: 'profile.title', section: 'profile' },
+// The two multi-module composite panes stay in the app shell; every single
+// module pane (profile, groups, notifications, apiKeys) comes from the
+// generated registry.
+const APP_PANES: readonly IrisModuleSettingsPane[] = [
   {
+    component: GeneralPane,
     icon: SlidersHorizontal,
+    id: 'general',
     labelKey: 'preferences.general',
-    section: 'general',
+    order: 2,
   },
   {
+    component: AppearancePane,
     icon: Palette,
+    id: 'appearance',
     labelKey: 'preferences.appearance',
-    section: 'appearance',
+    order: 3,
   },
-  { icon: Users, labelKey: 'preferences.myGroups', section: 'groups' },
-  {
-    icon: Bell,
-    labelKey: 'preferences.notifications',
-    section: 'notifications',
-  },
-  { icon: KeyRound, labelKey: 'apiKeys.title', section: 'apiKeys' },
 ];
 
-type PaneProps = {
-  /** False while the dialog is closed: the pane stops fetching. */
-  active: boolean;
-  onClose: () => void;
-};
-
-const PANES: Record<SettingsSection, ComponentType<PaneProps>> = {
-  apiKeys: ApiKeysPane,
-  appearance: AppearancePane,
-  general: GeneralPane,
-  groups: GroupsPane,
-  notifications: NotificationsPane,
-  profile: ProfilePane,
-};
+const SETTINGS_PANES: readonly IrisModuleSettingsPane[] = [
+  ...APP_PANES,
+  ...moduleSettingsPanes,
+].sort((first, second) => first.order - second.order);
 
 export function SettingsDialog() {
   const { t } = useTranslation();
@@ -94,12 +68,9 @@ export function SettingsDialog() {
   // "General" every time the dialog opened.
   const contentRef = useRef<HTMLDivElement>(null);
 
-  const activeNav = NAV.find((item) => item.section === section) ?? {
-    icon: SlidersHorizontal,
-    labelKey: 'preferences.general',
-    section: 'general' as const,
-  };
-  const Pane = PANES[section];
+  const activePane =
+    SETTINGS_PANES.find((pane) => pane.id === section) ?? SETTINGS_PANES[0];
+  const Pane = activePane?.component;
   // The nav is always visible on a wider screen; on a phone it is replaced by
   // the pane, which is why picking a section has to push the pane on there.
   const showNav = !(isMobile && mobilePaneOpen);
@@ -134,17 +105,17 @@ export function SettingsDialog() {
               )}
             >
               <ul className="flex flex-col gap-1">
-                {NAV.map((item) => (
-                  <li key={item.section}>
+                {SETTINGS_PANES.map((item) => (
+                  <li key={item.id}>
                     <button
                       className={cn(
                         'flex h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-sm transition-colors',
                         'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
                         'focus-visible:ring-sidebar-ring focus-visible:ring-2 focus-visible:outline-hidden',
-                        item.section === section &&
+                        item.id === section &&
                           'bg-sidebar-accent text-sidebar-accent-foreground font-medium'
                       )}
-                      onClick={() => goToSection(item.section)}
+                      onClick={() => goToSection(item.id)}
                       type="button"
                     >
                       <item.icon className="size-4 shrink-0" />
@@ -170,12 +141,12 @@ export function SettingsDialog() {
                   </Button>
                 )}
                 <h2 className="text-base font-medium">
-                  {t(activeNav.labelKey)}
+                  {activePane ? t(activePane.labelKey) : null}
                 </h2>
               </header>
               <Separator />
               <div className="min-h-0 flex-1 overflow-y-auto p-4">
-                <Pane active={open} onClose={closeSettings} />
+                {Pane && <Pane active={open} onClose={closeSettings} />}
               </div>
             </div>
           )}
