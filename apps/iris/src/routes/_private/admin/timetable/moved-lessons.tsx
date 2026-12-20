@@ -38,10 +38,7 @@ import {
 import { PermissionGuard } from '@/components/util/permission-guard';
 import { SortIcon } from '@/components/util/sort-icon';
 import {
-  type DayDefinition,
-  type EnrichedLesson,
   type MovedLessonItem,
-  type Period,
   useCohortLessonsForCohorts,
   useDeleteMovedLesson,
   useMovedLessonClassrooms,
@@ -49,10 +46,10 @@ import {
   useMovedLessons,
   useMovedLessonSubstitutions,
 } from '@/hooks/moved-lessons';
-import type { SubstitutionItem } from '@/hooks/substitutions';
 import { useHasPermission } from '@/hooks/use-has-permission';
 import { useSortable, type UseSortableResult } from '@/hooks/use-sortable';
 import { formatLocalizedDate, getDayOrder } from '@/utils/date-locale';
+import { extractReferenceData } from '@/utils/moved-lesson-reference';
 import { orpc, prefetch } from '@/utils/orpc';
 import { formatPeriodLabel } from '@/utils/period';
 
@@ -81,115 +78,6 @@ export const Route = createFileRoute('/_private/admin/timetable/moved-lessons')(
       ]),
   }
 );
-
-function extractFromMovedLessons(
-  movedLessons: MovedLessonItem[],
-  periodMap: Map<string, Period>,
-  dayMap: Map<string, DayDefinition>
-) {
-  for (const ml of movedLessons) {
-    if (ml.period) {
-      periodMap.set(ml.period.id, ml.period);
-    }
-    if (ml.dayDefinition) {
-      dayMap.set(ml.dayDefinition.id, ml.dayDefinition);
-    }
-  }
-}
-
-function extractFromSubstitutions(
-  subs: SubstitutionItem[],
-  periodMap: Map<string, Period>,
-  dayMap: Map<string, DayDefinition>,
-  lessonMap: Map<string, EnrichedLesson>
-) {
-  for (const sub of subs) {
-    for (const lesson of sub.lessons) {
-      if (!lesson) {
-        continue;
-      }
-      lessonMap.set(lesson.id, lesson);
-      registerLessonSchedule(lesson, periodMap, dayMap);
-    }
-  }
-}
-
-/** Register a lesson's own period and day in the reference maps. */
-function registerLessonSchedule(
-  lesson: EnrichedLesson,
-  periodMap: Map<string, Period>,
-  dayMap: Map<string, DayDefinition>
-) {
-  if (lesson.period) {
-    periodMap.set(lesson.period.id, lesson.period);
-  }
-  if (lesson.day) {
-    dayMap.set(lesson.day.id, {
-      days: [],
-      id: lesson.day.id,
-      name: lesson.day.name,
-      short: lesson.day.short,
-    });
-  }
-}
-
-// Also extract periods from cohort lessons
-function extractFromCohortLessons(
-  cohortLessonsLists: Array<{ lessons: EnrichedLesson[] }>,
-  periodMap: Map<string, Period>,
-  dayMap: Map<string, DayDefinition>,
-  lessonMap: Map<string, EnrichedLesson>
-) {
-  for (const cohortLessons of cohortLessonsLists) {
-    for (const lesson of cohortLessons.lessons) {
-      if (!lesson) {
-        continue;
-      }
-      lessonMap.set(lesson.id, lesson);
-      registerLessonSchedule(lesson, periodMap, dayMap);
-    }
-  }
-}
-
-// Also include lessons from moved lessons (already enriched).
-function extractFromMovedLessonLessons(
-  movedLessons: MovedLessonItem[],
-  periodMap: Map<string, Period>,
-  dayMap: Map<string, DayDefinition>,
-  lessonMap: Map<string, EnrichedLesson>
-) {
-  for (const ml of movedLessons) {
-    for (const lesson of ml.lessons) {
-      if (!lessonMap.has(lesson.id)) {
-        lessonMap.set(lesson.id, lesson);
-      }
-      registerLessonSchedule(lesson, periodMap, dayMap);
-    }
-  }
-}
-
-function extractReferenceData(
-  movedLessons: MovedLessonItem[],
-  subs: SubstitutionItem[],
-  cohortLessonsLists: Array<{ lessons: EnrichedLesson[] }>
-) {
-  const periodMap = new Map<string, Period>();
-  const dayMap = new Map<string, DayDefinition>();
-  const lessonMap = new Map<string, EnrichedLesson>();
-
-  extractFromMovedLessons(movedLessons, periodMap, dayMap);
-  extractFromSubstitutions(subs, periodMap, dayMap, lessonMap);
-  extractFromCohortLessons(cohortLessonsLists, periodMap, dayMap, lessonMap);
-  extractFromMovedLessonLessons(movedLessons, periodMap, dayMap, lessonMap);
-
-  return {
-    allLessons: Array.from(lessonMap.values()),
-    days: Array.from(dayMap.values()).sort(
-      (a, b) => getDayOrder(a.name, a.short) - getDayOrder(b.name, b.short)
-    ),
-    periods: Array.from(periodMap.values()).sort((a, b) => a.period - b.period),
-  };
-}
 
 // A move that keeps the lesson's own day/period is a room move; otherwise it
 // is a day move.
@@ -231,16 +119,18 @@ function MovedLessonsPage() {
 
   const cohortsQuery = useMovedLessonCohorts(hasWritePermission);
 
-  // Fetch substitutions to get enriched lessons list for the picker
+  // Fetch substitutions for the period/day reference data only; their lessons
+  // may belong to a retired timetable and are never offered by the picker.
   const substitutionsQuery = useMovedLessonSubstitutions(hasWritePermission);
 
-  // Fetch lessons from all cohorts to ensure we have all periods
+  // Fetch lessons from all cohorts: the active timetable's lessons are the only
+  // source of selectable lessons.
   const cohortLessonsQueries = useCohortLessonsForCohorts(
     cohortsQuery.data ?? [],
     hasWritePermission
   );
 
-  // Extract unique day definitions from moved lessons data
+  // Build the day/period reference data and the selectable lesson pool.
   const { allLessons, days } = useMemo(
     () =>
       extractReferenceData(
