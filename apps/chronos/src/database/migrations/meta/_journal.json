@@ -232,6 +232,13 @@
       "when": 1797723286302,
       "tag": "0032_steep_scarlet_witch",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797730388904,
+      "tag": "0033_shocking_maginty",
+      "breakpoints": true
     }
   ]
 }

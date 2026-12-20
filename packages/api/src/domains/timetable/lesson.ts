@@ -121,6 +121,8 @@ export const lessonSchema = z.object({
   groups: groupRefSchema.array(),
   groupsIds: z.array(z.uuid()),
   id: z.uuid(),
+  /** `manual` rows exist only to carry a manual substitution, never a real lesson. */
+  origin: z.enum(['import', 'manual']),
   period: periodSelectSchema.nullable(),
   periodsPerWeek: z.number(),
   subject: entityRefSchema.nullable(),

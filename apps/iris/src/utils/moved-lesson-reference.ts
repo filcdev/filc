@@ -63,7 +63,8 @@ function registerLessonSchedule(
 
 // Also extract periods from cohort lessons. This is the only source of
 // selectable lessons: `getForCohort` without a timetable id answers the active
-// timetable, which is exactly what the save-side validation accepts.
+// timetable, which is exactly what the save-side validation accepts. Manual
+// lessons are substitution-only covers, never moved-lesson sources.
 function extractFromCohortLessons(
   cohortLessonsLists: Array<{ lessons: EnrichedLesson[] }>,
   periodMap: Map<string, Period>,
@@ -72,7 +73,7 @@ function extractFromCohortLessons(
 ) {
   for (const cohortLessons of cohortLessonsLists) {
     for (const lesson of cohortLessons.lessons) {
-      if (!lesson) {
+      if (!lesson || lesson.origin === 'manual') {
         continue;
       }
       lessonMap.set(lesson.id, lesson);

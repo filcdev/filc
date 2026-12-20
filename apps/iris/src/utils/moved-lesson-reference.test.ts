@@ -41,6 +41,7 @@ const lesson = (overrides: Partial<EnrichedLesson> = {}): EnrichedLesson =>
     groups: [],
     groupsIds: [],
     id: uuid(10),
+    origin: 'import',
     period: period(40, 1),
     periodsPerWeek: 1,
     subject: ref(80, 'Math'),
@@ -137,6 +138,18 @@ describe('extractReferenceData', () => {
 
     const { allLessons: withActive } = referenceData();
     expect(withActive.map((item) => item.id)).toContain(activeLesson.id);
+  });
+
+  test('never offers a manual substitution cover lesson', () => {
+    const manualLesson = lesson({
+      id: uuid(12),
+      origin: 'manual',
+    });
+    const { allLessons } = referenceData({
+      cohortLessons: [{ lessons: [activeLesson, manualLesson] }],
+    });
+
+    expect(allLessons.map((item) => item.id)).toEqual([activeLesson.id]);
   });
 
   test('still keeps the retired substitution period and day as reference', () => {

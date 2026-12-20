@@ -42430,6 +42430,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "origin": {
+                            "enum": [
+                              "import",
+                              "manual"
+                            ],
+                            "type": "string"
+                          },
                           "period": {
                             "anyOf": [
                               {
@@ -42568,6 +42575,7 @@
                           "groups",
                           "groupsIds",
                           "id",
+                          "origin",
                           "period",
                           "periodsPerWeek",
                           "subject",
@@ -42938,6 +42946,13 @@
                           "type": "string",
                           "format": "uuid"
                         },
+                        "origin": {
+                          "enum": [
+                            "import",
+                            "manual"
+                          ],
+                          "type": "string"
+                        },
                         "period": {
                           "anyOf": [
                             {
@@ -43086,6 +43101,7 @@
                         "groups",
                         "groupsIds",
                         "id",
+                        "origin",
                         "period",
                         "periodsPerWeek",
                         "subject",
@@ -43465,6 +43481,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "origin": {
+                            "enum": [
+                              "import",
+                              "manual"
+                            ],
+                            "type": "string"
+                          },
                           "period": {
                             "anyOf": [
                               {
@@ -43603,6 +43626,7 @@
                           "groups",
                           "groupsIds",
                           "id",
+                          "origin",
                           "period",
                           "periodsPerWeek",
                           "subject",
@@ -43986,6 +44010,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "origin": {
+                            "enum": [
+                              "import",
+                              "manual"
+                            ],
+                            "type": "string"
+                          },
                           "period": {
                             "anyOf": [
                               {
@@ -44124,6 +44155,7 @@
                           "groups",
                           "groupsIds",
                           "id",
+                          "origin",
                           "period",
                           "periodsPerWeek",
                           "subject",
@@ -44514,6 +44546,13 @@
                                   "type": "string",
                                   "format": "uuid"
                                 },
+                                "origin": {
+                                  "enum": [
+                                    "import",
+                                    "manual"
+                                  ],
+                                  "type": "string"
+                                },
                                 "period": {
                                   "anyOf": [
                                     {
@@ -44652,6 +44691,7 @@
                                 "groups",
                                 "groupsIds",
                                 "id",
+                                "origin",
                                 "period",
                                 "periodsPerWeek",
                                 "subject",
@@ -45067,6 +45107,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "origin": {
+                            "enum": [
+                              "import",
+                              "manual"
+                            ],
+                            "type": "string"
+                          },
                           "period": {
                             "anyOf": [
                               {
@@ -45205,6 +45252,7 @@
                           "groups",
                           "groupsIds",
                           "id",
+                          "origin",
                           "period",
                           "periodsPerWeek",
                           "subject",
@@ -45355,6 +45403,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "origin": {
+                            "enum": [
+                              "import",
+                              "manual"
+                            ],
+                            "type": "string"
+                          },
                           "period": {
                             "anyOf": [
                               {
@@ -45493,6 +45548,7 @@
                           "groups",
                           "groupsIds",
                           "id",
+                          "origin",
                           "period",
                           "periodsPerWeek",
                           "subject",
@@ -46195,6 +46251,13 @@
                                   "type": "string",
                                   "format": "uuid"
                                 },
+                                "origin": {
+                                  "enum": [
+                                    "import",
+                                    "manual"
+                                  ],
+                                  "type": "string"
+                                },
                                 "period": {
                                   "anyOf": [
                                     {
@@ -46333,6 +46396,7 @@
                                 "groups",
                                 "groupsIds",
                                 "id",
+                                "origin",
                                 "period",
                                 "periodsPerWeek",
                                 "subject",
@@ -49025,6 +49089,13 @@
                                   "type": "string",
                                   "format": "uuid"
                                 },
+                                "origin": {
+                                  "enum": [
+                                    "import",
+                                    "manual"
+                                  ],
+                                  "type": "string"
+                                },
                                 "period": {
                                   "anyOf": [
                                     {
@@ -49163,6 +49234,7 @@
                                 "groups",
                                 "groupsIds",
                                 "id",
+                                "origin",
                                 "period",
                                 "periodsPerWeek",
                                 "subject",
@@ -50827,6 +50899,13 @@
                                   "type": "string",
                                   "format": "uuid"
                                 },
+                                "origin": {
+                                  "enum": [
+                                    "import",
+                                    "manual"
+                                  ],
+                                  "type": "string"
+                                },
                                 "period": {
                                   "anyOf": [
                                     {
@@ -50965,6 +51044,7 @@
                                 "groups",
                                 "groupsIds",
                                 "id",
+                                "origin",
                                 "period",
                                 "periodsPerWeek",
                                 "subject",
@@ -51762,6 +51842,13 @@
                                   "type": "string",
                                   "format": "uuid"
                                 },
+                                "origin": {
+                                  "enum": [
+                                    "import",
+                                    "manual"
+                                  ],
+                                  "type": "string"
+                                },
                                 "period": {
                                   "anyOf": [
                                     {
@@ -51900,6 +51987,7 @@
                                 "groups",
                                 "groupsIds",
                                 "id",
+                                "origin",
                                 "period",
                                 "periodsPerWeek",
                                 "subject",
@@ -52708,6 +52796,13 @@
                                   "type": "string",
                                   "format": "uuid"
                                 },
+                                "origin": {
+                                  "enum": [
+                                    "import",
+                                    "manual"
+                                  ],
+                                  "type": "string"
+                                },
                                 "period": {
                                   "anyOf": [
                                     {
@@ -52846,6 +52941,7 @@
                                 "groups",
                                 "groupsIds",
                                 "id",
+                                "origin",
                                 "period",
                                 "periodsPerWeek",
                                 "subject",
