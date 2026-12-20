@@ -76,6 +76,7 @@ export const updateSettingsSchema = z.object({
   theme: z.string().optional(),
   timetableClassColors: z.record(z.string(), z.number()).optional(),
   timetableGroupDisplay: z.enum(timetableGroupDisplayValues).optional(),
+  timetableNowHighlight: z.boolean().optional(),
   timetableView: z.string().optional(),
 });
 
@@ -243,6 +244,7 @@ export const userPreferencesSchema = z.object({
   theme: z.string(),
   timetableClassColors: z.record(z.string(), z.number()),
   timetableGroupDisplay: z.string(),
+  timetableNowHighlight: z.boolean(),
   timetableView: z.string(),
   updatedAt: z.date(),
   userId: z.uuid(),

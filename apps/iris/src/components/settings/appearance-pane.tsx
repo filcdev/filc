@@ -62,13 +62,16 @@ export function AppearancePane({
   const [theme, setTheme] = useState('system');
   const [colorScheme, setColorScheme] = useState<ColorScheme>('default');
   const [siteThemeEnabled, setSiteThemeEnabled] = useState(true);
+  const [timetableNowHighlight, setTimetableNowHighlight] = useState(true);
   const seasonalThemesId = useId();
+  const nowHighlightId = useId();
 
   useEffect(() => {
     if (settingsQuery.data) {
       setTheme(settingsQuery.data.theme);
       setColorScheme(settingsQuery.data.colorScheme);
       setSiteThemeEnabled(settingsQuery.data.siteThemeEnabled);
+      setTimetableNowHighlight(settingsQuery.data.timetableNowHighlight);
     }
   }, [settingsQuery.data]);
 
@@ -169,6 +172,7 @@ export function AppearancePane({
               <span>{t('preferences.timetableView')}</span>
               <ToggleGroup
                 aria-label={t('preferences.timetableView')}
+                className="w-full sm:w-auto"
                 onValueChange={(value) => {
                   const next = value[0] as TimetableView | undefined;
                   if (next) {
@@ -191,6 +195,24 @@ export function AppearancePane({
               {t('preferences.timetableViewDescription')}
             </p>
           </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-4">
+              <label className="text-sm" htmlFor={nowHighlightId}>
+                {t('preferences.timetableNowHighlight')}
+              </label>
+              <Checkbox
+                checked={timetableNowHighlight}
+                id={nowHighlightId}
+                onCheckedChange={(checked) =>
+                  setTimetableNowHighlight(checked === true)
+                }
+              />
+            </div>
+            <p className="text-muted-foreground text-sm">
+              {t('preferences.timetableNowHighlightDescription')}
+            </p>
+          </div>
         </CardContent>
       </Card>
 
@@ -202,6 +224,7 @@ export function AppearancePane({
             colorScheme,
             siteThemeEnabled,
             theme,
+            timetableNowHighlight,
             timetableView: view,
           })
         }

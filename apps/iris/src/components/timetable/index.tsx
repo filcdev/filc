@@ -155,6 +155,7 @@ type TimetableCardRender = {
 
 type TimetableGridRender = {
   activeFilter: FilterType;
+  extraLessonIds: ReadonlySet<string>;
   groupDisplay: 'highlight' | 'hide' | 'none';
   model: TimetableViewModel;
   handleColorChange?: (subject: string, colorIndex: number) => void;
@@ -163,6 +164,8 @@ type TimetableGridRender = {
   selectedDivisionTags: Set<string>;
   selectedGroupIds: Set<string>;
   userColors: Record<string, number>;
+  weekDates: ReadonlySet<string>;
+  showNow: boolean;
 };
 
 /** Pick the on-screen timetable body: the secondary card view or the grid. */
@@ -182,6 +185,7 @@ const renderTimetableBody = (
   ) : (
     <TimetableGrid
       activeFilter={grid.activeFilter}
+      extraLessonIds={grid.extraLessonIds}
       groupDisplay={grid.groupDisplay}
       model={grid.model}
       onColorChange={grid.isAuthenticated ? grid.handleColorChange : undefined}
@@ -189,6 +193,8 @@ const renderTimetableBody = (
       selectedDivisionTags={grid.selectedDivisionTags}
       selectedGroupIds={grid.selectedGroupIds}
       userColors={grid.userColors}
+      weekDates={grid.weekDates}
+      showNow={grid.showNow}
     />
   );
 
@@ -766,6 +772,11 @@ function useTimetablePageData() {
     ]
   );
 
+  const extraLessonIds = useMemo(
+    () => new Set(overlayExtras.lessons.map((lesson) => lesson.id)),
+    [overlayExtras.lessons]
+  );
+
   const lessonOverlays = useMemo(() => {
     const merged = new Map(baseLessonOverlays);
     for (const [id, overlays] of overlayExtras.overlays) {
@@ -808,6 +819,7 @@ function useTimetablePageData() {
   // The view itself is a preference (see the Appearance settings pane), kept in
   // a cookie so it applies before the first paint.
   const { view } = useTimetableView(settingsQuery.data?.timetableView);
+  const showNow = settingsQuery.data?.timetableNowHighlight ?? true;
   const cardHeader = buildCardHeader(
     resolveSelectionLabel(activeFilter, {
       classrooms: classroomsQuery.data,
@@ -884,6 +896,7 @@ function useTimetablePageData() {
     cardLessons,
     classrooms: classroomsQuery.data,
     cohorts: cohortsQuery.data,
+    extraLessonIds,
     groupDisplay,
     handleColorChange,
     handleGeneratePdf,
@@ -912,7 +925,9 @@ function useTimetablePageData() {
     timetables,
     userColors,
     view,
+    weekDates,
     weekFilter,
+    showNow,
   };
 }
 
@@ -924,6 +939,7 @@ export function TimetableView() {
     cardLessons,
     classrooms,
     cohorts,
+    extraLessonIds,
     groupDisplay,
     handleColorChange,
     handleGeneratePdf,
@@ -952,7 +968,9 @@ export function TimetableView() {
     timetables,
     userColors,
     view,
+    weekDates,
     weekFilter,
+    showNow,
   } = useTimetablePageData();
 
   const [printDialogOpen, setPrintDialogOpen] = useState(false);
@@ -968,6 +986,7 @@ export function TimetableView() {
     },
     {
       activeFilter,
+      extraLessonIds,
       groupDisplay,
       handleColorChange,
       isAuthenticated,
@@ -976,6 +995,8 @@ export function TimetableView() {
       selectedDivisionTags,
       selectedGroupIds,
       userColors,
+      weekDates,
+      showNow,
     }
   );
 

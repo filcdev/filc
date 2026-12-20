@@ -93,7 +93,8 @@ function decodeEntities(text: string): string {
       return NAMED_ENTITIES[body.toLowerCase()] ?? match;
     }
     const hex = body[1] === 'x' || body[1] === 'X';
-    const codePoint = Number.parseInt(body.slice(hex ? 2 : 1), hex ? 16 : 10);
+    const radix = hex ? 16 : 10;
+    const codePoint = Number.parseInt(body.slice(hex ? 2 : 1), radix);
     return Number.isFinite(codePoint) && codePoint <= 0x10_ff_ff
       ? String.fromCodePoint(codePoint)
       : match;

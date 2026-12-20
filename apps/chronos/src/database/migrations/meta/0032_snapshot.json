@@ -1,5 +1,5 @@
 {
-  "id": "686cc18a-ea75-495a-b2c3-1c569c0c8e68",
+  "id": "7b24ba42-bea1-437b-8e57-feeeb2c0709e",
   "prevId": "a26be74f-6418-4dc9-a33d-3e3a4a5706fa",
   "version": "7",
   "dialect": "postgresql",
@@ -2552,6 +2552,13 @@
           "notNull": true,
           "default": "'highlight'"
         },
+        "timetable_now_highlight": {
+          "name": "timetable_now_highlight",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
         "timetable_view": {
           "name": "timetable_view",
           "type": "text",
@@ -3323,13 +3330,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "origin": {
-          "name": "origin",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'import'"
-        },
         "period_id": {
           "name": "period_id",
           "type": "text",
@@ -3457,12 +3457,7 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "lesson_origin_valid": {
-          "name": "lesson_origin_valid",
-          "value": "\"lesson\".\"origin\" IN ('import', 'manual')"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.lesson_cohort_mtm": {

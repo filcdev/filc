@@ -211,9 +211,7 @@ export const remapSubstitutionLessonsToTimetable = async (
     tx
       .select(lessonIdentitySelection)
       .from(lesson)
-      .where(
-        and(inArray(lesson.id, sourceLessonIds), ne(lesson.origin, 'manual'))
-      ),
+      .where(inArray(lesson.id, sourceLessonIds)),
     tx
       .select(lessonIdentitySelection)
       .from(lesson)

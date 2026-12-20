@@ -25,7 +25,7 @@
 ## Quickstart
 
 ```bash
-bun install   # Bun 1.4.0+, package.json -> packageManager
+bun install   # Bun 1.5.0+, package.json -> packageManager
 bun run dev   # starts chronos and iris via Turborepo
 ```
 

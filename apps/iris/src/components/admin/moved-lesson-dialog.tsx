@@ -31,6 +31,7 @@ import {
   useUpdateMovedLesson,
 } from '@/hooks/moved-lessons';
 import { getIntlLocale, isMatchingWeekday } from '@/utils/date-locale';
+import { includeEditedMoveLessons } from '@/utils/moved-lesson-reference';
 import { type api, orpc } from '@/utils/orpc';
 import { formatPeriodLabel } from '@/utils/period';
 
@@ -1264,14 +1265,22 @@ export function MovedLessonDialog({
     select: (data): PeriodItem[] => data.items,
   });
 
+  // The edited move may link lessons of a retired timetable; the picker pool
+  // keeps them so the move's own selection stays visible and its period
+  // resolves.
+  const lessonPool = useMemo(
+    () => includeEditedMoveLessons(allLessons, item),
+    [allLessons, item]
+  );
+
   // The selected lesson's current period (the slot it sits in).
   const selectedPeriodId = useMemo(() => {
     const firstId = (formLessonIds ?? [])[0];
     if (!firstId) {
       return '';
     }
-    return allLessons.find((lesson) => lesson.id === firstId)?.period?.id ?? '';
-  }, [allLessons, formLessonIds]);
+    return lessonPool.find((lesson) => lesson.id === firstId)?.period?.id ?? '';
+  }, [lessonPool, formLessonIds]);
 
   // In room-move mode the target slot is the source slot. Manual moves have no
   // source slot, so the sync is skipped for them.
@@ -1314,13 +1323,13 @@ export function MovedLessonDialog({
   const visibleLessons = useMemo(
     () =>
       filterVisibleLessons(
-        allLessons,
+        lessonPool,
         sourceDay,
         fromRoom,
         mode,
         selectedCohort
       ),
-    [allLessons, sourceDay, fromRoom, mode, selectedCohort]
+    [lessonPool, sourceDay, fromRoom, mode, selectedCohort]
   );
 
   const hasSlotContext = hasLessonSlotContext(mode, sourceDay, fromRoom);

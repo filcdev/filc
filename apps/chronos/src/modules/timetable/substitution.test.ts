@@ -404,6 +404,44 @@ describe.skipIf(!hasDatabase)('manual substitutions', () => {
     }
   });
 
+  it('deletes the manual lesson when an update unlinks it', async () => {
+    const world = await createWorld();
+
+    try {
+      const lessonId = crypto.randomUUID();
+      await insertLesson(world, {
+        id: lessonId,
+        origin: 'manual',
+        subjectId: null,
+      });
+
+      const substitutionId = crypto.randomUUID();
+      world.substitutionIds.push(substitutionId);
+      await modules.db.insert(modules.substitution).values({
+        date: new Date('2026-12-07T00:00:00Z'),
+        id: substitutionId,
+        substituter: null,
+      });
+      await modules.db
+        .insert(modules.substitutionLessonMTM)
+        .values({ lessonId, substitutionId });
+
+      await modules.updateSubstitution.callable({ context })({
+        comment: null,
+        id: substitutionId,
+        lessonIds: [],
+      });
+
+      const lessons = await modules.db
+        .select({ id: modules.lesson.id })
+        .from(modules.lesson)
+        .where(eq(modules.lesson.id, lessonId));
+      expect(lessons).toHaveLength(0);
+    } finally {
+      await cleanUpWorld(world);
+    }
+  });
+
   it('keeps a manual lesson still linked by another substitution', async () => {
     const world = await createWorld();
 

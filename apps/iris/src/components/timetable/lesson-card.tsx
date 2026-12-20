@@ -179,8 +179,6 @@ export function LessonCard({
                 overlayRingClass(overlays)
               )}
             >
-              <WeekBadge className="absolute top-1 left-1" lesson={lesson} />
-
               {onColorChange && subject !== '—' && (
                 // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions, jsx-a11y/no-noninteractive-element-interactions -- positioning wrapper; stops click from reaching the popover trigger
                 <div
@@ -193,7 +191,12 @@ export function LessonCard({
                   />
                 </div>
               )}
-              <div className="text-sm leading-none font-semibold">{short}</div>
+              <div className="flex max-w-full items-center justify-center gap-1">
+                <WeekBadge className="shrink-0" lesson={lesson} />
+                <span className="min-w-0 truncate text-sm leading-none font-semibold">
+                  {short}
+                </span>
+              </div>
               {cohort && (
                 <div className="text-muted-foreground mt-0.5 w-full truncate text-center text-xs">
                   {cohort}

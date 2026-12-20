@@ -35,13 +35,16 @@ jobs:
         run: bun fmt --check
 
       - name: Lint code
-        run: bunx oxlint --max-warnings 0
+        run: bun lint --max-warnings 0
 
       - name: Typecheck code
         run: bun typecheck
 
       - name: Build
         run: bun run build
+
+      - name: Check OpenAPI document
+        run: bun run openapi:check
 
   e2e:
     runs-on: ubuntu-latest
