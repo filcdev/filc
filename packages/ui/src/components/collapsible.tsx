@@ -41,7 +41,7 @@ function Collapsible({
   );
 }
 
-interface CollapsibleTriggerProps extends ComponentProps<'button'> {}
+type CollapsibleTriggerProps = ComponentProps<'button'>;
 
 function CollapsibleTrigger({ onClick, ...props }: CollapsibleTriggerProps) {
   const { open, onOpenChange } = useCollapsibleContext();

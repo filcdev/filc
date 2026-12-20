@@ -1,14 +1,14 @@
+import '@/database';
+
 import { Database } from 'bun:sqlite';
 import process from 'node:process';
 
+import { user as systemUser } from '@filcdev/kernel/database/schema/authentication';
+import { db } from '@filcdev/kernel/db';
+import { configureLogger } from '@filcdev/kernel/logger';
+import { canonicalizeMac } from '@filcdev/module-wifi/public';
+import { wifiDevice, wifiNas, wifiUser } from '@filcdev/module-wifi/schema';
 import { getLogger } from '@logtape/logtape';
-
-import type { db as database } from '../src/database';
-import { db } from '../src/database';
-import { user as systemUser } from '../src/database/schema/authentication';
-import { wifiDevice, wifiNas, wifiUser } from '../src/modules/wifi/schema';
-import { canonicalizeMac } from '../src/modules/wifi/utils/mac';
-import { configureLogger } from '../src/utils/logger';
 
 await configureLogger('chronos');
 
@@ -38,7 +38,7 @@ type LegacyAp = {
   comment: string | null;
 };
 
-type Transaction = Parameters<Parameters<typeof database.transaction>[0]>[0];
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 type UserLookups = {
   /** Chronos user id by their full email address. */

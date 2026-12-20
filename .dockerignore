@@ -14,8 +14,6 @@ coverage*
 db.local
 dist
 build
-.oxlintrc.json
 compose.yml
 .turbo
 .tanstack
-apps/kiosk/image/*.img

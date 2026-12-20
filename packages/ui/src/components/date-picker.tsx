@@ -49,9 +49,7 @@ export function DatePicker({
   formatters,
   ariaLabel,
 }: DatePickerProps) {
-  const dayPickerLocale =
-    calendarLocale ??
-    ({ code: locale } as ComponentProps<typeof Calendar>['locale']);
+  const dayPickerLocale = calendarLocale ?? { code: locale };
 
   return (
     <Popover>

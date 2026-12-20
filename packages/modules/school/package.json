@@ -1,0 +1,35 @@
+{
+  "name": "@filcdev/module-school",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./runtime": "./src/runtime.ts",
+    "./schema": "./src/server/schema.ts",
+    "./schemas": "./src/schemas.ts",
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/kernel": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "zod": "catalog:",
+    "@filcdev/iris-runtime": "workspace:*",
+    "lucide-react": "catalog:"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

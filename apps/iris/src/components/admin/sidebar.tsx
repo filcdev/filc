@@ -1,5 +1,6 @@
-import { permissions } from '@filcdev/api/permissions';
-import { useSession } from '@filcdev/auth/client';
+import { useModuleNavFilter } from '@filcdev/iris-runtime/module-nav-filter';
+import { hasPermission } from '@filcdev/iris-runtime/permissions';
+import { useSession } from '@filcdev/kernel/auth/client';
 import {
   Sidebar,
   SidebarContent,
@@ -15,331 +16,64 @@ import {
 } from '@filcdev/ui/components/sidebar';
 import { cn } from '@filcdev/ui/lib/utils';
 import { Link, useNavigate } from '@tanstack/react-router';
-import {
-  ArrowRightLeft,
-  ArrowUpDown,
-  Bell,
-  Bug,
-  Building2,
-  ChevronDown,
-  DoorOpen,
-  Eye,
-  FlaskConical,
-  GraduationCap,
-  IdCard,
-  KeyRound,
-  Languages,
-  Layers,
-  LayoutDashboard,
-  List,
-  Microchip,
-  MonitorSmartphone,
-  Palette,
-  RefreshCw,
-  Route,
-  ScrollText,
-  Shield,
-  Sparkles,
-  UserRound,
-  Users,
-  Wifi,
-} from 'lucide-react';
+import { ChevronDown, GraduationCap, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { hasPermission } from '@/hooks/use-has-permission';
-import { useWifiStatus } from '@/hooks/wifi';
+import { moduleNav } from '@/generated/module-nav';
 
-type MenuIcon = typeof List;
+type MenuIcon = LucideIcon;
 
 type MenuItem = {
   title: string;
   url: string;
   icon: MenuIcon;
   permission?: string;
+  moduleId?: string;
 };
 
 type MenuCategory = {
   id: string;
   label: string;
   items: MenuItem[];
+  moduleId?: string;
 };
 
 /**
- * The sidebar menu tree: the static sections plus the two that depend on the
- * environment — wifi, hidden while the subsystem is off, and the dev tools.
- * It lives in a hook because the tree is data, not markup, and it keeps the
- * sidebar's own body down to how a category renders.
+ * The sidebar menu tree, assembled from the generated module nav sections.
+ * Module-owned entries declare their module and are hidden while that module
+ * is disabled; development-only sections are filtered here.
  */
 function useAdminMenuCategories(): MenuCategory[] {
   const { t } = useTranslation();
-  const wifiStatus = useWifiStatus();
-  const wifiEnabled = wifiStatus.data?.enabled === true;
+  const isModuleVisible = useModuleNavFilter();
 
-  return useMemo(
-    () => [
-      {
-        id: 'overview',
-        items: [
-          {
-            icon: LayoutDashboard,
-            title: t('dashboard.title'),
-            url: '/admin',
-          },
-        ],
-        label: t('dashboard.overview'),
-      },
-      {
-        id: 'timetable',
-        items: [
-          {
-            icon: List,
-            permission: permissions.importTimetable,
-            title: t('timetable.manage'),
-            url: '/admin/timetable/manage',
-          },
-          {
-            icon: RefreshCw,
-            permission: permissions.substitutionCreate,
-            title: t('substitution.title'),
-            url: '/admin/timetable/substitutions',
-          },
-          {
-            icon: ArrowRightLeft,
-            permission: permissions.movedLessonCreate,
-            title: t('movedLesson.title'),
-            url: '/admin/timetable/moved-lessons',
-          },
-          {
-            icon: UserRound,
-            permission: permissions.teacherManage,
-            title: t('teachers.title'),
-            url: '/admin/timetable/teachers',
-          },
-        ],
-        label: t('admin.timetable'),
-      },
-      {
-        id: 'communications',
-        items: [
-          {
-            icon: Bell,
-            permission: permissions.announcementsCreate,
-            title: t('announcements.title'),
-            url: '/admin/news/announcements',
-          },
-          {
-            icon: Bell,
-            permission: permissions.systemMessagesManage,
-            title: t('systemMessages.title'),
-            url: '/admin/news/system-messages',
-          },
-        ],
-        label: t('admin.communications'),
-      },
-      {
-        id: 'doorlock',
-        items: [
-          {
-            icon: DoorOpen,
-            permission: permissions.doorlockStatsRead,
-            title: t('doorlock.dashboard'),
-            url: '/admin/doorlock',
-          },
-          {
-            icon: Microchip,
-            permission: permissions.doorlockDevicesRead,
-            title: t('doorlock.devices'),
-            url: '/admin/doorlock/devices',
-          },
-          {
-            icon: IdCard,
-            permission: permissions.doorlockCardsRead,
-            title: t('doorlock.cards'),
-            url: '/admin/doorlock/cards',
-          },
-          {
-            icon: List,
-            permission: permissions.doorlockLogsRead,
-            title: t('doorlock.logs'),
-            url: '/admin/doorlock/logs',
-          },
-        ],
-        label: t('admin.doorlock'),
-      },
-      {
-        id: 'management',
-        items: [
-          {
-            icon: Users,
-            permission: permissions.usersRead,
-            title: t('admin.users'),
-            url: '/admin/users',
-          },
-          {
-            icon: Shield,
-            permission: permissions.rolesRead,
-            title: t('admin.roles'),
-            url: '/admin/roles',
-          },
-          {
-            icon: KeyRound,
-            permission: permissions.usersManage,
-            title: t('admin.apiKeys'),
-            url: '/admin/api-keys',
-          },
-          {
-            icon: Bug,
-            permission: permissions.bugReportsRead,
-            title: t('admin.bugReports'),
-            url: '/admin/bug-reports',
-          },
-          {
-            icon: ScrollText,
-            permission: permissions.activityLogRead,
-            title: t('admin.activityLog'),
-            url: '/admin/activity-log',
-          },
-        ],
-        label: t('admin.management'),
-      },
-      {
-        id: 'appearance',
-        items: [
-          {
-            icon: Sparkles,
-            permission: permissions.siteThemeManage,
-            title: t('siteTheme.title'),
-            url: '/admin/theme',
-          },
-        ],
-        label: t('admin.appearance'),
-      },
-      {
-        id: 'navigator',
-        items: [
-          {
-            icon: LayoutDashboard,
-            permission: permissions.navigatorManage,
-            title: t('navigator.overview.title'),
-            url: '/admin/navigator',
-          },
-          {
-            icon: Building2,
-            permission: permissions.navigatorManage,
-            title: t('navigator.buildings.title'),
-            url: '/admin/navigator/buildings',
-          },
-          {
-            icon: Palette,
-            permission: permissions.navigatorManage,
-            title: t('navigator.classroomTypes.title'),
-            url: '/admin/navigator/classroom-types',
-          },
-          {
-            icon: DoorOpen,
-            permission: permissions.navigatorManage,
-            title: t('navigator.classrooms.title'),
-            url: '/admin/navigator/classrooms',
-          },
-          {
-            icon: Route,
-            permission: permissions.navigatorManage,
-            title: t('navigator.corridors.title'),
-            url: '/admin/navigator/corridors',
-          },
-          {
-            icon: ArrowUpDown,
-            permission: permissions.navigatorManage,
-            title: t('navigator.lifts.title'),
-            url: '/admin/navigator/lifts',
-          },
-          {
-            icon: Layers,
-            permission: permissions.navigatorManage,
-            title: t('navigator.stairs.title'),
-            url: '/admin/navigator/stairs',
-          },
-          {
-            icon: Languages,
-            permission: permissions.navigatorManage,
-            title: t('navigator.translations.title'),
-            url: '/admin/navigator/translations',
-          },
-          {
-            icon: Eye,
-            permission: permissions.navigatorManage,
-            title: t('navigator.preview.title'),
-            url: '/admin/navigator/preview',
-          },
-        ],
-        label: t('admin.navigator'),
-      },
-      {
-        id: 'kiosks',
-        items: [
-          {
-            icon: MonitorSmartphone,
-            permission: permissions.kiosksManage,
-            title: t('kiosk.title'),
-            url: '/admin/kiosks',
-          },
-        ],
-        label: t('admin.kiosks'),
-      },
-      ...(wifiEnabled
-        ? [
-            {
-              id: 'wifi',
-              items: [
-                {
-                  icon: Wifi,
-                  permission: permissions.wifiRead,
-                  title: t('wifiAdminDashboard.title'),
-                  url: '/admin/wifi',
-                },
-                {
-                  icon: Users,
-                  permission: permissions.wifiRead,
-                  title: t('wifiAdminUsers.title'),
-                  url: '/admin/wifi/users',
-                },
-                {
-                  icon: MonitorSmartphone,
-                  permission: permissions.wifiRead,
-                  title: t('wifiAdminNas.title'),
-                  url: '/admin/wifi/nas',
-                },
-                {
-                  icon: ArrowUpDown,
-                  permission: permissions.wifiRead,
-                  title: t('wifiAdminProfiles.title'),
-                  url: '/admin/wifi/speed-profiles',
-                },
-              ],
-              label: t('admin.wifi'),
-            },
-          ]
-        : []),
-      ...(import.meta.env.MODE === 'development'
-        ? [
-            {
-              id: 'developer',
-              items: [
-                {
-                  icon: FlaskConical,
-                  permission: permissions.announcementsCreate,
-                  title: t('devNotifications.title'),
-                  url: '/admin/dev/notifications',
-                },
-              ],
-              label: t('admin.developer'),
-            },
-          ]
-        : []),
-    ],
-    [t, wifiEnabled]
-  );
+  return useMemo(() => {
+    const categories: MenuCategory[] = moduleNav.adminSections
+      .filter(
+        (section) => !section.devOnly || import.meta.env.MODE === 'development'
+      )
+      .map((section) => ({
+        id: section.id,
+        items: section.items.map((item) => ({
+          icon: item.icon,
+          moduleId: item.moduleId,
+          permission: item.permission,
+          title: t(item.titleKey),
+          url: item.url,
+        })),
+        label: t(section.labelKey),
+        moduleId: section.moduleId,
+      }));
+
+    return categories
+      .filter((category) => isModuleVisible(category.moduleId))
+      .map((category) => ({
+        ...category,
+        items: category.items.filter((item) => isModuleVisible(item.moduleId)),
+      }))
+      .filter((category) => category.items.length > 0);
+  }, [t, isModuleVisible]);
 }
 
 const CLOSED_SECTIONS_KEY = 'filc.admin-sidebar.closed';
@@ -396,7 +130,7 @@ export function AdminSidebar() {
   };
 
   const handleNavigate = (url: string) => {
-    navigate({ to: url });
+    void navigate({ to: url });
     if (isMobile) {
       setOpenMobile(false);
     }

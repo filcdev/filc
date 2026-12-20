@@ -1,0 +1,107 @@
+{
+  "notifications": {
+    "title": "Értesítések",
+    "bell": {
+      "empty": "Nincsenek új értesítések",
+      "viewAll": "Összes értesítés megtekintése",
+      "unreadCount": "{{count}} olvasatlan"
+    },
+    "history": {
+      "title": "Értesítési előzmények",
+      "description": "Értesítések megtekintése és kezelése",
+      "filterType": "Szűrés típus szerint",
+      "filterAll": "Minden típus",
+      "noNotifications": "Nincsenek értesítések",
+      "markRead": "Olvasottnak jelölés",
+      "loadError": "Nem sikerült betölteni az értesítéseket",
+      "loadErrorMessage": "Kérlek próbáld újra később.",
+      "deleteConfirm": "Értesítés törlése?",
+      "deleteDescription": "Ez a művelet nem vonható vissza.",
+      "deleteSuccess": "Értesítés törölve",
+      "deleteError": "Nem sikerült törölni az értesítést"
+    },
+    "viewer": {
+      "title": "Értesítés részletei",
+      "changeCohort": "Csoport módosítása"
+    },
+    "types": {
+      "substitution": "Helyettesítés",
+      "substitutionTeacher": "A te helyettesítésed",
+      "movedLesson": "Áthelyezett óra",
+      "movedLessonTeacher": "A te áthelyezett órád",
+      "announcement": "Hír",
+      "systemMessage": "Rendszerüzenet",
+      "blogPost": "Blogbejegyzés",
+      "doorlockCardUsed": "Ajtó kinyitása",
+      "cohortReselectionRequired": "Csoportválasztás",
+      "test": "Teszt értesítés"
+    }
+  },
+  "unsubscribe": {
+    "title": "Értesítési beállítások",
+    "description": "Értesítési beállítások kezelése",
+    "success": "Beállítások sikeresen frissítve",
+    "error": "Nem sikerült frissíteni a beállításokat",
+    "errorTitle": "Nem sikerült a leiratkozás",
+    "invalidToken": "Érvénytelen vagy lejárt leiratkozási link",
+    "action": "Leiratkozás az e-mailekről",
+    "systemMessageNote": "Az iskola rendszerüzeneteit leiratkozás után is megkapod."
+  },
+  "devNotifications": {
+    "title": "Teszt értesítések",
+    "description": "Teszt értesítések küldése és e-mail sablonok előnézete (csak fejlesztés)",
+    "type": "Értesítés típusa",
+    "record": "Valódi rekord",
+    "recordNone": "A beírt szöveg használata",
+    "recordPlaceholder": "Válassz rekordot",
+    "recordHint": "Csak az előnézetre vonatkozik: az előnézet a rekord saját tartalmát jeleníti meg a fenti tárgy és tartalom helyett. A küldés a beírt szöveget használja.",
+    "recordLessonCount_one": "{{count}} óra",
+    "recordLessonCount_other": "{{count}} óra",
+    "language": "Nyelv",
+    "recipientEmail": "Címzett e-mail",
+    "recipientEmailPlaceholder": "opcionalis@example.com",
+    "subject": "Tárgy",
+    "subjectPlaceholder": "Opcionális tárgy",
+    "content": "Tartalom",
+    "contentPlaceholder": "Opcionális üzenet",
+    "channels": "Csatornák",
+    "channelInApp": "Appon belüli értesítés",
+    "channelEmail": "E-mail",
+    "channelPush": "Push",
+    "send": "Teszt küldése",
+    "preview": "E-mail előnézet",
+    "previewTitle": "E-mail előnézet",
+    "previewDescription": "Renderelt sablon küldés nélkül.",
+    "previewDesktop": "Asztali",
+    "previewPhone": "Telefon",
+    "sendAll": "Minden típus küldése",
+    "sendAllSuccess": "Minden típushoz elküldve a minta",
+    "sendSuccess": "Teszt elküldve: {{channels}}",
+    "sendError": "Nem sikerült elküldeni a teszt értesítést",
+    "previewError": "Nem sikerült renderelni az előnézetet",
+    "disabled": "A teszt értesítések ki vannak kapcsolva ezen a szerveren (állítsd be: CHRONOS_ENABLE_TEST_NOTIFICATIONS=true, és indítsd újra a Chronost)",
+    "moduleDisabled": "Az értesítést biztosító modul ki van kapcsolva"
+  },
+  "navbar": {
+    "notifications": "Értesítések"
+  },
+  "preferences": {
+    "notifications": "Értesítések",
+    "notificationsDescription": "Válaszd ki, mely értesítéseket szeretnéd megkapni",
+    "channels": "Értesítési csatornák",
+    "channelsDescription": "Válaszd ki, hol szeretnél értesítéseket kapni.",
+    "types": "Értesítés típusai",
+    "typesDescription": "Válaszd ki, mely eseményekről kérsz értesítést.",
+    "emailEnabled": "E-mail",
+    "emailEnabledDescription": "Az iskolai e-mail címedre küldjük.",
+    "announcementEmail": "Kérjek e-mailt a hírekről",
+    "announcementEmailDescription": "Az alkalmazásban a hírek megjelenését ez a beállítás nem érinti.",
+    "systemMessageAlwaysOn": "A rendszerüzeneteket mindig megkapod."
+  },
+  "modules": {
+    "notifications": {
+      "name": "Értesítések",
+      "description": "Alkalmazáson belüli, e-mail és push értesítések kézbesítése, a felhasználói beállításokkal együtt."
+    }
+  }
+}

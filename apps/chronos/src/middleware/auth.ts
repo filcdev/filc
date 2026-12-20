@@ -1,13 +1,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
+import { auth } from '@filcdev/kernel/auth/server';
+import type { ChronosContext } from '@filcdev/kernel/context';
+import { env } from '@filcdev/kernel/env';
 import { getLogger } from '@logtape/logtape';
 
-import type { ChronosContext } from '@/_types/globals';
-import { base } from '@/orpc';
-import { auth } from '@/utils/authentication';
-import { rbac, userHasPermission } from '@/utils/authorization';
-import { env } from '@/utils/environment';
-import { setSentryUser } from '@/utils/telemetry';
+import { setSentryUser } from '@/telemetry';
 
 const logger = getLogger(['chronos', 'auth']);
 
@@ -91,7 +89,11 @@ export async function resolveCaller(
 
   if (session) {
     setSentryUser(session.session, session.user);
-    return { anonymousId: null, session: session.session, user: session.user };
+    return {
+      anonymousId: null,
+      session: session.session,
+      user: session.user as ChronosContext['user'] & object,
+    };
   }
 
   setSentryUser(null);
@@ -103,37 +105,3 @@ export async function resolveCaller(
     user: null,
   };
 }
-
-/**
- * Guard for endpoints that only need a caller. Narrows the context so handler
- * bodies can read `context.session`/`context.user` without re-checking.
- */
-export const requireAuthentication = base.middleware(
-  ({ context, errors, next }) => {
-    if (!context.session) {
-      throw errors.UNAUTHORIZED({ message: 'Unauthorized' });
-    }
-
-    return next({
-      context: { session: context.session, user: context.user },
-    });
-  }
-);
-
-/** Guard for endpoints gated on a permission string from `@filcdev/api/permissions`. */
-export const requireAuthorization = (permission: string) => {
-  rbac.registerPermission(permission);
-  return base.middleware(async ({ context, errors, next }) => {
-    if (!context.session) {
-      throw errors.UNAUTHORIZED({ message: 'Unauthorized' });
-    }
-
-    if (!(await userHasPermission(context.session.userId, permission))) {
-      throw errors.FORBIDDEN({ message: 'Forbidden' });
-    }
-
-    return next({
-      context: { session: context.session, user: context.user },
-    });
-  });
-};

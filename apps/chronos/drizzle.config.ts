@@ -1,6 +1,5 @@
+import { env } from '@filcdev/kernel/env';
 import { defineConfig } from 'drizzle-kit';
-
-import { env } from '@/utils/environment';
 
 export default defineConfig({
   dbCredentials: {
@@ -11,7 +10,10 @@ export default defineConfig({
   out: './src/database/migrations',
   // The shared identity/RBAC tables, plus whatever each module owns. A glob so
   // a new module's schema never has to be registered here.
-  schema: ['./src/database/schema/*.ts', './src/modules/*/schema.ts'],
+  schema: [
+    '../../packages/kernel/src/database/schema/*.ts',
+    '../../packages/modules/*/src/server/schema.ts',
+  ],
 
   strict: true,
   verbose: true,

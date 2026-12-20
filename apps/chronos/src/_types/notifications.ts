@@ -1,5 +1,5 @@
-import type { NotificationDetail } from '@filcdev/api/domains/notifications';
-import type { EmailDetail } from '@filcdev/mail';
+import type { EmailDetail } from '@filcdev/module-notifications/public';
+import type { NotificationDetail } from '@filcdev/module-notifications/schemas';
 
 /**
  * Compile-time proof that the inbox's detail row and the mail template's are

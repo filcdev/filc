@@ -1,4 +1,11 @@
-import { AuthSessionProvider, useSession } from '@filcdev/auth/client';
+import { ConfirmProvider } from '@filcdev/iris-runtime/components/confirm-provider';
+import { SettingsDialogProvider } from '@filcdev/iris-runtime/components/settings-dialog-store';
+import { prefetch } from '@filcdev/iris-runtime/orpc';
+import { AuthSessionProvider, useSession } from '@filcdev/kernel/auth/client';
+import { SystemMessageBanner } from '@filcdev/module-news/ui/system-message-banner';
+import { useSiteTheme, useThemeSettings } from '@filcdev/module-theme/ui/hooks';
+import { SiteThemeNotice } from '@filcdev/module-theme/ui/site-theme-notice';
+import { useThemeSync } from '@filcdev/module-theme/ui/use-theme-sync';
 import { SiteThemeBackdrop } from '@filcdev/ui/components/site-theme-art';
 import { Toaster } from '@filcdev/ui/components/sonner';
 import {
@@ -18,18 +25,11 @@ import { useEffect, useState } from 'react';
 import { CookiesProvider } from 'react-cookie';
 import { I18nextProvider } from 'react-i18next';
 
-import { ConfirmProvider } from '@/components/confirm-provider';
 import { NotFoundPage } from '@/components/not-found';
 import { SettingsDialog } from '@/components/settings-dialog';
-import { SettingsDialogProvider } from '@/components/settings-dialog-store';
-import { SiteThemeNotice } from '@/components/site-theme-notice';
-import { SystemMessageBanner } from '@/components/system-message-banner';
 import { CookiePopup } from '@/components/util/cookie-popup';
-import { useNotificationSettings } from '@/hooks/notifications';
-import { useSiteTheme } from '@/hooks/site-theme';
-import { useThemeSync } from '@/hooks/use-theme-sync';
 import { createI18n } from '@/utils/i18n';
-import { orpc, prefetch } from '@/utils/orpc';
+import { orpc } from '@/utils/orpc';
 import { fetchLanguage, fetchSession } from '@/utils/request';
 import '@/global.css';
 import { setSentryUser } from '@/utils/telemetry';
@@ -37,14 +37,29 @@ import { setSentryUser } from '@/utils/telemetry';
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
 }>()({
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
+    const isKiosk =
+      location.pathname === '/kiosk' || location.pathname.startsWith('/kiosk/');
+    const language = fetchLanguage();
+
+    // The kiosk page is a public, fullscreen surface: skip the signed-in
+    // session, seasonal skin and preference prefetches that Iris's shell needs.
+    if (isKiosk) {
+      return {
+        colorScheme: DEFAULT_COLOR_SCHEME,
+        isKiosk,
+        language,
+        session: null,
+        siteTheme: DEFAULT_SITE_THEME,
+      };
+    }
+
     // The site theme is public and read during SSR so the `<html>` attribute
     // is in the first paint; `prefetch` returns `undefined` (and drops the
     // failed query) when the fetch is refused, so fall back to the default.
     // A signed-in visitor's own palette and their seasonal opt-out have to be
     // in the first paint too, or the skin would flash and then be withdrawn.
-    const [language, session, theme] = await Promise.all([
-      fetchLanguage(),
+    const [session, theme] = await Promise.all([
       fetchSession(),
       prefetch(
         context.queryClient,
@@ -53,16 +68,14 @@ export const Route = createRootRouteWithContext<{
     ]);
 
     const preferences = session
-      ? await prefetch(
-          context.queryClient,
-          orpc.notifications.settings.queryOptions()
-        )
+      ? await prefetch(context.queryClient, orpc.theme.settings.queryOptions())
       : undefined;
 
     const siteThemeEnabled = preferences?.siteThemeEnabled ?? true;
 
     return {
       colorScheme: preferences?.colorScheme ?? DEFAULT_COLOR_SCHEME,
+      isKiosk,
       language,
       session,
       siteTheme: siteThemeEnabled
@@ -126,7 +139,8 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootComponent() {
-  const { colorScheme, language, session, siteTheme } = Route.useRouteContext();
+  const { colorScheme, isKiosk, language, session, siteTheme } =
+    Route.useRouteContext();
   const [i18n] = useState(() => createI18n(language));
   // The server render's values, for the first paint only. The browser decides
   // after that (`AppShell` re-applies both from the live preferences), because
@@ -151,13 +165,23 @@ function RootComponent() {
       </head>
       <body className="h-dvh">
         <AuthSessionProvider session={session}>
-          <CookiesProvider>
-            <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-              <I18nextProvider i18n={i18n}>
-                <AppShell />
-              </I18nextProvider>
-            </ThemeProvider>
-          </CookiesProvider>
+          {isKiosk ? (
+            <I18nextProvider i18n={i18n}>
+              <Outlet />
+            </I18nextProvider>
+          ) : (
+            <CookiesProvider>
+              <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+              >
+                <I18nextProvider i18n={i18n}>
+                  <AppShell />
+                </I18nextProvider>
+              </ThemeProvider>
+            </CookiesProvider>
+          )}
         </AuthSessionProvider>
         <Scripts />
       </body>
@@ -168,8 +192,8 @@ function RootComponent() {
 function AppShell() {
   const { data } = useSession();
 
-  // Fetch user preferences to sync theme on load
-  const { data: settings } = useNotificationSettings(!!data?.session);
+  // Fetch the theme module's user preferences to sync theme on load
+  const { data: settings } = useThemeSettings(!!data?.session);
 
   // The site-wide seasonal skin: prefetched during SSR, applied here so an
   // admin's change takes effect live without a reload. A visitor who turned

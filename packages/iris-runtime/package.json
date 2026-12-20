@@ -1,0 +1,60 @@
+{
+  "name": "@filcdev/iris-runtime",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./components/confirm-provider": "./src/components/confirm-provider.tsx",
+    "./components/delete-confirm-dialog": "./src/components/delete-confirm-dialog.tsx",
+    "./components/date-range-picker": "./src/components/date-range-picker.tsx",
+    "./components/entity-table": "./src/components/entity-table.tsx",
+    "./components/filter-combobox": "./src/components/filter-combobox.tsx",
+    "./components/lazy": "./src/components/lazy.tsx",
+    "./components/navbar-slot": "./src/components/navbar-slot.tsx",
+    "./components/page-header": "./src/components/page-header.tsx",
+    "./components/permission-guard": "./src/components/permission-guard.tsx",
+    "./components/query-boundary": "./src/components/query-boundary.tsx",
+    "./components/relative-time": "./src/components/relative-time.tsx",
+    "./components/row-actions": "./src/components/row-actions.tsx",
+    "./components/sort-icon": "./src/components/sort-icon.tsx",
+    "./components/table-header-row": "./src/components/table-header-row.tsx",
+    "./components/table-toolbar": "./src/components/table-toolbar.tsx",
+    "./cohort": "./src/cohort.ts",
+    "./date-locale": "./src/date-locale.ts",
+    "./locales": "./src/locales.ts",
+    "./module-nav-filter": "./src/module-nav-filter.ts",
+    "./module-presentation": "./src/module-presentation.ts",
+    "./navigation": "./src/navigation.ts",
+    "./settings": "./src/settings.ts",
+    "./i18n": "./src/i18n.ts",
+    "./orpc": "./src/orpc.ts",
+    "./permissions": "./src/permissions.ts",
+    "./request": "./src/request.ts",
+    "./routes": "./src/routes.tsx",
+    "./use-sortable": "./src/use-sortable.ts",
+    "./components/settings-dialog-store": "./src/components/settings-dialog-store.tsx",
+    "./admin-types": "./src/admin-types.ts",
+    "./components/stat-card": "./src/components/stat-card.tsx"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@tanstack/react-start": "^1.170.1",
+    "dayjs": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-i18next": "^18.0.4",
+    "@filcdev/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

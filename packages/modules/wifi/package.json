@@ -1,0 +1,54 @@
+{
+  "name": "@filcdev/module-wifi",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./runtime": "./src/runtime.ts",
+    "./schema": "./src/server/schema.ts",
+    "./schemas": "./src/schemas.ts",
+    "./env": "./src/env.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/admin-hooks": "./src/ui/admin-hooks.ts",
+    "./ui/hooks": "./src/ui/hooks.ts",
+    "./ui/nav": "./src/ui/nav.ts",
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/iris-runtime": "workspace:*",
+    "@filcdev/kernel": "workspace:*",
+    "@filcdev/ui": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@orpc/client": "catalog:",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
+    "@sentry/bun": "^11.28.0",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "dayjs": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-i18next": "^18.0.4",
+    "recharts": "catalog:",
+    "sonner": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

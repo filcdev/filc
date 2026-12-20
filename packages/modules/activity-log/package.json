@@ -1,0 +1,49 @@
+{
+  "name": "@filcdev/module-activity-log",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./runtime": "./src/runtime.ts",
+    "./schema": "./src/server/schema.ts",
+    "./schemas": "./src/schemas.ts",
+    "./env": "./src/env.ts",
+    "./locales": "./src/locales/index.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/activity-log-page": "./src/ui/activity-log-page.tsx",
+    "./ui/hooks": "./src/ui/hooks.ts",
+    "./ui/nav": "./src/ui/nav.ts",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.tsx"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/kernel": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@orpc/contract": "catalog:",
+    "@sentry/bun": "^11.28.0",
+    "@orpc/server": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "zod": "catalog:",
+    "@filcdev/iris-runtime": "workspace:*",
+    "@filcdev/ui": "workspace:*",
+    "@orpc/tanstack-query": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "dayjs": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:",
+    "@types/react": "catalog:"
+  }
+}

@@ -4,46 +4,49 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
-import { importTimetable } from '@filcdev/timetable-import/import';
-import { omanTimetableImportAdapter } from '@filcdev/timetable-import/oman';
-import { checkbox, confirm } from '@inquirer/prompts';
-import { getLogger } from '@logtape/logtape';
-import { Presets, SingleBar } from 'cli-progress';
-import dayjs from 'dayjs';
-import { asc, eq, inArray } from 'drizzle-orm';
+import '@/database';
 
-import { db, prepareDb } from '@/database/index';
-import { user } from '@/database/schema/authentication';
-import { timetableImportStore } from '@/database/timetable-import-store';
+import '@filcdev/module-activity-log/public';
+
+import { user } from '@filcdev/kernel/database/schema/authentication';
+import { db, prepareDb } from '@filcdev/kernel/db';
+import { env } from '@filcdev/kernel/env';
+import { configureLogger } from '@filcdev/kernel/logger';
 import {
   auditLog,
   card,
   cardDevice,
   device,
   deviceHealth,
-} from '@/modules/doorlock/schema';
+} from '@filcdev/module-doorlock/schema';
 import {
   announcement,
   announcementCohortMtm,
   blogPost,
   systemMessage,
-} from '@/modules/news/schema';
+} from '@filcdev/module-news/schema';
+import { classroom, cohort, teacher } from '@filcdev/module-school/public';
 import {
-  classroom,
-  cohort,
   dayDefinition,
+  getActiveTimetableId,
+  importTimetable,
   lesson,
   lessonCohortMTM,
   movedLesson,
   movedLessonLessonMTM,
+  omanTimetableImportAdapter,
   period,
   substitution,
   substitutionLessonMTM,
-  teacher,
-} from '@/modules/timetable/schema';
-import { getActiveTimetableId } from '@/modules/timetable/utils/active';
-import { env } from '@/utils/environment';
-import { configureLogger } from '@/utils/logger';
+  timetableImportStore,
+} from '@filcdev/module-timetable/public';
+import { checkbox, confirm } from '@inquirer/prompts';
+import { getLogger } from '@logtape/logtape';
+import { Presets, SingleBar } from 'cli-progress';
+import dayjs from 'dayjs';
+import { asc, eq, inArray } from 'drizzle-orm';
+
+import { recordCliAudit } from './cli-audit';
 
 const CANCELLATION_PROBABILITY = 0.3;
 /** Rows of PetrikTV demo data: one substitution and one moved lesson each. */
@@ -516,8 +519,7 @@ const seedDeviceHealth = async (devices: Array<{ id: string }>) => {
     return;
   }
 
-  // oxlint-disable-next-line typescript/no-explicit-any -- not prod code
-  const healthRecords: any[] = [];
+  const healthRecords: (typeof deviceHealth.$inferInsert)[] = [];
   const now = dayjs();
   const twoWeeksAgo = now.subtract(14, 'day');
   const intervalSeconds = 30;
@@ -556,7 +558,7 @@ const seedDeviceHealth = async (devices: Array<{ id: string }>) => {
         uptime = 0;
         lastResetReason = ['software', 'watchdog', 'power_on'][
           Math.floor(Math.random() * 3)
-        ] as string;
+        ];
       } else {
         uptime += intervalSeconds;
       }
@@ -573,8 +575,7 @@ const seedDeviceHealth = async (devices: Array<{ id: string }>) => {
         deviceId: currentDevice.id,
         deviceMeta: {
           debug: {
-            deviceState: deviceState as
-              'booting' | 'error' | 'idle' | 'updating',
+            deviceState: deviceState,
             errors: {
               db: hasErrors && Math.random() < 0.3,
               nfc: hasErrors && Math.random() < 0.5,
@@ -919,7 +920,7 @@ const seedPetrikTv = async () => {
       selectedLessons.map((_, index) => ({
         comment: 'PetrikTV test data',
         date: today,
-        id: substitutionIds[index] as string,
+        id: substitutionIds[index],
         substituter:
           index % 8 === 7
             ? null
@@ -930,7 +931,7 @@ const seedPetrikTv = async () => {
     await tx.insert(substitutionLessonMTM).values(
       selectedLessons.map((selectedLesson, index) => ({
         lessonId: selectedLesson.id,
-        substitutionId: substitutionIds[index] as string,
+        substitutionId: substitutionIds[index],
       }))
     );
 
@@ -938,7 +939,7 @@ const seedPetrikTv = async () => {
       selectedLessons.map((selectedLesson, index) => ({
         comment: 'PetrikTV test data',
         date: today,
-        id: movedLessonIds[index] as string,
+        id: movedLessonIds[index],
         room: classrooms[index % classrooms.length]?.id ?? null,
         startingDay: selectedLesson.dayDefinitionId,
         startingPeriod: selectedLesson.periodId,
@@ -948,7 +949,7 @@ const seedPetrikTv = async () => {
     await tx.insert(movedLessonLessonMTM).values(
       selectedLessons.map((selectedLesson, index) => ({
         lessonId: selectedLesson.id,
-        movedLessonId: movedLessonIds[index] as string,
+        movedLessonId: movedLessonIds[index],
       }))
     );
   });
@@ -1038,17 +1039,27 @@ const seed = async () => {
   // Handle user creation if needed for doorlock
   baseData = await handleUserCreation(modules, baseData);
 
+  const failures: string[] = [];
   for (const module of modules) {
-    const seedFunction = moduleMapping[module as keyof typeof moduleMapping];
+    const seedFunction = moduleMapping[module];
     if (seedFunction) {
       logger.info(`Seeding module: ${module}...`);
       try {
         await seedFunction(baseData);
       } catch (error) {
+        failures.push(module);
         logger.error(`Error seeding module ${module}:`, { error });
       }
     }
   }
+
+  await recordCliAudit({
+    action: 'seed',
+    entityType: 'database',
+    metadata: { failures, modules },
+    outcome: failures.length > 0 ? 'failure' : 'success',
+    source: 'cli.seed',
+  });
 
   logger.info('Database seeding completed!');
 };

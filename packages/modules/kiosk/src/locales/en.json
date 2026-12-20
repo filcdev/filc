@@ -1,0 +1,49 @@
+{
+  "admin": {
+    "kiosks": "Kiosks"
+  },
+  "kiosk": {
+    "title": "Kiosks",
+    "description": "Enrolled kiosk boxes and their configuration",
+    "create": "New kiosk",
+    "editTitle": "Edit kiosk",
+    "createTitle": "New kiosk",
+    "never": "Never",
+    "deleteConfirmTitle": "Delete kiosk",
+    "deleteConfirmDescription": "Are you sure you want to delete {{name}}? This action cannot be undone.",
+    "configError": "The configuration is invalid",
+    "addGroup": "Add group",
+    "addStop": "Add stop",
+    "removeGroup": "Remove group",
+    "removeStop": "Remove stop",
+    "kindTv": "TV",
+    "kindModuleDisabled": "module disabled",
+    "kindModuleDisabledError": "This kiosk kind is unavailable while its module is disabled",
+    "createSuccess": "Kiosk created",
+    "createError": "Failed to create kiosk",
+    "updateSuccess": "Kiosk updated",
+    "updateError": "Failed to update kiosk",
+    "deleteSuccess": "Kiosk deleted",
+    "deleteError": "Failed to delete kiosk",
+    "fields": {
+      "name": "Name",
+      "machineId": "Machine ID",
+      "kind": "Kind",
+      "enabled": "Enabled",
+      "groupLabel": "Group label",
+      "stopId": "Stop ID",
+      "routeFilter": "Route filter",
+      "highlightedNews": "Highlighted news",
+      "newsImages": "News images",
+      "newsSlideSeconds": "News slide (s)",
+      "newsTickerSeconds": "Ticker between news (s)",
+      "lastSeen": "Last seen"
+    }
+  },
+  "modules": {
+    "kiosk": {
+      "name": "Kiosks",
+      "description": "Enroll and configure hallway kiosk screens that show timetables, news and navigation."
+    }
+  }
+}

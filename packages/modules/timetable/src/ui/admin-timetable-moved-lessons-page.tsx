@@ -1,0 +1,540 @@
+import {
+  DateRangePicker,
+  type DateRangeValue,
+} from '@filcdev/iris-runtime/components/date-range-picker';
+import { DeleteConfirmDialog } from '@filcdev/iris-runtime/components/delete-confirm-dialog';
+import { PermissionGuard } from '@filcdev/iris-runtime/components/permission-guard';
+import { RowActions } from '@filcdev/iris-runtime/components/row-actions';
+import { SortIcon } from '@filcdev/iris-runtime/components/sort-icon';
+import {
+  formatLocalizedDate,
+  getDayOrder,
+} from '@filcdev/iris-runtime/date-locale';
+import { useTranslation } from '@filcdev/iris-runtime/i18n';
+import { useHasPermission } from '@filcdev/iris-runtime/permissions';
+import {
+  useSortable,
+  type UseSortableResult,
+} from '@filcdev/iris-runtime/use-sortable';
+import { useSession } from '@filcdev/kernel/auth/client';
+import { permissions } from '@filcdev/kernel/contracts/permissions';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@filcdev/ui/components/alert';
+import { Badge } from '@filcdev/ui/components/badge';
+import { Button } from '@filcdev/ui/components/button';
+import { Checkbox } from '@filcdev/ui/components/checkbox';
+import { Input } from '@filcdev/ui/components/input';
+import { Skeleton } from '@filcdev/ui/components/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@filcdev/ui/components/table';
+import dayjs from 'dayjs';
+import { Plus, RefreshCw } from 'lucide-react';
+import { useId, useMemo, useRef, useState } from 'react';
+
+import {
+  type MovedLessonItem,
+  useCohortLessonsForCohorts,
+  useDeleteMovedLesson,
+  useMovedLessonClassrooms,
+  useMovedLessonCohorts,
+  useMovedLessons,
+  useMovedLessonSubstitutions,
+} from './hooks/moved-lessons';
+import { MovedLessonDialog, type MoveMode } from './moved-lesson-dialog';
+import { MovedLessonExportButton } from './moved-lesson-export';
+import { extractReferenceData } from './moved-lesson-reference';
+import { formatPeriodLabel } from './period';
+
+// A move that keeps the lesson's own day/period is a room move; otherwise it
+// is a day move.
+function detectMoveMode(item: MovedLessonItem): MoveMode {
+  const firstLesson = item.lessons[0];
+  if (
+    firstLesson &&
+    item.movedLesson.startingDay === firstLesson.day?.id &&
+    item.movedLesson.startingPeriod === firstLesson.period?.id
+  ) {
+    return 'room';
+  }
+  return 'day';
+}
+
+function MovedLessonsPage() {
+  const { t } = useTranslation();
+  const showPastId = useId();
+  const { data: session } = useSession();
+  const [search, setSearch] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [moveMode, setMoveMode] = useState<MoveMode>('room');
+  const [selectedItem, setSelectedItem] = useState<MovedLessonItem | null>(
+    null
+  );
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const itemToDelete = useRef<MovedLessonItem | null>(null);
+  const [showPast, setShowPast] = useState(false);
+  const [dateRange, setDateRange] = useState<DateRangeValue>({});
+
+  const hasWritePermission = useHasPermission(
+    permissions.movedLessonCreate,
+    session?.user?.permissions
+  );
+
+  const movedLessonsQuery = useMovedLessons();
+
+  const classroomsQuery = useMovedLessonClassrooms(hasWritePermission);
+
+  const cohortsQuery = useMovedLessonCohorts(hasWritePermission);
+
+  // Fetch substitutions for the period/day reference data only; their lessons
+  // may belong to a retired timetable and are never offered by the picker.
+  const substitutionsQuery = useMovedLessonSubstitutions(hasWritePermission);
+
+  // Fetch lessons from all cohorts: the active timetable's lessons are the only
+  // source of selectable lessons.
+  const cohortLessonsQueries = useCohortLessonsForCohorts(
+    cohortsQuery.data ?? [],
+    hasWritePermission
+  );
+
+  // Build the day/period reference data and the selectable lesson pool.
+  const { allLessons, days } = useMemo(
+    () =>
+      extractReferenceData(
+        movedLessonsQuery.data ?? [],
+        substitutionsQuery.data ?? [],
+        cohortLessonsQueries.data ?? []
+      ),
+    [movedLessonsQuery.data, substitutionsQuery.data, cohortLessonsQueries.data]
+  );
+
+  const deleteMutation = useDeleteMovedLesson();
+
+  const matchingMovedLessons = useMemo(() => {
+    let list = movedLessonsQuery.data ?? [];
+    const term = search.trim().toLowerCase();
+    const today = dayjs().startOf('day');
+
+    // Dátum szerinti szűrés (csak mai és jövőbeli, ha showPast false)
+    if (!showPast) {
+      list = list.filter((ml) => {
+        const mlDate = dayjs(ml.movedLesson.date).startOf('day');
+        return !mlDate.isBefore(today);
+      });
+    }
+
+    // Keresés szerinti szűrés
+    if (term) {
+      list = list.filter((ml) => {
+        const roomName = ml.classroom?.name?.toLowerCase() ?? '';
+        const dayName = ml.dayDefinition?.name?.toLowerCase() ?? '';
+        return (
+          ml.movedLesson.date.toISOString().includes(term) ||
+          roomName.includes(term) ||
+          dayName.includes(term)
+        );
+      });
+    }
+
+    return list;
+  }, [movedLessonsQuery.data, search, showPast]);
+
+  // Only the day column needs custom order; the rest fall back to the hook's
+  // numeric-or-lexical default, which matches what this table used to inline.
+  const { rows: filteredMovedLessons, ...sort } = useSortable(
+    matchingMovedLessons,
+    {
+      compare: compareDayColumn,
+      getValue: getMovedLessonSortValue,
+    }
+  );
+
+  const handleDelete = (ml: MovedLessonItem) => {
+    if (!hasWritePermission) {
+      return;
+    }
+    itemToDelete.current = ml;
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!itemToDelete.current) {
+      return;
+    }
+    await deleteMutation.mutateAsync({
+      id: itemToDelete.current.movedLesson.id,
+    });
+    setDeleteDialogOpen(false);
+    itemToDelete.current = null;
+  };
+
+  const isLoading = movedLessonsQuery.isLoading;
+  const hasError = movedLessonsQuery.isError;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">
+          {t('movedLesson.title')}
+        </h1>
+        <p className="text-muted-foreground">{t('movedLesson.description')}</p>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <Input
+          className="w-full sm:max-w-sm"
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder={t('search')}
+          value={search}
+        />
+        <div className="flex items-center gap-2">
+          <Checkbox
+            checked={showPast}
+            id={showPastId}
+            onCheckedChange={(checked) => setShowPast(checked === true)}
+          />
+          <label
+            className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+            htmlFor={showPastId}
+          >
+            {t('movedLesson.showPast')}
+          </label>
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+          <div className="w-fit">
+            <DateRangePicker onChange={setDateRange} value={dateRange} />
+          </div>
+          <MovedLessonExportButton dateRange={dateRange} />
+          <Button
+            aria-label={t('movedLesson.refresh')}
+            onClick={() => movedLessonsQuery.refetch()}
+            variant="outline"
+          >
+            <RefreshCw className="h-4 w-4" />
+            <span className="hidden sm:inline">{t('movedLesson.refresh')}</span>
+          </Button>
+          {hasWritePermission && (
+            <Button
+              aria-label={t('movedLesson.create')}
+              onClick={() => {
+                setSelectedItem(null);
+                setMoveMode('room');
+                setDialogOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">
+                {t('movedLesson.create')}
+              </span>
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {hasError && (
+        <Alert variant="destructive">
+          <AlertTitle>{t('movedLesson.loadError')}</AlertTitle>
+          <AlertDescription>
+            {(movedLessonsQuery.error as Error)?.message ??
+              t('movedLesson.loadErrorMessage')}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      <MovedLessonsTable
+        deletePending={deleteMutation.isPending}
+        hasError={hasError}
+        hasWritePermission={hasWritePermission}
+        isLoading={isLoading}
+        onDelete={handleDelete}
+        onEdit={(ml) => {
+          setSelectedItem(ml);
+          setMoveMode(detectMoveMode(ml));
+          setDialogOpen(true);
+        }}
+        rows={filteredMovedLessons}
+        sort={sort}
+      />
+
+      {hasWritePermission && dialogOpen && (
+        <MovedLessonDialog
+          allLessons={allLessons}
+          classrooms={classroomsQuery.data ?? []}
+          cohorts={cohortsQuery.data ?? []}
+          days={days}
+          item={selectedItem}
+          key={selectedItem?.movedLesson.id ?? 'new'}
+          mode={moveMode}
+          onModeChange={setMoveMode}
+          onOpenChange={(open) => {
+            setDialogOpen(open);
+            if (!open) {
+              setSelectedItem(null);
+              setMoveMode('room');
+            }
+          }}
+          open={dialogOpen}
+        />
+      )}
+
+      {hasWritePermission && (
+        <DeleteConfirmDialog
+          description={t('movedLesson.deleteDescription')}
+          onCancel={() => setDeleteDialogOpen(false)}
+          onConfirm={confirmDelete}
+          onOpenChange={(open) => {
+            setDeleteDialogOpen(open);
+            if (!open) {
+              itemToDelete.current = null;
+            }
+          }}
+          open={deleteDialogOpen}
+          pending={deleteMutation.isPending}
+          title={t('movedLesson.deleteConfirm')}
+        />
+      )}
+    </div>
+  );
+}
+
+type MovedLessonSortColumn = 'date' | 'day' | 'period' | 'room' | 'subject';
+
+type MovedLessonsTableProps = {
+  deletePending: boolean;
+  hasError: boolean;
+  hasWritePermission: boolean;
+  isLoading: boolean;
+  onDelete: (ml: MovedLessonItem) => void;
+  onEdit: (ml: MovedLessonItem) => void;
+  rows: MovedLessonItem[];
+  sort: Pick<
+    UseSortableResult<MovedLessonItem, MovedLessonSortColumn>,
+    'ariaSort' | 'column' | 'direction' | 'toggle'
+  >;
+};
+
+function MovedLessonsTable({
+  deletePending,
+  hasError,
+  hasWritePermission,
+  isLoading,
+  onDelete,
+  onEdit,
+  rows,
+  sort,
+}: MovedLessonsTableProps) {
+  const { i18n, t } = useTranslation();
+  const { ariaSort, direction, toggle } = sort;
+
+  const header = (column: MovedLessonSortColumn, label: string) => (
+    <TableHead
+      aria-sort={ariaSort(column)}
+      className="hover:bg-muted/50 cursor-pointer select-none"
+      onClick={() => toggle(column)}
+    >
+      <div className="flex items-center gap-2">
+        {label}
+        <SortIcon
+          column={column}
+          currentColumn={column}
+          direction={direction}
+        />
+      </div>
+    </TableHead>
+  );
+
+  if (isLoading) {
+    return <Skeleton className="h-64 w-full" />;
+  }
+
+  return (
+    <div className="w-full overflow-x-auto rounded-md border">
+      <Table className="w-full min-w-3xl">
+        <TableHeader>
+          <TableRow>
+            {header('date', t('movedLesson.date'))}
+            {header('day', t('movedLesson.targetDay'))}
+            {header('period', t('movedLesson.targetPeriod'))}
+            {header('room', t('movedLesson.targetRoom'))}
+            {header('subject', t('movedLesson.subject'))}
+            <TableHead>{t('movedLesson.comment')}</TableHead>
+            {hasWritePermission && (
+              <TableHead>{t('movedLesson.actions')}</TableHead>
+            )}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((ml) => (
+            <TableRow key={ml.movedLesson.id}>
+              <TableCell className="font-medium">
+                {formatLocalizedDate(ml.movedLesson.date, i18n.language)}
+              </TableCell>
+              <TableCell>
+                {ml.dayDefinition
+                  ? `${ml.dayDefinition.name} (${ml.dayDefinition.short})`
+                  : '-'}
+              </TableCell>
+              <TableCell>
+                {ml.period
+                  ? formatPeriodLabel(ml.period, t('substitution.period'))
+                  : '-'}
+              </TableCell>
+              <TableCell>{ml.classroom ? ml.classroom.name : '-'}</TableCell>
+              <TableCell>
+                {ml.manual ? (
+                  <div className="flex flex-wrap items-center gap-1">
+                    <span className="font-medium">
+                      {ml.manual.subject?.short ??
+                        ml.manual.subject?.name ??
+                        '—'}
+                    </span>
+                    {ml.manual.cohorts.map((cohort) => (
+                      <Badge key={cohort.id} variant="secondary">
+                        {cohort.short ?? cohort.name}
+                      </Badge>
+                    ))}
+                    <Badge variant="outline">{t('movedLesson.manual')}</Badge>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-1">
+                    {(() => {
+                      const subjects = Array.from(
+                        new Set(
+                          ml.lessons
+                            .map((lesson) => lesson.subject?.short)
+                            .filter((short): short is string => Boolean(short))
+                        )
+                      );
+                      return subjects.length > 0
+                        ? subjects.map((short) => (
+                            <Badge key={short} variant="secondary">
+                              {short}
+                            </Badge>
+                          ))
+                        : `${t('movedLesson.lessonsCount')} ${ml.lessons.length}`;
+                    })()}
+                  </div>
+                )}
+              </TableCell>
+              <TableCell>
+                {ml.movedLesson.comment ? (
+                  <span className="text-sm whitespace-pre-wrap">
+                    {ml.movedLesson.comment}
+                  </span>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
+                )}
+              </TableCell>
+              {hasWritePermission && (
+                <TableCell>
+                  <RowActions
+                    deleteLabel={t('movedLesson.deleteConfirm')}
+                    editLabel={t('movedLesson.edit')}
+                    isDeleting={deletePending}
+                    onDelete={() => onDelete(ml)}
+                    onEdit={() => onEdit(ml)}
+                  />
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+          {!(rows.length || hasError) && (
+            <TableRow>
+              <TableCell
+                className="text-muted-foreground"
+                colSpan={hasWritePermission ? 7 : 6}
+              >
+                {t('movedLesson.noMovedLessons')}
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function getMovedLessonSortValue(
+  ml: MovedLessonItem,
+  sortColumn: MovedLessonSortColumn
+): string | number {
+  switch (sortColumn) {
+    case 'date':
+      return ml.movedLesson.date.toISOString();
+    case 'day':
+      return ml.dayDefinition?.name ?? '';
+    case 'period':
+      return ml.period?.period ?? 0;
+    case 'room':
+      return ml.classroom?.name ?? '';
+    case 'subject':
+      return getMovedLessonSubjectSortValue(ml);
+    default:
+      return '';
+  }
+}
+
+// The subject a row sorts by: the manual subject's short, or the distinct
+// subject shorts of the linked lessons.
+function getMovedLessonSubjectSortValue(ml: MovedLessonItem): string {
+  if (ml.manual) {
+    return ml.manual.subject?.short ?? ml.manual.subject?.name ?? '';
+  }
+  return Array.from(
+    new Set(
+      ml.lessons
+        .map((lesson) => lesson.subject?.short)
+        .filter((short): short is string => Boolean(short))
+    )
+  ).join(', ');
+}
+
+// Special handling for 'day' column - order by week day sequence
+function compareByDayOrder(
+  a: MovedLessonItem,
+  b: MovedLessonItem,
+  sortDirection: 'asc' | 'desc'
+) {
+  const aOrder = getDayOrder(
+    a.dayDefinition?.name ?? '',
+    a.dayDefinition?.short
+  );
+  const bOrder = getDayOrder(
+    b.dayDefinition?.name ?? '',
+    b.dayDefinition?.short
+  );
+  const comparison = aOrder - bOrder;
+  return sortDirection === 'asc' ? comparison : -comparison;
+}
+
+/**
+ * The only column `useSortable` cannot order by itself: days sort in week
+ * order, not alphabetically. Returning `undefined` for the others hands them to
+ * the hook's numeric-or-lexical default.
+ */
+function compareDayColumn(
+  a: MovedLessonItem,
+  b: MovedLessonItem,
+  sortColumn: 'date' | 'day' | 'period' | 'room' | 'subject',
+  sortDirection: 'asc' | 'desc'
+) {
+  return sortColumn === 'day'
+    ? compareByDayOrder(a, b, sortDirection)
+    : undefined;
+}
+
+export function AdminTimetableMovedLessonsPage() {
+  return (
+    <PermissionGuard permission={permissions.movedLessonCreate}>
+      <MovedLessonsPage />
+    </PermissionGuard>
+  );
+}

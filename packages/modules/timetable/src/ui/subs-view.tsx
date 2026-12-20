@@ -1,0 +1,779 @@
+import { compareClassNames } from '@filcdev/iris-runtime/cohort';
+import { FilterCombobox } from '@filcdev/iris-runtime/components/filter-combobox';
+import {
+  formatLocalizedDate,
+  parseDateOnly,
+} from '@filcdev/iris-runtime/date-locale';
+import { useTranslation } from '@filcdev/iris-runtime/i18n';
+import { useSession } from '@filcdev/kernel/auth/client';
+import { Button } from '@filcdev/ui/components/button';
+import { ButtonGroup } from '@filcdev/ui/components/button-group';
+import { Skeleton } from '@filcdev/ui/components/skeleton';
+import { cn } from '@filcdev/ui/lib/utils';
+import {
+  Building2,
+  CalendarDays,
+  GraduationCap,
+  UserRound,
+  XIcon,
+} from 'lucide-react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+
+import type { MovedLessonItem } from './hooks/moved-lessons';
+import type { SubstitutionItem as Subs } from './hooks/substitutions';
+import {
+  useClassrooms,
+  useLatestValidTimetable,
+  useMyTeacher,
+  usePublicMovedLessons,
+  usePublicSubstitutions,
+  useTeachers,
+  useTimetableCohorts,
+  useTimetables,
+} from './hooks/timetable-public';
+import { SubsV } from './subs';
+import type {
+  ClassroomItem,
+  CohortItem,
+  FilterType,
+  SelectionsType,
+  TeacherItem,
+} from './types';
+
+/** Local calendar day as `YYYY-MM-DD`; the key format used for date sections. */
+const toDateKey = (value: string | Date): string => {
+  const date = value instanceof Date ? value : parseDateOnly(value);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+};
+
+const groupByDate = (data: Subs[]) =>
+  data.reduce(
+    (acc, curr) => {
+      const date = toDateKey(curr.substitution.date);
+      if (!acc[date]) {
+        acc[date] = [];
+      }
+      acc[date].push(curr);
+      return acc;
+    },
+    {} as Record<string, Subs[]>
+  );
+
+const groupMovedLessonsByDate = (data: MovedLessonItem[]) =>
+  data.reduce(
+    (acc, curr) => {
+      const date = toDateKey(curr.movedLesson.date);
+      if (!acc[date]) {
+        acc[date] = [];
+      }
+      acc[date].push(curr);
+      return acc;
+    },
+    {} as Record<string, MovedLessonItem[]>
+  );
+
+// Filter helpers
+
+const teacherLabel = (teacher: TeacherItem, fallback: string): string =>
+  `${teacher.firstName} ${teacher.lastName}`.trim() || fallback;
+
+const getFilterOptions = (
+  activeFilter: FilterType,
+  options: {
+    cohorts?: CohortItem[];
+    teachers?: TeacherItem[];
+    classrooms?: ClassroomItem[];
+    translate: (key: string) => string;
+  }
+): { label: string; value: string }[] => {
+  const { cohorts, teachers, classrooms, translate } = options;
+  if (activeFilter === 'class') {
+    return (cohorts ?? []).map((c) => ({ label: c.name, value: c.id }));
+  }
+  if (activeFilter === 'teacher') {
+    return (teachers ?? []).map((teacher) => ({
+      label: teacherLabel(teacher, translate('timetable.teacherFallback')),
+      value: teacher.id,
+    }));
+  }
+  return (classrooms ?? []).map((c) => ({ label: c.name, value: c.id }));
+};
+
+const getPlaceholder = (
+  activeFilter: FilterType,
+  translate: (key: string) => string
+): string => {
+  const placeholders = {
+    class: 'timetable.selectClass',
+    classroom: 'timetable.selectClassroom',
+    teacher: 'timetable.selectTeacher',
+  };
+  return translate(placeholders[activeFilter]);
+};
+
+const getSearchPlaceholder = (
+  activeFilter: FilterType,
+  translate: (key: string) => string
+): string => {
+  const placeholders = {
+    class: 'timetable.searchClass',
+    classroom: 'timetable.searchClassroom',
+    teacher: 'timetable.searchTeacher',
+  };
+  return translate(placeholders[activeFilter]);
+};
+
+const getEmptyMessage = (
+  activeFilter: FilterType,
+  translate: (key: string) => string
+): string => {
+  const messages = {
+    class: 'timetable.noClassFound',
+    classroom: 'timetable.noClassroomFound',
+    teacher: 'timetable.noTeacherFound',
+  };
+  return translate(messages[activeFilter]);
+};
+
+const getActiveSelectionId = (
+  filter: FilterType,
+  selections: SelectionsType
+): string | null => {
+  if (filter === 'class') {
+    return selections.class;
+  }
+  if (filter === 'teacher') {
+    return selections.teacher;
+  }
+  return selections.classroom;
+};
+
+const getActiveCohortName = (
+  activeFilter: FilterType,
+  selectionId: string | null,
+  cohorts: CohortItem[] | undefined
+): string | null => {
+  if (activeFilter !== 'class' || !selectionId) {
+    return null;
+  }
+  return cohorts?.find((c) => c.id === selectionId)?.name ?? null;
+};
+
+const getSelectorLoading = (
+  filter: FilterType,
+  cohortsLoading: boolean,
+  teachersLoading: boolean,
+  classroomsLoading: boolean
+): boolean => {
+  if (filter === 'class') {
+    return cohortsLoading;
+  }
+  if (filter === 'teacher') {
+    return teachersLoading;
+  }
+  return classroomsLoading;
+};
+
+const lessonMatchesFilter = (
+  lesson: NonNullable<Subs['lessons'][number]>,
+  activeFilter: FilterType,
+  selectionId: string,
+  cohorts: CohortItem[] | undefined
+): boolean => {
+  if (activeFilter === 'class') {
+    const cohortName = cohorts?.find((c) => c.id === selectionId)?.name;
+    return cohortName
+      ? lesson.cohorts.some((c) => c.name === cohortName)
+      : false;
+  }
+  if (activeFilter === 'teacher') {
+    return (
+      lesson.teachers?.some((teacher) => teacher.id === selectionId) ?? false
+    );
+  }
+  return lesson.classrooms?.some((c) => c.id === selectionId) ?? false;
+};
+
+const filterSubs = (
+  data: Subs[],
+  activeFilter: FilterType,
+  selectionId: string | null,
+  cohorts: CohortItem[] | undefined
+): Subs[] => {
+  if (!selectionId) {
+    return data;
+  }
+  if (activeFilter === 'class') {
+    const cohortName = cohorts?.find((c) => c.id === selectionId)?.name;
+    if (!cohortName) {
+      return [];
+    }
+    return data
+      .map((sub) => ({
+        ...sub,
+        lessons: sub.lessons.filter((lesson) =>
+          lesson?.cohorts.some((c) => c.name === cohortName)
+        ),
+      }))
+      .filter((sub) => sub.lessons.length > 0);
+  }
+  return data.filter((sub) => {
+    if (activeFilter === 'teacher' && sub.teacher?.id === selectionId) {
+      return true;
+    }
+    return sub.lessons.some((lesson) => {
+      if (!lesson) {
+        return false;
+      }
+      return lessonMatchesFilter(lesson, activeFilter, selectionId, cohorts);
+    });
+  });
+};
+
+const filterMovedLessons = (
+  data: MovedLessonItem[],
+  activeFilter: FilterType,
+  selectionId: string | null,
+  cohorts: CohortItem[] | undefined
+): MovedLessonItem[] => {
+  if (!selectionId) {
+    return data;
+  }
+  if (activeFilter === 'class') {
+    const cohortName = cohorts?.find((c) => c.id === selectionId)?.name;
+    if (!cohortName) {
+      return [];
+    }
+    const matches = (ml: MovedLessonItem): boolean =>
+      (ml.manual?.cohorts.some((c) => c.name === cohortName) ?? false) ||
+      ml.lessons.some((lesson) =>
+        lesson.cohorts.some((c) => c.name === cohortName)
+      );
+    return data.filter(matches).map((ml) => ({
+      ...ml,
+      lessons: ml.manual
+        ? ml.lessons
+        : ml.lessons.filter((lesson) =>
+            lesson.cohorts.some((c) => c.name === cohortName)
+          ),
+    }));
+  }
+  if (activeFilter === 'teacher') {
+    const matches = (ml: MovedLessonItem): boolean =>
+      (ml.manual?.teachers.some((teacher) => teacher.id === selectionId) ??
+        false) ||
+      ml.lessons.some((lesson) =>
+        lesson.teachers.some((teacher) => teacher.id === selectionId)
+      );
+    return data.filter(matches).map((ml) => ({
+      ...ml,
+      lessons: ml.manual
+        ? ml.lessons
+        : ml.lessons.filter((lesson) =>
+            lesson.teachers.some((teacher) => teacher.id === selectionId)
+          ),
+    }));
+  }
+  return data.filter((ml) => ml.classroom?.id === selectionId);
+};
+
+const hasVisibleContent = (
+  subs: Subs[],
+  movedLessons: MovedLessonItem[],
+  today: Date
+): boolean =>
+  subs.some((sub) => parseDateOnly(sub.substitution.date) >= today) ||
+  movedLessons.some((ml) => parseDateOnly(ml.movedLesson.date) >= today);
+
+const getCohortsForDate = (
+  subs: Subs[],
+  movedLessons: MovedLessonItem[]
+): string[] =>
+  [
+    ...new Set([
+      ...subs.flatMap((sub) =>
+        sub.lessons.flatMap(
+          (lesson) => lesson?.cohorts.map((c) => c.name) ?? []
+        )
+      ),
+      ...movedLessons.flatMap((ml) => [
+        ...ml.lessons.flatMap((lesson) => lesson.cohorts.map((c) => c.name)),
+        ...(ml.manual?.cohorts.map((c) => c.name) ?? []),
+      ]),
+    ]),
+  ].sort(compareClassNames);
+
+const buildDateCohortBoxes = (
+  date: string,
+  dateSubs: Subs[],
+  dateMovedLessons: MovedLessonItem[]
+): ReactNode[] => {
+  const cohorts = getCohortsForDate(dateSubs, dateMovedLessons);
+
+  if (cohorts.length === 0) {
+    return [
+      <SubsV
+        data={dateSubs}
+        date={date}
+        key={date}
+        movedLessons={dateMovedLessons}
+      />,
+    ];
+  }
+
+  const cohortCards = cohorts.map((cohort) => (
+    <SubsV
+      cohortFilter={cohort}
+      data={dateSubs.filter((sub) =>
+        sub.lessons.some((l) => l?.cohorts.some((c) => c.name === cohort))
+      )}
+      date={date}
+      key={`${date}-${cohort}`}
+      movedLessons={dateMovedLessons
+        .map((ml) => {
+          if (ml.manual) {
+            return ml.manual.cohorts.some((c) => c.name === cohort) ? ml : null;
+          }
+          const lessons = ml.lessons.filter((l) =>
+            l.cohorts.some((c) => c.name === cohort)
+          );
+          return lessons.length > 0 ? { ...ml, lessons } : null;
+        })
+        .filter((ml): ml is MovedLessonItem => ml !== null)}
+    />
+  ));
+
+  const unassignedMovedLessons = dateMovedLessons.filter((ml) =>
+    ml.manual
+      ? ml.manual.cohorts.length === 0
+      : !ml.lessons.some((l) => l.cohorts.length > 0)
+  );
+
+  const movedCard =
+    unassignedMovedLessons.length > 0 ? (
+      <SubsV
+        data={[]}
+        date={date}
+        key={`${date}-moved`}
+        movedLessons={unassignedMovedLessons}
+      />
+    ) : null;
+
+  return [...cohortCards, movedCard].filter(Boolean);
+};
+
+// SubsFilterBar
+
+function SubsFilterBar({
+  activeFilter,
+  onFilterChange,
+  cohorts,
+  teachers,
+  classrooms,
+  selections,
+  onSelectClass,
+  onSelectTeacher,
+  onSelectRoom,
+  onClear,
+  selectorLoading,
+}: {
+  activeFilter: FilterType;
+  onFilterChange: (value: FilterType) => void;
+  cohorts?: CohortItem[];
+  teachers?: TeacherItem[];
+  classrooms?: ClassroomItem[];
+  selections: SelectionsType;
+  onSelectClass: (value: string) => void;
+  onSelectTeacher: (value: string) => void;
+  onSelectRoom: (value: string) => void;
+  onClear?: () => void;
+  selectorLoading: boolean;
+}) {
+  const { t } = useTranslation();
+  const [comboboxOpen, setComboboxOpen] = useState(false);
+
+  const selectedValue = getActiveSelectionId(activeFilter, selections) ?? '';
+  const selectWidthClassName =
+    activeFilter === 'class' ? 'w-36 sm:w-44' : 'w-40 sm:w-52';
+
+  const filterOptions = getFilterOptions(activeFilter, {
+    classrooms,
+    cohorts,
+    teachers,
+    translate: t,
+  });
+
+  const placeholderLabel = getPlaceholder(activeFilter, t);
+
+  const handleSelection = (value: string) => {
+    setComboboxOpen(false);
+    const handlers = {
+      class: onSelectClass,
+      classroom: onSelectRoom,
+      teacher: onSelectTeacher,
+    };
+    handlers[activeFilter](value);
+  };
+
+  const renderSelect = () => {
+    if (selectorLoading) {
+      return <Skeleton className={`h-9 ${selectWidthClassName}`} />;
+    }
+
+    return (
+      <FilterCombobox
+        className={selectWidthClassName}
+        emptyMessage={getEmptyMessage(activeFilter, t)}
+        id={`subs-filter-${activeFilter}`}
+        onOpenChange={setComboboxOpen}
+        onSelect={handleSelection}
+        open={comboboxOpen}
+        options={filterOptions}
+        placeholder={placeholderLabel}
+        searchPlaceholder={getSearchPlaceholder(activeFilter, t)}
+        selectedValue={selectedValue}
+        size="sm"
+      />
+    );
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <ButtonGroup>
+        <Button
+          disabled={activeFilter === 'class'}
+          onClick={() => onFilterChange('class')}
+          variant="outline"
+        >
+          <GraduationCap /> {t('timetable.filterByClass')}
+        </Button>
+        <Button
+          disabled={activeFilter === 'teacher'}
+          onClick={() => onFilterChange('teacher')}
+          variant="outline"
+        >
+          <UserRound /> {t('timetable.filterByTeacher')}
+        </Button>
+        <Button
+          disabled={activeFilter === 'classroom'}
+          onClick={() => onFilterChange('classroom')}
+          variant="outline"
+        >
+          <Building2 /> {t('timetable.filterByClassroom')}
+        </Button>
+      </ButtonGroup>
+      <div className="flex items-center gap-1">
+        {renderSelect()}
+        {selectedValue && onClear && (
+          <Button
+            aria-label={t('timetable.clearFilter')}
+            className="h-9 w-9 p-0"
+            onClick={onClear}
+            size="sm"
+            variant="ghost"
+          >
+            <XIcon className="h-4 w-4" />
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// SubstitutionView
+
+export function SubstitutionView() {
+  const { data: session, isPending } = useSession();
+  const { i18n, t } = useTranslation();
+
+  const [activeFilter, setActiveFilter] = useState<FilterType>('class');
+  const [selections, setSelections] = useState<SelectionsType>({
+    class: null,
+    classroom: null,
+    teacher: null,
+  });
+
+  const isAuthenticated = !isPending && !!session;
+  const myTeacherQuery = useMyTeacher(isAuthenticated, session?.user?.id);
+  const myTeacher = myTeacherQuery.data;
+
+  // Default the view to the user's linked teacher, else their profile class.
+  const defaultInitialized = useRef(false);
+  useEffect(() => {
+    if (defaultInitialized.current || isPending) {
+      return;
+    }
+    // Wait until the teacher profile resolves before defaulting.
+    if (isAuthenticated && myTeacherQuery.isPending) {
+      return;
+    }
+    defaultInitialized.current = true;
+    if (myTeacher) {
+      setActiveFilter('teacher');
+      setSelections((s) => ({ ...s, teacher: myTeacher.id }));
+      return;
+    }
+    const cohortId = session?.user?.cohortId ?? null;
+    if (cohortId) {
+      setSelections((s) => (s.class === null ? { ...s, class: cohortId } : s));
+    }
+  }, [
+    isPending,
+    isAuthenticated,
+    myTeacher,
+    myTeacherQuery.isPending,
+    session?.user?.cohortId,
+  ]);
+
+  const timetablesQuery = useTimetables();
+
+  const latestValidTimetableQuery = useLatestValidTimetable();
+
+  const latestTimetableId =
+    latestValidTimetableQuery.data?.id ?? timetablesQuery.data?.[0]?.id ?? null;
+
+  const cohortsQuery = useTimetableCohorts(latestTimetableId);
+
+  const teachersQuery = useTeachers();
+
+  const classroomsQuery = useClassrooms();
+
+  const substitutionsQuery = usePublicSubstitutions(!isPending);
+
+  const movedLessonsQuery = usePublicMovedLessons(!isPending);
+
+  const activeSelectionId = getActiveSelectionId(activeFilter, selections);
+
+  const activeCohortName = getActiveCohortName(
+    activeFilter,
+    activeSelectionId,
+    cohortsQuery.data
+  );
+
+  const isLoading =
+    substitutionsQuery.isLoading ||
+    substitutionsQuery.isFetching ||
+    movedLessonsQuery.isLoading ||
+    movedLessonsQuery.isFetching;
+  const hasError = Boolean(substitutionsQuery.error || movedLessonsQuery.error);
+
+  // Re-key on the local day so a tab left open overnight still rolls over to
+  // today's substitutions instead of freezing on the day it was mounted.
+  const dayKey = toDateKey(new Date());
+
+  // Every one of these is a full pass over the substitution and moved-lesson
+  // lists, so they are derived together and cached: the only inputs are the
+  // query payloads, the active filter/selection, and the current day.
+  const { allDates, groupedData, groupedMovedLessons, hasContent } =
+    useMemo(() => {
+      const subs = filterSubs(
+        substitutionsQuery.data ?? [],
+        activeFilter,
+        activeSelectionId,
+        cohortsQuery.data
+      );
+      const movedLessons = filterMovedLessons(
+        movedLessonsQuery.data ?? [],
+        activeFilter,
+        activeSelectionId,
+        cohortsQuery.data
+      );
+      const byDate = groupByDate(subs);
+      const movedByDate = groupMovedLessonsByDate(movedLessons);
+
+      const startOfToday = parseDateOnly(dayKey);
+
+      const upcoming = Array.from(
+        new Set([...Object.keys(byDate), ...Object.keys(movedByDate)])
+      )
+        .filter((date) => parseDateOnly(date) >= startOfToday)
+        .sort((a, b) => a.localeCompare(b));
+
+      return {
+        allDates: upcoming,
+        groupedData: byDate,
+        groupedMovedLessons: movedByDate,
+        hasContent: hasVisibleContent(subs, movedLessons, startOfToday),
+      };
+    }, [
+      activeFilter,
+      activeSelectionId,
+      cohortsQuery.data,
+      dayKey,
+      movedLessonsQuery.data,
+      substitutionsQuery.data,
+    ]);
+
+  const selectorLoading = getSelectorLoading(
+    activeFilter,
+    cohortsQuery.isLoading,
+    teachersQuery.isLoading,
+    classroomsQuery.isLoading
+  );
+
+  const renderDateSection = (date: string) => {
+    const dateSubs = groupedData[date] ?? [];
+    const dateMovedLessons = groupedMovedLessons[date] ?? [];
+
+    let boxes: ReactNode[] = [];
+
+    if (activeCohortName) {
+      if (dateSubs.length > 0 || dateMovedLessons.length > 0) {
+        boxes = [
+          <SubsV
+            cohortFilter={activeCohortName}
+            data={dateSubs}
+            date={date}
+            key={`${date}-${activeCohortName}`}
+            movedLessons={dateMovedLessons}
+          />,
+        ];
+      }
+    } else {
+      boxes = buildDateCohortBoxes(date, dateSubs, dateMovedLessons);
+    }
+
+    // Under a class filter exactly one card is rendered for the active class;
+    // otherwise count the distinct cohorts that have lessons that day.
+    const cohortCount = activeCohortName
+      ? boxes.length
+      : getCohortsForDate(dateSubs, dateMovedLessons).length;
+    const isToday =
+      parseDateOnly(date).toDateString() === new Date().toDateString();
+
+    return (
+      <section className="space-y-3" key={date}>
+        <div className="flex items-center gap-3">
+          <div
+            className={cn(
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg',
+              isToday
+                ? 'bg-primary/15 text-primary'
+                : 'bg-muted text-muted-foreground'
+            )}
+          >
+            <CalendarDays className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-foreground text-lg font-semibold">
+              {formatLocalizedDate(parseDateOnly(date), i18n.language, {
+                day: '2-digit',
+                month: 'long',
+                weekday: 'long',
+                year: 'numeric',
+              })}
+            </h2>
+            {cohortCount > 0 && (
+              <p className="text-muted-foreground text-sm">
+                {t('substitution.classCount', { count: cohortCount })}
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="grid gap-3">{boxes}</div>
+      </section>
+    );
+  };
+
+  return (
+    <div className="flex grow flex-col items-center gap-6 p-6">
+      <div className="w-full max-w-5xl">
+        <div>
+          <h1 className="text-foreground text-3xl font-bold tracking-tight">
+            {t('substitution.title')}
+          </h1>
+          <p className="text-muted-foreground mt-2">
+            {t('substitution.description')}
+          </p>
+        </div>
+        <div className="mt-4">
+          <SubsFilterBar
+            activeFilter={activeFilter}
+            classrooms={classroomsQuery.data}
+            cohorts={cohortsQuery.data}
+            onClear={() =>
+              setSelections((s) => ({ ...s, [activeFilter]: null }))
+            }
+            onFilterChange={setActiveFilter}
+            onSelectClass={(id) => setSelections((s) => ({ ...s, class: id }))}
+            onSelectRoom={(id) =>
+              setSelections((s) => ({ ...s, classroom: id }))
+            }
+            onSelectTeacher={(id) =>
+              setSelections((s) => ({ ...s, teacher: id }))
+            }
+            selections={selections}
+            selectorLoading={selectorLoading}
+            teachers={teachersQuery.data}
+          />
+        </div>
+      </div>
+      <SubstitutionDays
+        dates={allDates}
+        hasContent={hasContent}
+        hasError={hasError}
+        isLoading={isLoading}
+        renderDay={renderDateSection}
+      />
+    </div>
+  );
+}
+
+type SubstitutionDaysProps = {
+  dates: string[];
+  hasContent: boolean;
+  hasError: boolean;
+  isLoading: boolean;
+  /** Renders one day's cards; the view owns the data they read. */
+  renderDay: (date: string) => ReactNode;
+};
+
+/** The day sections of the view, or its loading, error and empty states. */
+function SubstitutionDays({
+  dates,
+  hasContent,
+  hasError,
+  isLoading,
+  renderDay,
+}: SubstitutionDaysProps) {
+  const { t } = useTranslation();
+  const ready = !(isLoading || hasError);
+
+  return (
+    <>
+      {isLoading && (
+        <div className="w-full max-w-5xl">
+          <Skeleton className="h-96 w-full rounded-lg" />
+        </div>
+      )}
+      {hasError && (
+        <div className="border-destructive/50 bg-destructive/10 w-full max-w-5xl rounded-lg border p-6">
+          <p className="text-destructive font-medium">
+            {t('substitution.loadError')}
+          </p>
+          <p className="text-muted-foreground mt-2 text-sm">
+            {t('substitution.loadErrorMessage')}
+          </p>
+        </div>
+      )}
+      <div className="w-full max-w-5xl space-y-4">
+        {ready && hasContent
+          ? dates.map((date) => renderDay(date))
+          : ready && (
+              <div className="border-muted-foreground/30 bg-muted/30 rounded-lg border border-dashed p-12 text-center">
+                <div className="flex flex-col items-center gap-2">
+                  <p className="text-foreground text-lg font-medium">
+                    {t('substitution.noSubstitutions')}
+                  </p>
+                  <p className="text-muted-foreground text-sm">
+                    {t('substitution.description')}
+                  </p>
+                </div>
+              </div>
+            )}
+      </div>
+    </>
+  );
+}

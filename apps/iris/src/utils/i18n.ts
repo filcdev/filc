@@ -1,9 +1,12 @@
+import { mergeModuleLocales } from '@filcdev/iris-runtime/locales';
 import { createIsomorphicFn } from '@tanstack/react-start';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 import i18next, { type i18n as I18nInstance } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
+
+import { moduleLocales } from '@/generated/module-locales';
 
 import enPolicy from '../../public/locales/en/policy.json';
 import enTranslation from '../../public/locales/en/translation.json';
@@ -12,9 +15,14 @@ import huTranslation from '../../public/locales/hu/translation.json';
 
 dayjs.extend(duration);
 
+const translations = mergeModuleLocales(
+  { en: enTranslation, hu: huTranslation },
+  moduleLocales
+);
+
 const resources = {
-  en: { policy: enPolicy, translation: enTranslation },
-  hu: { policy: huPolicy, translation: huTranslation },
+  en: { policy: enPolicy, translation: translations.en },
+  hu: { policy: huPolicy, translation: translations.hu },
 };
 
 const isBrowser = () =>
@@ -68,7 +76,7 @@ export const createI18n = (language: string) => {
   if (isBrowser()) {
     i18n.use(LanguageDetector);
   }
-  i18n.use(initReactI18next).init({
+  void i18n.use(initReactI18next).init({
     debug: import.meta.env.DEV,
     detection: {
       caches: ['cookie'],

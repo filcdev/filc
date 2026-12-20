@@ -1,7 +1,27 @@
+import './env-config';
+import '@/database';
+
 import http from 'node:http';
 import process from 'node:process';
 
-import { apiErrors } from '@filcdev/api/errors';
+import { handleAuditedAuth } from '@filcdev/kernel/auth/audit';
+import { initializeRBAC } from '@filcdev/kernel/authorization';
+import type { ChronosContext } from '@filcdev/kernel/context';
+import { apiErrors } from '@filcdev/kernel/contracts/errors';
+import { prepareDb } from '@filcdev/kernel/db';
+import { env } from '@filcdev/kernel/env';
+import { configureLogger } from '@filcdev/kernel/logger';
+import {
+  type DeviceSocketData,
+  DOORLOCK_SOCKET_PATH,
+  doorlockSocketHandlers,
+  registerDoorlockSocketServer,
+  upgradeDoorlockSocket,
+} from '@filcdev/module-doorlock/public';
+import {
+  handleUnsubscribe,
+  initializeNotificationEngine,
+} from '@filcdev/module-notifications/public';
 import { getLogger } from '@logtape/logtape';
 import { OpenAPIHandler } from '@orpc/openapi/fetch';
 import { OpenAPIReferencePlugin } from '@orpc/openapi/plugins';
@@ -13,34 +33,27 @@ import type {
 import { RPCHandler } from '@orpc/server/fetch';
 import { ZodToJsonSchemaConverter } from '@orpc/zod/zod4';
 
-import type { ChronosContext } from '@/_types/globals';
-import { prepareDb } from '@/database';
 import { resolveCaller } from '@/middleware/auth';
-import {
-  type DeviceSocketData,
-  DOORLOCK_SOCKET_PATH,
-  handlers as deviceSocketHandlers,
-  upgrade as upgradeDeviceSocket,
-} from '@/modules/doorlock/device-socket';
-import { handleUnsubscribe } from '@/modules/notifications/unsubscribe-html';
+import { openApiSpecOptions } from '@/openapi-spec';
+import { modules } from '@/registry';
+import { setupCronJobs } from '@/registry/cron';
+import { registerModuleExtensions } from '@/registry/extensions';
+import { initializeModuleRuntime } from '@/registry/runtime';
 import { appRouter } from '@/router';
-import { auth } from '@/utils/authentication';
-import { initializeRBAC } from '@/utils/authorization';
-import { setupCronJobs } from '@/utils/cron';
-import { env } from '@/utils/environment';
-import { configureLogger } from '@/utils/logger';
-import { initializeNotificationEngine } from '@/utils/notifications/initialize';
-import { openApiSpecOptions } from '@/utils/openapi-spec';
 import {
   corsPlugins,
   MAX_REQUEST_BODY_BYTES,
   resolveClientIp,
   withSecurityHeaders,
-} from '@/utils/security';
-import { initSentry } from '@/utils/telemetry';
+} from '@/security';
+import { initSentry } from '@/telemetry';
 
 await configureLogger('chronos');
 const logger = getLogger(['chronos', 'server']);
+
+// Must run before auth handles any requests: installs module-owned preference
+// field definitions and auth lifecycle hooks without kernel importing modules.
+registerModuleExtensions();
 
 initSentry();
 
@@ -49,9 +62,10 @@ if (env.mode === 'development') {
 }
 
 await prepareDb();
+await initializeModuleRuntime();
 await initializeRBAC();
 setupCronJobs();
-await initializeNotificationEngine();
+await initializeNotificationEngine(modules);
 
 const isDevelopment = env.mode === 'development';
 
@@ -68,13 +82,10 @@ type ClientInterceptor = NonNullable<
  * that failed, because a bare stack is not enough to tell *which* request
  * produced it once more than one is in flight.
  */
-const errorBoundaryInterceptor: ClientInterceptor = async ({
-  context,
-  next,
-  path,
-}) => {
+const errorBoundaryInterceptor: ClientInterceptor = async (options) => {
+  const { context, path } = options;
   try {
-    return await next();
+    return await options.next();
   } catch (error) {
     if (error instanceof ORPCError) {
       throw error;
@@ -206,19 +217,32 @@ export const server = Bun.serve<DeviceSocketData>({
     // The aegis firmware speaks a hand-rolled JSON protocol over this socket,
     // not oRPC, so it is handled before either handler.
     if (url.pathname === DOORLOCK_SOCKET_PATH) {
-      return upgradeDeviceSocket(request, srv);
+      return upgradeDoorlockSocket(request, srv, requestId);
     }
 
     // better-auth owns /api/auth/*; it answers its own JSON and HTML.
     if (url.pathname.startsWith('/api/auth/')) {
-      return withSecurityHeaders(await auth.handler(request), url.pathname);
+      const response = withSecurityHeaders(
+        await handleAuditedAuth(
+          request,
+          requestId,
+          resolveClientIp(request, srv)
+        ),
+        url.pathname
+      );
+      response.headers.set('x-request-id', requestId);
+      return response;
     }
 
     // The unsubscribe pages are HTML forms and links from emails: no envelope,
     // no oRPC.
     if (url.pathname === '/api/notifications/unsubscribe') {
       const response = withSecurityHeaders(
-        await handleUnsubscribe(request, requestId),
+        await handleUnsubscribe(
+          request,
+          requestId,
+          resolveClientIp(request, srv)
+        ),
         url.pathname
       );
       response.headers.set('x-request-id', requestId);
@@ -242,8 +266,9 @@ export const server = Bun.serve<DeviceSocketData>({
   },
   maxRequestBodySize: MAX_REQUEST_BODY_BYTES,
   port: env.port,
-  websocket: deviceSocketHandlers,
+  websocket: doorlockSocketHandlers,
 });
+registerDoorlockSocketServer(server);
 
 logger.info(`chronos listening on http://localhost:${env.port}`);
 
@@ -254,5 +279,9 @@ const handleShutdown = async () => {
   process.exit(0);
 };
 
-process.on('SIGINT', handleShutdown);
-process.on('SIGTERM', handleShutdown);
+process.on('SIGINT', () => {
+  void handleShutdown();
+});
+process.on('SIGTERM', () => {
+  void handleShutdown();
+});

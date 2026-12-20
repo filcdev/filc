@@ -1,0 +1,56 @@
+{
+  "admin": {
+    "bugReports": "Hibajelentések"
+  },
+  "bugReport": {
+    "button": "Hiba jelentése",
+    "title": "Hiba jelentése",
+    "dialogDescription": "Találtál valami hibát? Írd meg nekünk, és utánanézünk.",
+    "subject": "Tárgy",
+    "subjectPlaceholder": "Rövid összefoglaló a problémáról",
+    "subjectTooShort": "Kérlek, adj meg legalább 3 karaktert",
+    "description": "Leírás",
+    "descriptionPlaceholder": "Mi történt? Mit vártál?",
+    "descriptionTooShort": "Kérlek, adj meg legalább 10 karaktert",
+    "submit": "Jelentés küldése",
+    "success": "Hiba jelentve. Köszönjük!",
+    "error": "Nem sikerült elküldeni a hibajelentést. Próbáld újra."
+  },
+  "bugReports": {
+    "title": "Hibajelentések",
+    "description": "Leírás",
+    "refresh": "Frissítés",
+    "subject": "Tárgy",
+    "reporter": "Jelentő",
+    "page": "Oldal",
+    "date": "Dátum",
+    "status": "Állapot",
+    "open": "Nyitott",
+    "resolved": "Megoldva",
+    "inProgress": "Folyamatban",
+    "closed": "Lezárva",
+    "all": "Összes",
+    "searchPlaceholder": "Keresés a jelentésekben...",
+    "dateFilter": "Időszak",
+    "deleteConfirm": "Hibajelentés törlése",
+    "deleteDescription": "Ez a művelet nem vonható vissza.",
+    "deleteSuccess": "Hibajelentés törölve",
+    "deleteError": "Nem sikerült törölni a hibajelentést",
+    "statusUpdateSuccess": "Állapot frissítve",
+    "statusUpdateError": "Nem sikerült frissíteni az állapotot",
+    "currentPage": "Oldal",
+    "noReports": "Nem található hibajelentés.",
+    "loadError": "Nem sikerült betölteni a hibajelentéseket",
+    "loadErrorMessage": "Kérlek, próbáld újra később.",
+    "details": "Részletek",
+    "close": "Bezárás",
+    "anonymous": "Névtelen",
+    "listDescription": "A felhasználók által beküldött hibajelentések áttekintése."
+  },
+  "modules": {
+    "bug-report": {
+      "name": "Hibajelentések",
+      "description": "Felhasználói hibajelentések gyűjtése és kezelése az admin felületen."
+    }
+  }
+}

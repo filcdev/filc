@@ -1,0 +1,55 @@
+{
+  "name": "@filcdev/module-users",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./schemas": "./src/schemas.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/user-dialog": "./src/ui/user-dialog.tsx",
+    "./ui/users-page": "./src/ui/users-page.tsx",
+    "./ui/users-table": "./src/ui/users-table.tsx",
+    "./ui/hooks": "./src/ui/hooks.ts",
+    "./ui/nav": "./src/ui/nav.ts",
+    "./ui/avatar-cropper": "./src/ui/avatar-cropper.tsx",
+    "./ui/form-schemas": "./src/ui/form-schemas.ts",
+    "./ui/general-section": "./src/ui/general-section.tsx",
+    "./ui/profile-hooks": "./src/ui/profile-hooks.ts",
+    "./ui/profile-pane": "./src/ui/profile-pane.tsx",
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.ts",
+    "./ui/settings": "./src/ui/settings.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/iris-runtime": "workspace:*",
+    "@filcdev/kernel": "workspace:*",
+    "@filcdev/ui": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "sonner": "catalog:",
+    "zod": "catalog:",
+    "react-cookie": "^8.1.2"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

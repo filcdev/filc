@@ -1,0 +1,55 @@
+{
+  "name": "@filcdev/module-news",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./runtime": "./src/runtime.ts",
+    "./schema": "./src/server/schema.ts",
+    "./schemas": "./src/schemas.ts",
+    "./env": "./src/env.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/announcements-dialog": "./src/ui/announcements-dialog.tsx",
+    "./ui/hooks": "./src/ui/hooks.ts",
+    "./ui/nav": "./src/ui/nav.ts",
+    "./ui/news-item-dialog": "./src/ui/news-item-dialog.tsx",
+    "./ui/news-panel": "./src/ui/news-panel.tsx",
+    "./ui/system-message-banner": "./src/ui/system-message-banner.tsx",
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/iris-runtime": "workspace:*",
+    "@filcdev/kernel": "workspace:*",
+    "@filcdev/module-kiosk": "workspace:*",
+    "@filcdev/module-notifications": "workspace:*",
+    "@filcdev/module-school": "workspace:*",
+    "@filcdev/ui": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "sonner": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

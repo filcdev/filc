@@ -1,0 +1,58 @@
+{
+  "name": "@filcdev/module-theme",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./runtime": "./src/runtime.ts",
+    "./schema": "./src/server/schema.ts",
+    "./schemas": "./src/schemas.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/admin-theme-page": "./src/ui/admin-theme-page.tsx",
+    "./ui/hooks": "./src/ui/hooks.ts",
+    "./ui/nav": "./src/ui/nav.ts",
+    "./ui/theme-catalog": "./src/ui/theme-catalog.ts",
+    "./ui/theme-schedule-dialog": "./src/ui/theme-schedule-dialog.tsx",
+    "./ui/theme-schedule-panel": "./src/ui/theme-schedule-panel.tsx",
+    "./ui/appearance-section": "./src/ui/appearance-section.tsx",
+    "./ui/site-theme-notice": "./src/ui/site-theme-notice.tsx",
+    "./ui/use-theme-sync": "./src/ui/use-theme-sync.ts",
+    "./locales": "./src/locales/index.ts",
+    "./ui/presentation": "./src/ui/presentation.ts",
+    "./ui/routes": "./src/ui/routes.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/iris-runtime": "workspace:*",
+    "@filcdev/kernel": "workspace:*",
+    "@filcdev/ui": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@orpc/client": "catalog:",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-i18next": "^18.0.4",
+    "sonner": "catalog:",
+    "zod": "catalog:",
+    "next-themes": "catalog:",
+    "react-cookie": "^8.1.2"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

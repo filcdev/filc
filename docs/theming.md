@@ -6,12 +6,12 @@ three calls, and owns no palette of its own.
 
 ## The layers, and which one wins
 
-| layer                   | file                                                      | keyed on                   | set by                                        |
-| ----------------------- | --------------------------------------------------------- | -------------------------- | --------------------------------------------- |
-| everyday light/dark     | `packages/ui/src/styles/globals.css`                      | `:root` / `.dark`          | next-themes                                   |
-| the visitor's palette   | `packages/ui/src/styles/schemes.css`                      | `data-color-scheme="<id>"` | the visitor, in Settings → Appearance         |
-| the seasonal skin       | `packages/ui/src/styles/themes.css`                       | `data-site-theme="<id>"`   | an admin, site-wide (manual pick or schedule) |
-| seasonal motifs (emoji) | `lib/site-theme-art.ts` + `components/site-theme-art.tsx` | same ids                   | the active skin                               |
+| layer                   | file                                                                          | keyed on                   | set by                                        |
+| ----------------------- | ----------------------------------------------------------------------------- | -------------------------- | --------------------------------------------- |
+| everyday light/dark     | `packages/ui/src/styles/globals.css`                                          | `:root` / `.dark`          | next-themes                                   |
+| the visitor's palette   | `packages/ui/src/styles/schemes.css`                                          | `data-color-scheme="<id>"` | the visitor, in Settings → Appearance         |
+| the seasonal skin       | `packages/ui/src/styles/themes.css`                                           | `data-site-theme="<id>"`   | an admin, site-wide (manual pick or schedule) |
+| seasonal motifs (emoji) | `packages/ui/src/lib/site-theme-art.ts` + `src/components/site-theme-art.tsx` | same ids                   | the active skin                               |
 
 Every layer declares the same ~32 token names at the same specificity
 (`[attr]:not(.dark)` and `[attr].dark`), so **precedence is import order**:
@@ -39,23 +39,25 @@ writing the seasonal defaults back over them after hydration.
 
 ## Adding a built-in skin
 
-1. `siteThemeIds` in `packages/api/src/domains/theme.ts` — the wire enum, which
-   is also the picker's order (chronological).
+1. `siteThemeIds` in `packages/modules/theme/src/schemas.ts` — the wire enum,
+   which is also the picker's order (chronological).
 2. A light and a dark block for the id in `themes.css` (~32 tokens each).
 3. Glyphs + wash in `siteThemeArt` (`lib/site-theme-art.ts`). Optional: a skin
    with no entry simply paints no motifs.
-4. Labels: `THEME_COPY` in `apps/iris/src/routes/_private/admin/theme.tsx` (a
+4. Labels: `THEME_COPY` in `packages/modules/theme/src/ui/theme-catalog.ts` (a
    `Record<SiteTheme, …>`, so the build fails until the skin is named) and
-   `siteTheme.<id>.name` / `.description` in **both** locale trees.
+   `siteTheme.<id>.name` / `.description` in **both** module locale files
+   (`packages/modules/theme/src/locales/{en,hu}.json`).
 
 Nothing else: the admin picker, the API, the `site_theme` column (plain `text`),
 the backdrop and the class colours are all data-driven from the id list.
 
 ## Adding a built-in palette
 
-1. `colorSchemeIds` in `packages/api/src/domains/theme.ts`.
+1. `colorSchemeIds` in `packages/modules/theme/src/schemas.ts`.
 2. A light and a dark block for the id in `schemes.css`.
-3. Labels under `preferences.colorSchemeId.<id>` in both locales.
+3. Labels under `preferences.colorSchemeId.<id>` in both theme module locale
+   files (`packages/modules/theme/src/locales/{en,hu}.json`).
 
 The settings picker iterates the ids and renders each swatch with the palette
 itself (`data-color-scheme` on the swatch), so no colours are copied into TS.
@@ -98,23 +100,25 @@ There is **no cron job and no stored "current skin"**. Resolution happens inside
 boundary flips as soon as the date does.
 
 Clients cache `GET /theme` for five minutes (`staleTime` in
-`apps/iris/src/hooks/site-theme.ts`), so a tab left open can keep the previous
-skin for up to that long after a boundary or an admin edit.
+`packages/modules/theme/src/ui/hooks.ts`, `useSiteTheme`), so a tab left open
+can keep the previous skin for up to that long after a boundary or an admin
+edit.
 
 ## Subject colours come along for free
 
 The twelve timetable colours are `--class-hue-1…12` (hues only) mixed with
 `--class-surface` — the active palette's card washed with its `--primary`. So a
 new palette needs no class colours of its own, and a seasonal skin retints the
-timetable automatically. `apps/iris/src/components/timetable/helpers.ts` maps a
-stored slot index to `bg-[var(--class-N)]`; the picker shares that one list.
+timetable automatically. `packages/modules/timetable/src/ui/helpers.ts` maps a
+stored slot index to `bg-[var(--class-N)]` / `border-[var(--class-N-border)]`;
+the picker shares that one list.
 
 ## Unknown ids degrade, they don't break
 
 | where                            | behaviour                                                                                                                                          |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /theme`                     | `siteThemeSchema.catch('default')` + a `warning` log with the stored value: the endpoint is in every first paint and must not 500 over one bad row |
-| settings read                    | `colorSchemeSchema.catch('default')` in `withCompletePreferences`                                                                                  |
+| settings read                    | `colorSchemeSchema.catch('default')` in the theme module's registered preference `parse` (`packages/modules/theme/src/public.ts`)                  |
 | `siteThemeArtFor(id)`            | falls back to the everyday spec (no motifs)                                                                                                        |
 | attribute with no matching block | inherits `:root` / `.dark`                                                                                                                         |
 

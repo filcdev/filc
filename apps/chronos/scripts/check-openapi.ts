@@ -46,16 +46,6 @@ type Document = {
 
 const DOCUMENT_PATH = 'openapi/chronos-openapi.json';
 
-/**
- * Deletes answer `{ id }` (or `{ ok: true }`). This one deliberately returns the
- * refreshed parent row: it deletes an announcement's *image*, and the admin
- * screen repaints the row from the response.
- */
-const DELETE_EXCEPTIONS: Record<string, string> = {
-  deleteNewsAnnouncementsByIdImage:
-    'deletes a sub-resource; returns the refreshed announcement',
-};
-
 const spec = (await buildOpenApiDocument()) as unknown as Document;
 const expected = serializeOpenApiDocument(spec);
 const out = (line: string) => process.stdout.write(`${line}\n`);
@@ -120,7 +110,6 @@ const collectProperties = (
 };
 
 const convention: string[] = [];
-const known: string[] = [];
 
 for (const methods of Object.values(spec.paths ?? {})) {
   for (const [method, operation] of Object.entries(methods)) {
@@ -141,21 +130,9 @@ for (const methods of Object.values(spec.paths ?? {})) {
       continue;
     }
 
-    const line = `${operation.operationId}: DELETE answers {${[...body].sort().join(', ')}}`;
-    if (DELETE_EXCEPTIONS[operation.operationId]) {
-      known.push(`${line}\n      ${DELETE_EXCEPTIONS[operation.operationId]}`);
-    } else {
-      convention.push(
-        `${line} — deletes answer { id } (or { ok: true }); a client reading .id from this breaks`
-      );
-    }
-  }
-}
-
-if (known.length > 0) {
-  out(`! ${known.length} known divergence(s):`);
-  for (const line of known) {
-    out(`  ${line}`);
+    convention.push(
+      `${operation.operationId}: DELETE answers {${[...body].sort().join(', ')}} — deletes answer { id } (or { ok: true }); a client reading .id from this breaks`
+    );
   }
 }
 

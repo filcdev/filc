@@ -6,6 +6,15 @@ test.use({ storageState: 'playwright/.auth/admin.json' });
 
 const SUBSTITUTIONS_URL = `${chronosUrl}/api/timetable/substitutions`;
 
+type SubstitutionResponse = {
+  comment: string | null;
+  id: string;
+  substituter: string | null;
+};
+type SubstitutionListItem = { substitution: { id: string } };
+type SubstitutionListResponse = { items: SubstitutionListItem[] };
+type ErrorResponse = { code: string };
+
 const createSubstitution = async (
   request: APIRequestContext,
   body: Record<string, unknown>
@@ -20,13 +29,13 @@ test('substitution CRUD lifecycle', async ({ request }) => {
   });
 
   expect(created.status()).toBe(200);
-  const body = await created.json();
+  const body = (await created.json()) as SubstitutionResponse;
   const { id } = body;
   expect(body.comment).toBe('e2e create');
   expect(body.substituter).toBe('60000000-0000-4000-8000-000000000002');
 
   const list = await request.get(SUBSTITUTIONS_URL);
-  const items = (await list.json()).items;
+  const items = ((await list.json()) as SubstitutionListResponse).items;
   expect(
     items.some(
       (item: { substitution: { id: string } }) => item.substitution.id === id
@@ -41,7 +50,7 @@ test('substitution CRUD lifecycle', async ({ request }) => {
     },
   });
   expect(updated.status()).toBe(200);
-  const updatedBody = await updated.json();
+  const updatedBody = (await updated.json()) as SubstitutionResponse;
   expect(updatedBody.comment).toBe('e2e updated');
   expect(updatedBody.substituter).toBeNull();
 
@@ -49,7 +58,8 @@ test('substitution CRUD lifecycle', async ({ request }) => {
   expect(deleted.status()).toBe(200);
 
   const finalList = await request.get(SUBSTITUTIONS_URL);
-  const finalItems = (await finalList.json()).items;
+  const finalItems = ((await finalList.json()) as SubstitutionListResponse)
+    .items;
   expect(
     finalItems.some(
       (item: { substitution: { id: string } }) => item.substitution.id === id
@@ -73,7 +83,7 @@ test('guarded substitution create rejects anonymous callers', async ({
     },
   });
   expect(response.status()).toBe(401);
-  const body = await response.json();
+  const body = (await response.json()) as ErrorResponse;
   expect(body.code).toBe('UNAUTHORIZED');
   await request.dispose();
 });

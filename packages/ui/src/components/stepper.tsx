@@ -1,8 +1,11 @@
 import { AnimatePresence, motion, type Variants } from 'motion/react';
-import React, {
+import {
+  type ButtonHTMLAttributes,
   Children,
+  Fragment,
   type HTMLAttributes,
   type ReactNode,
+  type SVGProps,
   useLayoutEffect,
   useRef,
   useState,
@@ -21,8 +24,8 @@ interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   stepContainerClassName?: string;
   contentClassName?: string;
   footerClassName?: string;
-  backButtonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
-  nextButtonProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
+  backButtonProps?: ButtonHTMLAttributes<HTMLButtonElement>;
+  nextButtonProps?: ButtonHTMLAttributes<HTMLButtonElement>;
   backButtonText?: string;
   nextButtonText?: string;
   completeButtonText?: string;
@@ -35,7 +38,6 @@ interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   }) => ReactNode;
 }
 
-// oxlint-disable-next-line no-empty -- this is intentional
 const noop = () => {};
 
 export default function Stepper({
@@ -64,30 +66,30 @@ export default function Stepper({
   const isCompleted = currentStep > totalSteps;
   const isLastStep = currentStep === totalSteps;
 
-  const updateStep = async (newStep: number) => {
+  const updateStep = (newStep: number) => {
     if (newStep > totalSteps) {
-      await onFinalStepCompleted();
+      onFinalStepCompleted();
       setCurrentStep(newStep);
     } else {
-      await onStepChange(newStep);
+      onStepChange(newStep);
       setCurrentStep(newStep);
     }
   };
-  const handleBack = async () => {
+  const handleBack = () => {
     if (currentStep > 1) {
       setDirection(-1);
-      await updateStep(currentStep - 1);
+      updateStep(currentStep - 1);
     }
   };
-  const handleNext = async () => {
+  const handleNext = () => {
     if (!isLastStep) {
       setDirection(1);
-      await updateStep(currentStep + 1);
+      updateStep(currentStep + 1);
     }
   };
-  const handleComplete = async () => {
+  const handleComplete = () => {
     setDirection(1);
-    await updateStep(totalSteps + 1);
+    updateStep(totalSteps + 1);
   };
 
   return (
@@ -109,7 +111,7 @@ export default function Stepper({
             const stepNumber = index + 1;
             const isNotLastStep = index < totalSteps - 1;
             return (
-              <React.Fragment key={stepNumber}>
+              <Fragment key={stepNumber}>
                 {renderStepIndicator ? (
                   renderStepIndicator({
                     currentStep,
@@ -133,7 +135,7 @@ export default function Stepper({
                 {isNotLastStep && (
                   <StepConnector isComplete={currentStep > stepNumber} />
                 )}
-              </React.Fragment>
+              </Fragment>
             );
           })}
         </div>
@@ -367,7 +369,7 @@ function StepConnector({ isComplete }: StepConnectorProps) {
   );
 }
 
-interface CheckIconProps extends React.SVGProps<SVGSVGElement> {}
+type CheckIconProps = SVGProps<SVGSVGElement>;
 
 function CheckIcon(props: CheckIconProps) {
   return (

@@ -1,4 +1,4 @@
-import { useSession } from '@filcdev/auth/client';
+import { useSession } from '@filcdev/kernel/auth/client';
 import { Spinner } from '@filcdev/ui/components/spinner';
 import {
   createFileRoute,

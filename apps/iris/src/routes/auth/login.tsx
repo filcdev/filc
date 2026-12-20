@@ -1,4 +1,4 @@
-import { authClient } from '@filcdev/auth/client';
+import { authClient } from '@filcdev/kernel/auth/client';
 import { Button } from '@filcdev/ui/components/button';
 import {
   Card,
