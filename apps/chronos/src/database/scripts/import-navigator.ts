@@ -32,25 +32,30 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import process from 'node:process';
 
-import { fullGraphSchema } from '@filcdev/api/domains/navigator/graph';
-import { translationSchema } from '@filcdev/api/domains/navigator/translation';
-import { getLogger } from '@logtape/logtape';
-import { and, notInArray, sql } from 'drizzle-orm';
-import z from 'zod';
+import '@filcdev/module-activity-log/public';
 
-import { db, prepareDb } from '@/database';
+import { db, prepareDb } from '@filcdev/kernel/db';
+import { configureLogger } from '@filcdev/kernel/logger';
 import {
   navigatorCorridor,
   navigatorLift,
   navigatorStair,
   navigatorTranslation,
-} from '@/modules/navigator/schema';
+} from '@filcdev/module-navigator/schema';
+import {
+  fullGraphSchema,
+  translationSchema,
+} from '@filcdev/module-navigator/schemas';
 import {
   building as buildingTable,
   classroom as classroomTable,
   classroomType as classroomTypeTable,
-} from '@/modules/timetable/schema';
-import { configureLogger } from '@/utils/logger';
+} from '@filcdev/module-school/public';
+import { getLogger } from '@logtape/logtape';
+import { and, notInArray, sql } from 'drizzle-orm';
+import z from 'zod';
+
+import { recordCliAudit } from './cli-audit';
 
 await configureLogger('chronos');
 
@@ -102,188 +107,220 @@ const interfaceTranslations = translations.filter(
   (row) => !entityCodenames.has(row.text_key)
 );
 
-await db.transaction(async (tx) => {
-  // Drop what the capture no longer contains, children before parents so the
-  // foreign keys hold on the way out. The shared building/classroom tables are
-  // not touched: the capture is not their owner.
-  await tx.delete(navigatorCorridor).where(
-    notInArray(
-      navigatorCorridor.id,
-      graph.corridors.map((row) => row.id)
-    )
-  );
-  await tx.delete(navigatorLift).where(
-    notInArray(
-      navigatorLift.id,
-      graph.lifts.map((row) => row.id)
-    )
-  );
-  await tx.delete(navigatorStair).where(
-    notInArray(
-      navigatorStair.id,
-      graph.stairs.map((row) => row.id)
-    )
-  );
-  // A type a classroom still uses has to survive its absence from the capture:
-  // the room pointing at it is the timetable's, not the campus's.
-  await tx.delete(classroomTypeTable).where(
-    and(
+try {
+  await db.transaction(async (tx) => {
+    // Drop what the capture no longer contains, children before parents so the
+    // foreign keys hold on the way out. The shared building/classroom tables are
+    // not touched: the capture is not their owner.
+    await tx.delete(navigatorCorridor).where(
       notInArray(
-        classroomTypeTable.id,
-        graph.classroom_types.map((row) => row.id)
-      ),
-      sql`NOT EXISTS (SELECT 1 FROM ${classroomTable} WHERE ${classroomTable.type_id} = ${classroomTypeTable.id})`
-    )
-  );
-
-  // Upsert parents before children.
-  if (graph.classroom_types.length > 0) {
-    await tx
-      .insert(classroomTypeTable)
-      .values(
-        graph.classroom_types.map((row) => ({
-          ...row,
-          name: toText(row.name),
-        }))
+        navigatorCorridor.id,
+        graph.corridors.map((row) => row.id)
       )
-      .onConflictDoUpdate({
-        set: { colorhex: sql`excluded.colorhex`, name: sql`excluded.name` },
-        target: classroomTypeTable.id,
-      });
-  }
-
-  if (graph.buildings.length > 0) {
-    await tx
-      .insert(buildingTable)
-      .values(
-        graph.buildings.map((row) => ({
-          ...row,
-          description: toText(row.description),
-          mapped: true,
-          name: toText(row.name),
-        }))
+    );
+    await tx.delete(navigatorLift).where(
+      notInArray(
+        navigatorLift.id,
+        graph.lifts.map((row) => row.id)
       )
-      .onConflictDoUpdate({
-        set: {
-          description: sql`excluded.description`,
-          mapped: sql`excluded.mapped`,
-          name: sql`excluded.name`,
-          x: sql`excluded.x`,
-          y: sql`excluded.y`,
-        },
-        target: buildingTable.id,
-      });
-  }
-
-  if (graph.classrooms.length > 0) {
-    await tx
-      .insert(classroomTable)
-      .values(
-        graph.classrooms.map((row) => ({
-          building_id: row.building_id,
-          capacity: row.capacity,
-          description: toText(row.description),
-          id: row.id,
-          mapped: true,
-          name: toText(row.name),
-          rotation: row.rotation,
-          size_x: row.size_x,
-          size_y: row.size_y,
-          size_z: row.size_z,
-          storey: row.storey,
-          type_id: row.type_id,
-          x: row.x,
-          y: row.y,
-        }))
+    );
+    await tx.delete(navigatorStair).where(
+      notInArray(
+        navigatorStair.id,
+        graph.stairs.map((row) => row.id)
       )
-      .onConflictDoUpdate({
-        set: {
-          building_id: sql`excluded.building_id`,
-          capacity: sql`excluded.capacity`,
-          description: sql`excluded.description`,
-          mapped: sql`excluded.mapped`,
-          name: sql`excluded.name`,
-          rotation: sql`excluded.rotation`,
-          size_x: sql`excluded.size_x`,
-          size_y: sql`excluded.size_y`,
-          size_z: sql`excluded.size_z`,
-          storey: sql`excluded.storey`,
-          type_id: sql`excluded.type_id`,
-          x: sql`excluded.x`,
-          y: sql`excluded.y`,
-        },
-        target: classroomTable.id,
-      });
-  }
-
-  if (graph.corridors.length > 0) {
-    await tx
-      .insert(navigatorCorridor)
-      .values(
-        graph.corridors.map((row) => ({ ...row, name: toText(row.name) }))
+    );
+    // A type a classroom still uses has to survive its absence from the capture:
+    // the room pointing at it is the timetable's, not the campus's.
+    await tx.delete(classroomTypeTable).where(
+      and(
+        notInArray(
+          classroomTypeTable.id,
+          graph.classroom_types.map((row) => row.id)
+        ),
+        sql`NOT EXISTS (SELECT 1 FROM ${classroomTable} WHERE ${classroomTable.type_id} = ${classroomTypeTable.id})`
       )
-      .onConflictDoUpdate({
-        set: {
-          barrier_free: sql`excluded.barrier_free`,
-          building_id: sql`excluded.building_id`,
-          is_outdoor: sql`excluded.is_outdoor`,
-          name: sql`excluded.name`,
-          storey: sql`excluded.storey`,
-          width: sql`excluded.width`,
-          x1: sql`excluded.x1`,
-          x2: sql`excluded.x2`,
-          y1: sql`excluded.y1`,
-          y2: sql`excluded.y2`,
-        },
-        target: navigatorCorridor.id,
-      });
-  }
+    );
 
-  if (graph.lifts.length > 0) {
-    await tx
-      .insert(navigatorLift)
-      .values(graph.lifts.map((row) => ({ ...row, name: toText(row.name) })))
-      .onConflictDoUpdate({
-        set: {
-          building_id: sql`excluded.building_id`,
-          max_storey: sql`excluded.max_storey`,
-          min_storey: sql`excluded.min_storey`,
-          name: sql`excluded.name`,
-          x: sql`excluded.x`,
-          y: sql`excluded.y`,
-        },
-        target: navigatorLift.id,
-      });
-  }
+    // Upsert parents before children.
+    if (graph.classroom_types.length > 0) {
+      await tx
+        .insert(classroomTypeTable)
+        .values(
+          graph.classroom_types.map((row) => ({
+            ...row,
+            name: toText(row.name),
+          }))
+        )
+        .onConflictDoUpdate({
+          set: { colorhex: sql`excluded.colorhex`, name: sql`excluded.name` },
+          target: classroomTypeTable.id,
+        });
+    }
 
-  if (graph.stairs.length > 0) {
-    await tx
-      .insert(navigatorStair)
-      .values(graph.stairs.map((row) => ({ ...row, name: toText(row.name) })))
-      .onConflictDoUpdate({
-        set: {
-          building_id: sql`excluded.building_id`,
-          max_storey: sql`excluded.max_storey`,
-          min_storey: sql`excluded.min_storey`,
-          name: sql`excluded.name`,
-          rotation: sql`excluded.rotation`,
-          x: sql`excluded.x`,
-          y: sql`excluded.y`,
-        },
-        target: navigatorStair.id,
-      });
-  }
+    if (graph.buildings.length > 0) {
+      await tx
+        .insert(buildingTable)
+        .values(
+          graph.buildings.map((row) => ({
+            ...row,
+            description: toText(row.description),
+            mapped: true,
+            name: toText(row.name),
+          }))
+        )
+        .onConflictDoUpdate({
+          set: {
+            description: sql`excluded.description`,
+            mapped: sql`excluded.mapped`,
+            name: sql`excluded.name`,
+            x: sql`excluded.x`,
+            y: sql`excluded.y`,
+          },
+          target: buildingTable.id,
+        });
+    }
 
-  if (interfaceTranslations.length > 0) {
-    await tx
-      .insert(navigatorTranslation)
-      .values(interfaceTranslations)
-      .onConflictDoUpdate({
-        set: { text: sql`excluded.text` },
-        target: [navigatorTranslation.lang_key, navigatorTranslation.text_key],
-      });
-  }
-});
+    if (graph.classrooms.length > 0) {
+      await tx
+        .insert(classroomTable)
+        .values(
+          graph.classrooms.map((row) => ({
+            building_id: row.building_id,
+            capacity: row.capacity,
+            description: toText(row.description),
+            id: row.id,
+            mapped: true,
+            name: toText(row.name),
+            rotation: row.rotation,
+            size_x: row.size_x,
+            size_y: row.size_y,
+            size_z: row.size_z,
+            storey: row.storey,
+            type_id: row.type_id,
+            x: row.x,
+            y: row.y,
+          }))
+        )
+        .onConflictDoUpdate({
+          set: {
+            building_id: sql`excluded.building_id`,
+            capacity: sql`excluded.capacity`,
+            description: sql`excluded.description`,
+            mapped: sql`excluded.mapped`,
+            name: sql`excluded.name`,
+            rotation: sql`excluded.rotation`,
+            size_x: sql`excluded.size_x`,
+            size_y: sql`excluded.size_y`,
+            size_z: sql`excluded.size_z`,
+            storey: sql`excluded.storey`,
+            type_id: sql`excluded.type_id`,
+            x: sql`excluded.x`,
+            y: sql`excluded.y`,
+          },
+          target: classroomTable.id,
+        });
+    }
+
+    if (graph.corridors.length > 0) {
+      await tx
+        .insert(navigatorCorridor)
+        .values(
+          graph.corridors.map((row) => ({ ...row, name: toText(row.name) }))
+        )
+        .onConflictDoUpdate({
+          set: {
+            barrier_free: sql`excluded.barrier_free`,
+            building_id: sql`excluded.building_id`,
+            is_outdoor: sql`excluded.is_outdoor`,
+            name: sql`excluded.name`,
+            storey: sql`excluded.storey`,
+            width: sql`excluded.width`,
+            x1: sql`excluded.x1`,
+            x2: sql`excluded.x2`,
+            y1: sql`excluded.y1`,
+            y2: sql`excluded.y2`,
+          },
+          target: navigatorCorridor.id,
+        });
+    }
+
+    if (graph.lifts.length > 0) {
+      await tx
+        .insert(navigatorLift)
+        .values(graph.lifts.map((row) => ({ ...row, name: toText(row.name) })))
+        .onConflictDoUpdate({
+          set: {
+            building_id: sql`excluded.building_id`,
+            max_storey: sql`excluded.max_storey`,
+            min_storey: sql`excluded.min_storey`,
+            name: sql`excluded.name`,
+            x: sql`excluded.x`,
+            y: sql`excluded.y`,
+          },
+          target: navigatorLift.id,
+        });
+    }
+
+    if (graph.stairs.length > 0) {
+      await tx
+        .insert(navigatorStair)
+        .values(graph.stairs.map((row) => ({ ...row, name: toText(row.name) })))
+        .onConflictDoUpdate({
+          set: {
+            building_id: sql`excluded.building_id`,
+            max_storey: sql`excluded.max_storey`,
+            min_storey: sql`excluded.min_storey`,
+            name: sql`excluded.name`,
+            rotation: sql`excluded.rotation`,
+            x: sql`excluded.x`,
+            y: sql`excluded.y`,
+          },
+          target: navigatorStair.id,
+        });
+    }
+
+    if (interfaceTranslations.length > 0) {
+      await tx
+        .insert(navigatorTranslation)
+        .values(interfaceTranslations)
+        .onConflictDoUpdate({
+          set: { text: sql`excluded.text` },
+          target: [
+            navigatorTranslation.lang_key,
+            navigatorTranslation.text_key,
+          ],
+        });
+    }
+  });
+
+  await recordCliAudit({
+    action: 'import',
+    entityType: 'campus',
+    metadata: {
+      buildings: graph.buildings.length,
+      classroomTypes: graph.classroom_types.length,
+      classrooms: graph.classrooms.length,
+      corridors: graph.corridors.length,
+      lifts: graph.lifts.length,
+      stairs: graph.stairs.length,
+      translations: interfaceTranslations.length,
+    },
+    outcome: 'success',
+    source: 'cli.import-navigator',
+  });
+} catch (error) {
+  await recordCliAudit({
+    action: 'import',
+    entityType: 'campus',
+    metadata: {
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    },
+    outcome: 'failure',
+    source: 'cli.import-navigator',
+  });
+  throw error;
+}
 
 logger.info(
   `Imported ${graph.buildings.length} buildings, ${graph.classroom_types.length} classroom types, ${graph.classrooms.length} classrooms, ${graph.corridors.length} corridors, ${graph.lifts.length} lifts, ${graph.stairs.length} stairs and ${interfaceTranslations.length} translations`

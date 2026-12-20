@@ -1,0 +1,52 @@
+{
+  "name": "@filcdev/module-api-keys",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./schemas": "./src/schemas.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/api-keys-page": "./src/ui/api-keys-page.tsx",
+    "./ui/api-keys-table": "./src/ui/api-keys-table.tsx",
+    "./ui/hooks": "./src/ui/hooks.ts",
+    "./ui/nav": "./src/ui/nav.ts",
+    "./ui/route": "./src/ui/route.ts",
+    "./ui/api-keys-card": "./src/ui/api-keys-card.tsx",
+    "./ui/api-keys-pane": "./src/ui/api-keys-pane.tsx",
+    "./ui/create-api-key-dialog": "./src/ui/create-api-key-dialog.tsx",
+    "./ui/form-schemas": "./src/ui/form-schemas.ts",
+    "./ui/rename-api-key-dialog": "./src/ui/rename-api-key-dialog.tsx",
+    "./ui/use-copy-to-clipboard": "./src/ui/use-copy-to-clipboard.ts",
+    "./locales": "./src/locales/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/iris-runtime": "workspace:*",
+    "@filcdev/kernel": "workspace:*",
+    "@filcdev/ui": "workspace:*",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "dayjs": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "sonner": "catalog:",
+    "zod": "catalog:",
+    "@tanstack/react-form": "catalog:"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

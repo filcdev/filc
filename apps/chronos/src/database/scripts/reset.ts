@@ -1,23 +1,21 @@
 import process from 'node:process';
 
+import '@filcdev/module-activity-log/public';
+
+import { db } from '@filcdev/kernel/db';
+import { configureLogger } from '@filcdev/kernel/logger';
 import { confirm } from '@inquirer/prompts';
 import { getLogger } from '@logtape/logtape';
 import { getTableName, sql } from 'drizzle-orm';
 
-import { db } from '@/database/index';
-import { apiKeySchema } from '@/database/schema/api-keys';
-import { authenticationSchema } from '@/database/schema/authentication';
-import { authorizationSchema } from '@/database/schema/authorization';
-import { doorlockSchema } from '@/modules/doorlock/schema';
-import { timetableSchema } from '@/modules/timetable/schema';
-import { wifiSchema } from '@/modules/wifi/schema';
-import { configureLogger } from '@/utils/logger';
+import { recordCliAudit } from './cli-audit';
+import { buildResetSchema } from './reset-schema';
 
 await configureLogger('chronos');
 
 const logger = getLogger(['chronos', 'drizzle']);
 
-const reset = async () => {
+const reset = async (): Promise<boolean> => {
   logger.warn(
     'If this errors without completing, the database may be left in an inconsistent state.'
   );
@@ -36,14 +34,7 @@ const reset = async () => {
     process.exit(1);
   }
 
-  const schema = {
-    ...(nukeAuth ? authenticationSchema : {}),
-    ...(nukeAuth ? authorizationSchema : {}),
-    ...(nukeAuth ? apiKeySchema : {}),
-    ...doorlockSchema,
-    ...timetableSchema,
-    ...wifiSchema,
-  };
+  const schema = buildResetSchema(nukeAuth);
 
   // disable foreign key checks
   logger.info('Disabling foreign key checks');
@@ -56,6 +47,27 @@ const reset = async () => {
 
   logger.info('Re-enabling foreign key checks');
   await db.execute(sql.raw('SET session_replication_role = DEFAULT;'));
+  return nukeAuth;
 };
 
-await reset();
+try {
+  const nukeAuth = await reset();
+  await recordCliAudit({
+    action: 'reset',
+    entityType: 'database',
+    metadata: { nukeAuth },
+    outcome: 'success',
+    source: 'cli.reset',
+  });
+} catch (error) {
+  await recordCliAudit({
+    action: 'reset',
+    entityType: 'database',
+    metadata: {
+      errorName: error instanceof Error ? error.name : 'UnknownError',
+    },
+    outcome: 'failure',
+    source: 'cli.reset',
+  });
+  throw error;
+}

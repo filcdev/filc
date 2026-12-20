@@ -1,4 +1,12 @@
-import { authClient, useSession } from '@filcdev/auth/client';
+import { Lazy } from '@filcdev/iris-runtime/components/lazy';
+import { useSettingsDialog } from '@filcdev/iris-runtime/components/settings-dialog-store';
+import { useHasPermission } from '@filcdev/iris-runtime/permissions';
+import { authClient, useSession } from '@filcdev/kernel/auth/client';
+import { useModuleNavFilter } from '@filcdev/module-modules/ui/hooks';
+import { newsPublicNavItem } from '@filcdev/module-news/ui/nav';
+import { NotificationBell } from '@filcdev/module-notifications/ui/notification-bell';
+import { timetablePublicNavItems } from '@filcdev/module-timetable/ui/nav';
+import { wifiSelfNavItem } from '@filcdev/module-wifi/ui/nav';
 import {
   Avatar,
   AvatarFallback,
@@ -19,39 +27,27 @@ import { cn } from '@filcdev/ui/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import {
-  Book,
-  Calendar,
   Cog,
   DoorOpen,
   GraduationCap,
   LogIn,
   LogOut,
   Menu,
-  Newspaper,
   UserCog,
-  Wifi,
   X,
 } from 'lucide-react';
 import type { ElementType, ReactNode } from 'react';
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { Lazy } from '@/components/lazy';
-import { NotificationBell } from '@/components/notification-bell';
-import { useSettingsDialog } from '@/components/settings-dialog-store';
-import {
-  ADMIN_UI_PERMISSIONS,
-  useHasPermission,
-} from '@/hooks/use-has-permission';
-import { useWifiStatus } from '@/hooks/wifi';
-import type { FileRoutesByTo } from '@/routeTree.gen';
+import { ADMIN_UI_PERMISSIONS } from '@/utils/admin-ui-permissions';
 
 // The bug report dialog is a click away and costs real weight (TanStack Form,
 // the date picker, its calendar). It loads on first use instead of with every
 // page that renders the navbar. The settings dialog is mounted once at the app
 // root instead — several components open it, and only one instance may exist.
 const loadBugReportDialog = () =>
-  import('@/components/bug-report-dialog').then((m) => ({
+  import('@filcdev/module-bug-report/ui/bug-report-dialog').then((m) => ({
     default: m.BugReportDialog,
   }));
 
@@ -62,29 +58,39 @@ type NavbarProps = {
 };
 
 type NavItem = {
-  to: keyof FileRoutesByTo;
+  to: string;
   icon: ElementType;
   labelKey: string;
   adminOnly?: boolean;
+  moduleId?: string;
 };
 
 const NAV_ITEMS: NavItem[] = [
-  { icon: Calendar, labelKey: 'schedule', to: '/' },
-  { icon: Book, labelKey: 'substitutions', to: '/subs' },
-  { icon: Newspaper, labelKey: 'news.title', to: '/news' },
-  { adminOnly: true, icon: UserCog, labelKey: 'adminDashboard', to: '/admin' },
-];
-
-/**
- * The WiFi entry is only meaningful while the module is enabled, which only
- * the server knows — so the list is derived per render rather than kept as a
- * module-level constant.
- */
-const getNavItems = (showWifi: boolean): NavItem[] => [
-  ...NAV_ITEMS,
-  ...(showWifi
-    ? [{ icon: Wifi, labelKey: 'wifi.title', to: '/wifi' } satisfies NavItem]
-    : []),
+  ...timetablePublicNavItems.map((item) => ({
+    icon: item.icon,
+    labelKey: item.titleKey,
+    moduleId: item.moduleId,
+    to: item.url,
+  })),
+  {
+    icon: newsPublicNavItem.icon,
+    labelKey: newsPublicNavItem.titleKey,
+    moduleId: newsPublicNavItem.moduleId,
+    to: newsPublicNavItem.url,
+  },
+  {
+    icon: wifiSelfNavItem.icon,
+    labelKey: wifiSelfNavItem.titleKey,
+    moduleId: wifiSelfNavItem.moduleId,
+    to: wifiSelfNavItem.url,
+  },
+  {
+    adminOnly: true,
+    icon: UserCog,
+    labelKey: 'adminDashboard',
+    moduleId: 'dashboard',
+    to: '/admin',
+  },
 ];
 
 export function Navbar({
@@ -100,10 +106,8 @@ export function Navbar({
     ADMIN_UI_PERMISSIONS,
     data?.user?.permissions
   );
-  const wifiStatus = useWifiStatus();
-  const navItems = getNavItems(
-    Boolean(data?.user) && wifiStatus.data?.enabled === true
-  );
+  const isModuleVisible = useModuleNavFilter(Boolean(data?.user));
+  const navItems = NAV_ITEMS.filter((item) => isModuleVisible(item.moduleId));
 
   return (
     <>
@@ -178,7 +182,7 @@ function NavLinks({
           <Button
             className="text-muted-foreground hover:text-foreground"
             key={item.to}
-            onClick={() => navigate({ to: item.to })}
+            onClick={() => navigate({ to: item.to as never })}
             size="sm"
             variant="ghost"
           >
@@ -303,7 +307,7 @@ function NavbarAccount() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate({ to: '/cards' })}>
+        <DropdownMenuItem onClick={() => navigate({ to: '/cards' as never })}>
           <DoorOpen />
           <span>{t('doorlock.manage-cards')}</span>
         </DropdownMenuItem>
@@ -367,7 +371,7 @@ function MobileNav({
                   className="justify-start gap-3"
                   key={item.to}
                   onClick={() => {
-                    navigate({ to: item.to });
+                    void navigate({ to: item.to as never });
                     onClose();
                   }}
                   variant="ghost"

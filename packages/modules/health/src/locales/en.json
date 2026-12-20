@@ -1,0 +1,8 @@
+{
+  "modules": {
+    "health": {
+      "name": "Health & diagnostics",
+      "description": "Readiness probe for the backend and database, plus ping, server time and uptime diagnostics."
+    }
+  }
+}

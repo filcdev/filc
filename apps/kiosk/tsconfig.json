@@ -1,9 +1,0 @@
-{
-  "extends": "@filcdev/tsconfig/vite-react.json",
-  "compilerOptions": {
-    "paths": {
-      "@/*": ["./src/*"]
-    }
-  },
-  "include": ["src", "vite.config.ts"]
-}

@@ -13,17 +13,17 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "openapi:check": "bun --cwd apps/chronos run openapi:check",
-    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun typecheck && bun run build && bun run openapi:check",
+    "verify": "bun fmt --check && bun lint --max-warnings 0 && bun --cwd apps/chronos run modules:check && bun typecheck && bun run build && bun run openapi:check",
     "prepare": "lefthook install --reset-hooks-path || true"
   },
   "workspaces": {
     "packages": [
       "packages/*",
+      "packages/modules/*",
       "apps/*"
     ],
     "catalog": {
       "@better-auth/api-key": "^1.7.31",
-      "@better-auth/drizzle-adapter": "^1.7.31",
       "@orpc/client": "1.17.4",
       "@orpc/contract": "1.17.4",
       "@orpc/experimental-ratelimit": "1.17.4",

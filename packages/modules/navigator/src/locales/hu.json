@@ -1,0 +1,128 @@
+{
+  "admin": {
+    "navigator": "Navigátor"
+  },
+  "navigator": {
+    "overview": {
+      "title": "Navigátor",
+      "description": "Kampusz szerkesztő és áttekintés"
+    },
+    "refresh": "Frissítés",
+    "deleteConfirmTitle": "Bejegyzés törlése",
+    "deleteConfirmDescription": "Biztosan törlöd: {{name}}? Ez a művelet nem visszavonható.",
+    "createSuccess": "Sikeresen létrehozva",
+    "createError": "Nem sikerült létrehozni a bejegyzést",
+    "updateSuccess": "Sikeresen mentve",
+    "updateError": "Nem sikerült menteni a bejegyzést",
+    "deleteSuccess": "Sikeresen törölve",
+    "deleteError": "Nem sikerült törölni a bejegyzést",
+    "fields": {
+      "name": "Név",
+      "description": "Leírás",
+      "short": "Rövid kód",
+      "x": "X",
+      "y": "Y",
+      "building": "Épület",
+      "type": "Típus",
+      "storey": "Szint",
+      "capacity": "Kapacitás",
+      "rotation": "Elforgatás (°)",
+      "sizeX": "X méret (m)",
+      "sizeY": "Y méret (m)",
+      "sizeZ": "Z méret (m)",
+      "minStorey": "Legalsó szint",
+      "maxStorey": "Legfelső szint",
+      "width": "Szélesség (m)",
+      "x1": "Kezdő X",
+      "y1": "Kezdő Y",
+      "x2": "Vég X",
+      "y2": "Vég Y",
+      "barrierFree": "Akadálymentes",
+      "isOutdoor": "Kültéri",
+      "colorhex": "Szín"
+    },
+    "notPlaced": "Nincs a térképen",
+    "buildings": {
+      "title": "Épületek",
+      "description": "Kampusz épületei",
+      "add": "Új épület"
+    },
+    "classroomTypes": {
+      "title": "Teremtípusok",
+      "description": "Teremkategóriák és színeik",
+      "add": "Új típus",
+      "editTitle": "Teremtípus szerkesztése",
+      "createTitle": "Új teremtípus",
+      "colorError": "A szín hex érték legyen, például #1a2b3c"
+    },
+    "classrooms": {
+      "title": "Termek",
+      "description": "Termek pozícióval, mérettel és típussal",
+      "add": "Új terem"
+    },
+    "corridors": {
+      "title": "Folyosók",
+      "description": "Folyosószakaszok szintenként",
+      "add": "Új folyosó"
+    },
+    "lifts": {
+      "title": "Liftek",
+      "description": "Szinteket összekötő liftek",
+      "add": "Új lift"
+    },
+    "stairs": {
+      "title": "Lépcsők",
+      "description": "Szinteket összekötő lépcsők",
+      "add": "Új lépcső"
+    },
+    "translations": {
+      "title": "Fordítások",
+      "description": "Kampusz kódnevek nyelvenként",
+      "add": "Új kódnév",
+      "key": "Kódnév",
+      "editTitle": "Fordítás szerkesztése",
+      "createTitle": "Új fordítás",
+      "searchPlaceholder": "Kódnevek keresése...",
+      "saveSuccess": "Fordítások elmentve",
+      "saveError": "Nem sikerült menteni a fordításokat",
+      "deleteSuccess": "Fordítás törölve",
+      "deleteError": "Nem sikerült törölni a fordítást"
+    },
+    "preview": {
+      "title": "Kampusz előnézet",
+      "description": "A teljes kampusz csak olvasható nézete"
+    },
+    "transfer": {
+      "export": "JSON exportálása",
+      "exportInProgress": "Exportálás…",
+      "import": "JSON importálása",
+      "importConfirm": "Importálja a kiválasztott navigátor adatfájlt? A meglévő sorok frissülnek, az újak hozzáadódnak; semmi sem törlődik.",
+      "importSuccess": "A navigátor adatok importálása sikeres",
+      "importError": "Hiba történt az importálás során",
+      "exportError": "Hiba történt az exportálás során",
+      "invalidFile": "A kiválasztott fájl nem érvényes navigátor export"
+    },
+    "deleteConflictError": "Az épület nem törölhető: előbb töröld a hozzá tartozó termeket!",
+    "kiosk": {
+      "kind": "Navigátor",
+      "fields": {
+        "idleResetSeconds": "Tétlenség visszaállítás (s)",
+        "petrikNewsEnabled": "Petrik hírek engedélyezve",
+        "petrikNewsIdleSeconds": "Petrik hírek tétlenségi idő (s)",
+        "petrikNewsDwellSeconds": "Petrik hír megjelenítési idő (s)",
+        "petrikNewsFeedUrl": "Petrik hírek RSS csatorna URL",
+        "petrikNewsMaxItems": "Petrik hírek darabszám",
+        "building": "Kezdő épület",
+        "storey": "Szint",
+        "x": "X",
+        "y": "Y"
+      }
+    }
+  },
+  "modules": {
+    "navigator": {
+      "name": "Beltéri navigátor",
+      "description": "Az iskola térképének szerkesztése és a termek felé vezető útvonalak mutatása 3D-ben a kioszkokon."
+    }
+  }
+}

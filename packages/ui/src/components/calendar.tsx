@@ -27,7 +27,7 @@ function Calendar({
   buttonVariant?: ComponentProps<typeof Button>['variant'];
 }) {
   const defaultClassNames = getDefaultClassNames();
-  const localeCode = (props.locale as { code?: string } | undefined)?.code;
+  const localeCode = props.locale?.code;
 
   return (
     <DayPicker

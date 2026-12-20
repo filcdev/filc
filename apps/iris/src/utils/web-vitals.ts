@@ -10,7 +10,7 @@ const sendToSentry = (metric: Metric) => {
 };
 
 export const reportWebVitals = (onPerfEntry?: (metric: Metric) => void) => {
-  import('web-vitals').then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
+  void import('web-vitals').then(({ onCLS, onINP, onFCP, onLCP, onTTFB }) => {
     const handler = (metric: Metric) => {
       // Send to Sentry
       sendToSentry(metric);

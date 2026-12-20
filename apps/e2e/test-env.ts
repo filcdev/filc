@@ -5,9 +5,9 @@ import path from 'node:path';
  * the session tokens. `playwright.config.ts` passes the Chronos env into its
  * `webServer`s and into the seed run via `globalSetup`; the specs import the
  * URLs. Nothing here may collide with the running dev stack (chronos 3001,
- * kiosk 5174, postgres 5432/55432).
+ * iris 3000, postgres 5432/55432).
  */
-export const CHRONOS_PORT = 3002;
+export const CHRONOS_PORT = 3004;
 export const IRIS_PORT = 3210;
 export const TEST_DB_PORT = 55_433;
 

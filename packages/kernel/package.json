@@ -1,0 +1,67 @@
+{
+  "name": "@filcdev/kernel",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./context": "./src/context.ts",
+    "./db": "./src/db.ts",
+    "./env": "./src/env.ts",
+    "./http": "./src/http.ts",
+    "./logger": "./src/logger.ts",
+    "./time-zone": "./src/time-zone.ts",
+    "./database/helpers": "./src/database/helpers.ts",
+    "./database/schema/authentication": "./src/database/schema/authentication.ts",
+    "./database/schema/authorization": "./src/database/schema/authorization.ts",
+    "./database/schema/api-keys": "./src/database/schema/api-keys.ts",
+    "./database/schema/module-state": "./src/database/schema/module-state.ts",
+    "./database/schema/preferences": "./src/database/schema/preferences.ts",
+    "./database/postgres": "./src/database/postgres.ts",
+    "./module": "./src/module.ts",
+    "./authorization": "./src/authorization.ts",
+    "./guards": "./src/guards.ts",
+    "./database/and-all": "./src/database/and-all.ts",
+    "./audit": "./src/audit.ts",
+    "./auth-hooks": "./src/auth-hooks.ts",
+    "./preferences": "./src/preferences.ts",
+    "./preferences-store": "./src/preferences-store.ts",
+    "./values": "./src/values.ts",
+    "./csv": "./src/csv.ts",
+    "./storage": "./src/storage/index.ts",
+    "./contracts/errors": "./src/contracts/errors.ts",
+    "./contracts/list": "./src/contracts/list.ts",
+    "./contracts/route": "./src/contracts/route.ts",
+    "./contracts/permissions": "./src/contracts/permissions.ts",
+    "./auth": "./src/auth/index.ts",
+    "./auth/avatar": "./src/auth/avatar.ts",
+    "./auth/client": "./src/auth/client.ts",
+    "./auth/server": "./src/auth/server.ts",
+    "./auth/avatars": "./src/auth/avatars.ts",
+    "./auth/audit": "./src/auth/auth-audit.ts",
+    "./module-toggle": "./src/module-toggle.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@logtape/logtape": "^2.4.3",
+    "@logtape/pretty": "^2.4.3",
+    "@orpc/server": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "string-ts": "^3.0.0",
+    "zod": "catalog:",
+    "@orpc/contract": "catalog:",
+    "@better-auth/api-key": "catalog:",
+    "better-auth": "catalog:",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:",
+    "@types/react": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:"
+  }
+}

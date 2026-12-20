@@ -1,8 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 
+import { configureLogger } from '@filcdev/kernel/logger';
 import { getLogger } from '@logtape/logtape';
-
-import { configureLogger } from '@/utils/logger';
 
 import {
   buildOpenApiDocument,
@@ -12,7 +11,7 @@ import {
 /**
  * Writes `openapi/chronos-openapi.json` — the document `/api/doc/openapi.json`
  * serves, byte for byte, from the same options the server uses
- * (`@/utils/openapi-spec`). Nothing is post-processed: external clients consume
+ * (`@/openapi-spec`). Nothing is post-processed: external clients consume
  * this file as generated.
  *
  * Run with `bun run openapi:generate` after any contract change, then refresh a

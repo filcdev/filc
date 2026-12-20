@@ -1,4 +1,4 @@
-import type { Page, Playwright } from '@playwright/test';
+import type { Page, PlaywrightWorkerArgs } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 import { irisUrl } from '../../test-env';
@@ -12,6 +12,8 @@ import { irisUrl } from '../../test-env';
  * `bg-[var(--class-N)]` utilities — the failure mode that ships invisible chips
  * rather than a broken build.
  */
+
+type Playwright = PlaywrightWorkerArgs['playwright'];
 
 const ADMIN = 'playwright/.auth/admin.json';
 const USER = 'playwright/.auth/user.json';
@@ -93,14 +95,14 @@ test.describe('a signed-in visitor', () => {
 
   test.beforeEach(async ({ page }) => {
     // Known starting point: the skin may paint, and nothing is acknowledged.
-    await page.request.patch('/api/notifications/settings', {
+    await page.request.patch('/api/theme/settings', {
       data: { siteThemeAcknowledged: null, siteThemeEnabled: true },
     });
   });
 
   test.afterEach(async ({ page, playwright }) => {
     await setSkin(playwright, 'default');
-    await page.request.patch('/api/notifications/settings', {
+    await page.request.patch('/api/theme/settings', {
       data: {
         colorScheme: 'default',
         siteThemeAcknowledged: null,
@@ -158,7 +160,7 @@ test.describe('a signed-in visitor', () => {
       true
     );
 
-    await page.request.patch('/api/notifications/settings', {
+    await page.request.patch('/api/theme/settings', {
       data: { colorScheme: 'nord' },
     });
     await page.reload();

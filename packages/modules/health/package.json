@@ -1,0 +1,29 @@
+{
+  "name": "@filcdev/module-health",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./locales": "./src/locales/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/kernel": "workspace:*",
+    "@logtape/logtape": "^2.4.3",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "dayjs": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
+}

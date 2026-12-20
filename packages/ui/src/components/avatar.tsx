@@ -65,7 +65,6 @@ function AvatarImage({
   }
 
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a failing <img> reports an error event, not an interaction.
     <img
       alt={alt}
       className={cn(

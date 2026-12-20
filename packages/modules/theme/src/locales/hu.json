@@ -1,0 +1,112 @@
+{
+  "siteTheme": {
+    "title": "Webhelytéma",
+    "description": "Idényjellegű megjelenés alkalmazása az egész webhelyre.",
+    "heroTitle": "Adj idényjellegű hangulatot az oldalnak",
+    "heroDescription": "Válassz egy témát, és az azonnal érvényes lesz mindenkire – újratöltés nélkül, a kijelentkezett látogatókat is beleértve.",
+    "default": {
+      "name": "Alapértelmezett",
+      "description": "A tiszta, hétköznapi megjelenés, idényjellegű stílus nélkül."
+    },
+    "newYear": {
+      "name": "Szilveszter",
+      "description": "Éjféli kék, arany és tűzijáték."
+    },
+    "valentines": {
+      "name": "Valentin-nap",
+      "description": "Rózsaszín, pír és szívek."
+    },
+    "march15": {
+      "name": "Március 15.",
+      "description": "A magyar nemzeti színek, piros-fehér-zöld, az 1848-as forradalom emléknapjára."
+    },
+    "easter": {
+      "name": "Húsvét",
+      "description": "Pasztell lila, vajsárga és tavaszi zöld."
+    },
+    "summer": {
+      "name": "Nyár",
+      "description": "Azúrkék, türkiz és napfényes sárga."
+    },
+    "halloween": {
+      "name": "Halloween",
+      "description": "Meleg pergamen, tök narancs és mélylila a Halloween hangulatához."
+    },
+    "christmas": {
+      "name": "Karácsony",
+      "description": "Hó, karmazsin és fenyőzöld az ünnepekre."
+    },
+    "active": "Aktív",
+    "apply": "Téma alkalmazása",
+    "applying": "Alkalmazás…",
+    "saved": "Webhelytéma frissítve",
+    "saveError": "Nem sikerült frissíteni a webhelytémát",
+    "loadError": "Nem sikerült betölteni a webhelytémát",
+    "retry": "Újrapróbálás",
+    "previewLabel": "Előnézet",
+    "currentTheme": "Jelenlegi téma",
+    "fallbackTheme": "Tartalék téma",
+    "schedule": {
+      "title": "Ütemezett témák",
+      "description": "Időszakok, amelyekben a téma automatikusan átvált. Az itteni időszak felülírja a fenti kézi választást.",
+      "add": "Időszak hozzáadása",
+      "edit": "Időszak szerkesztése",
+      "delete": "Időszak törlése",
+      "save": "Időszak mentése",
+      "empty": "Még nincs ütemezett időszak.",
+      "active": "Szezonban",
+      "theme": "Téma",
+      "start": "Kezdete",
+      "end": "Vége",
+      "startMonth": "Kezdő hónap",
+      "startDay": "Kezdő nap",
+      "endMonth": "Záró hónap",
+      "endDay": "Záró nap",
+      "hint": "Az időszak átnyúlhat az év végén: ha a kezdés később van, mint a vége, az időszak átvisz a következő évre (a 05-20 → 05-10 május 20-tól a következő év május 10-ig tart), és az egynapos időszak is érvényes. Az időszakok nem fedhetik egymást; Húsvét hete a kódban van, és mindig nyer.",
+      "override": "{{window}} között a(z) {{theme}} van ütemezve, ezért az felülírja a kézi választást az időszak végéig.",
+      "fallbackHint": "Amíg egy szezonális időszak tart, az itt választott téma a tartalék. A jelenlegi tartalék: {{theme}}.",
+      "deleteConfirmTitle": "Törlöd ezt az időszakot?",
+      "deleteConfirmDescription": "{{window}} között a(z) {{theme}} többé nem érvényesül automatikusan.",
+      "overlapError": "Ez az időszak átfed egy másik ütemezett időszakkal.",
+      "validationError": "Ez a dátum nem érvényes.",
+      "saveError": "Nem sikerült menteni az időszakot",
+      "created": "Időszak hozzáadva",
+      "updated": "Időszak frissítve",
+      "deleted": "Időszak törölve",
+      "deleteError": "Nem sikerült törölni az időszakot",
+      "loadError": "Nem sikerült betölteni az ütemezést"
+    },
+    "notice": {
+      "title": "Új téma: {{name}}",
+      "description": "Az iskola bekapcsolta mindenkinek a(z) {{name}} témát. Maradhat, vagy kikapcsoljuk neked véglegesen?",
+      "thanks": "Kösz, király!",
+      "disable": "Ne kapcsoljátok be nekem"
+    }
+  },
+  "modules": {
+    "theme": {
+      "name": "Oldal témája",
+      "description": "Az oldal szezonális megjelenésének kiválasztása és az egyes témák ütemezése."
+    }
+  },
+  "preferences": {
+    "theme": "Téma",
+    "themeLight": "Világos",
+    "themeDark": "Sötét",
+    "themeSystem": "Rendszer szerint",
+    "colorScheme": "Színpaletta",
+    "colorSchemeDescription": "A saját palettád az egész felülethez. Az iskola szezonális témája addig fest rá, amíg be van kapcsolva.",
+    "colorSchemeId": {
+      "default": "Alapértelmezett",
+      "catppuccin": "Catppuccin",
+      "dracula": "Dracula",
+      "gruvbox": "Gruvbox",
+      "nord": "Nord",
+      "rosePine": "Rosé Pine",
+      "solarized": "Solarized",
+      "tokyoNight": "Tokyo Night"
+    },
+    "seasonalThemes": "Szezonális témák",
+    "seasonalThemesDescription": "Engedélyezed, hogy az iskola szezonális megjelenést kapcsoljon az oldalra (Halloween, Karácsony, …). Kikapcsolva mindig a sajátod marad."
+  }
+}

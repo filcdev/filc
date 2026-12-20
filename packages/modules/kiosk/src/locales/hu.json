@@ -1,0 +1,49 @@
+{
+  "admin": {
+    "kiosks": "Kijelzők"
+  },
+  "kiosk": {
+    "title": "Kijelzők",
+    "description": "Regisztrált kijelzők és konfigurációjuk",
+    "create": "Új kijelző",
+    "editTitle": "Kijelző szerkesztése",
+    "createTitle": "Új kijelző",
+    "never": "Soha",
+    "deleteConfirmTitle": "Kijelző törlése",
+    "deleteConfirmDescription": "Biztosan törlöd: {{name}}? Ez a művelet nem visszavonható.",
+    "configError": "A konfiguráció érvénytelen",
+    "addGroup": "Csoport hozzáadása",
+    "addStop": "Megálló hozzáadása",
+    "removeGroup": "Csoport törlése",
+    "removeStop": "Megálló törlése",
+    "kindTv": "TV",
+    "kindModuleDisabled": "modul letiltva",
+    "kindModuleDisabledError": "Ez a kijelzőtípus nem használható, amíg a modulja le van tiltva",
+    "createSuccess": "Kijelző létrehozva",
+    "createError": "Nem sikerült létrehozni a kijelzőt",
+    "updateSuccess": "Kijelző mentve",
+    "updateError": "Nem sikerült menteni a kijelzőt",
+    "deleteSuccess": "Kijelző törölve",
+    "deleteError": "Nem sikerült törölni a kijelzőt",
+    "fields": {
+      "name": "Név",
+      "machineId": "Gépazonosító",
+      "kind": "Típus",
+      "enabled": "Engedélyezve",
+      "groupLabel": "Csoport címke",
+      "stopId": "Megálló azonosító",
+      "routeFilter": "Járat szűrő",
+      "highlightedNews": "Kiemelt hírek",
+      "newsImages": "Hírek képei",
+      "newsSlideSeconds": "Hírcsúszda (mp)",
+      "newsTickerSeconds": "Szalag a hírek között (mp)",
+      "lastSeen": "Utoljára látva"
+    }
+  },
+  "modules": {
+    "kiosk": {
+      "name": "Kioszkok",
+      "description": "Folyosói kioszkok regisztrálása és beállítása órarenddel, hírekkel és navigációval."
+    }
+  }
+}

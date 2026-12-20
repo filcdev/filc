@@ -1,0 +1,8 @@
+{
+  "modules": {
+    "school": {
+      "name": "Iskolai szerkezet",
+      "description": "Az iskola épületei, tantermei, osztályai, csoportjai és tanárai, amelyeket az órarend, a navigáció, a hírek és az értesítések is használnak."
+    }
+  }
+}

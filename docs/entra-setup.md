@@ -77,8 +77,8 @@ handed back to, so it must be the public HTTPS origin.
 ## 5. Profile pictures
 
 Entra serves the account photo as raw bytes, which better-auth inlines into the
-profile as a `data:image/jpeg;base64,…` URI. Chronos imports it instead
-(`apps/chronos/src/utils/avatars.ts`): the bytes are stored in object storage
+profile as a `data:image/jpeg;base64,…` URI. Kernel imports it instead
+(`packages/kernel/src/auth/avatars.ts`): the bytes are stored in object storage
 under a content-addressed name and only the resulting
 `/api/users/avatars/<sha256>.<ext>` URL is persisted in `user.image` and carried
 through the OAuth proxy redirect. That keeps roughly 7 KB of base64 out of the

@@ -1,19 +1,22 @@
 import process from 'node:process';
 
-import { getLogger } from '@logtape/logtape';
-import { getTableName, sql } from 'drizzle-orm';
-
-import { db, prepareDb } from '@/database/index';
-import { apiKeySchema } from '@/database/schema/api-keys';
+import { apiKeySchema } from '@filcdev/kernel/database/schema/api-keys';
 import {
   authenticationSchema,
   session,
   user,
-} from '@/database/schema/authentication';
-import { authorizationSchema, role } from '@/database/schema/authorization';
-import { doorlockSchema } from '@/modules/doorlock/schema';
+} from '@filcdev/kernel/database/schema/authentication';
 import {
-  cohort,
+  authorizationSchema,
+  role,
+} from '@filcdev/kernel/database/schema/authorization';
+import { db, prepareDb } from '@filcdev/kernel/db';
+import { configureLogger } from '@filcdev/kernel/logger';
+import { activityLogSchema } from '@filcdev/module-activity-log/schema';
+import { doorlockSchema } from '@filcdev/module-doorlock/schema';
+import { cohort, teacher } from '@filcdev/module-school/public';
+import { schoolSchema } from '@filcdev/module-school/schema';
+import {
   dayDefinition,
   lesson,
   lessonCohortMTM,
@@ -21,13 +24,13 @@ import {
   subject,
   substitution,
   substitutionLessonMTM,
-  teacher,
   timetable,
-  timetableSchema,
   weekDefinition,
-} from '@/modules/timetable/schema';
-import { wifiSchema } from '@/modules/wifi/schema';
-import { configureLogger } from '@/utils/logger';
+} from '@filcdev/module-timetable/public';
+import { timetableSchema } from '@filcdev/module-timetable/schema';
+import { wifiSchema } from '@filcdev/module-wifi/schema';
+import { getLogger } from '@logtape/logtape';
+import { getTableName, sql } from 'drizzle-orm';
 
 /**
  * Deterministic, non-interactive world for the E2E suite (issue #263).
@@ -65,10 +68,12 @@ const sessionExpiry = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 const today = new Date();
 
 const schema = {
+  ...activityLogSchema,
   ...apiKeySchema,
   ...authenticationSchema,
   ...authorizationSchema,
   ...doorlockSchema,
+  ...schoolSchema,
   ...timetableSchema,
   ...wifiSchema,
 };

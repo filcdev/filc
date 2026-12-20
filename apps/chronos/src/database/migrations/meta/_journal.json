@@ -232,6 +232,48 @@
       "when": 1797723286302,
       "tag": "0032_steep_scarlet_witch",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797737297508,
+      "tag": "0033_audit_context",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797737788984,
+      "tag": "0034_dazzling_clint_barton",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797740838439,
+      "tag": "0035_uneven_otto_octavius",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797781489895,
+      "tag": "0036_volatile_patch",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797781493577,
+      "tag": "0037_backfill_module_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797781501148,
+      "tag": "0038_same_sugar_man",
+      "breakpoints": true
     }
   ]
 }

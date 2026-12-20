@@ -1,0 +1,47 @@
+{
+  "name": "@filcdev/module-bug-report",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./schema": "./src/server/schema.ts",
+    "./schemas": "./src/schemas.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/admin-bug-reports-page": "./src/ui/admin-bug-reports-page.tsx",
+    "./ui/bug-report-dialog": "./src/ui/bug-report-dialog.tsx",
+    "./ui/hooks": "./src/ui/hooks.ts",
+    "./ui/nav": "./src/ui/nav.ts",
+    "./ui/route": "./src/ui/route.ts",
+    "./locales": "./src/locales/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/iris-runtime": "workspace:*",
+    "@filcdev/kernel": "workspace:*",
+    "@filcdev/ui": "workspace:*",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-i18next": "^18.0.4",
+    "sonner": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

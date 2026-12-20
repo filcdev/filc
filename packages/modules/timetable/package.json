@@ -1,0 +1,60 @@
+{
+  "name": "@filcdev/module-timetable",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./manifest": "./src/manifest.ts",
+    "./router": "./src/router.ts",
+    "./public": "./src/public.ts",
+    "./schema": "./src/server/schema.ts",
+    "./schemas": "./src/schemas.ts",
+    "./env": "./src/env.ts",
+    "./ui": "./src/ui/index.ts",
+    "./ui/group-picker": "./src/ui/group-picker.tsx",
+    "./ui/hooks": "./src/ui/hooks.ts",
+    "./ui/nav": "./src/ui/nav.ts",
+    "./ui/route": "./src/ui/route.ts",
+    "./ui/appearance-section": "./src/ui/appearance-section.tsx",
+    "./ui/general-section": "./src/ui/general-section.tsx",
+    "./ui/groups-pane": "./src/ui/groups-pane.tsx",
+    "./locales": "./src/locales/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@filcdev/iris-runtime": "workspace:*",
+    "@filcdev/kernel": "workspace:*",
+    "@filcdev/module-notifications": "workspace:*",
+    "@filcdev/module-school": "workspace:*",
+    "@filcdev/ui": "workspace:*",
+    "@fontsource/outfit": "^5.3.1",
+    "@logtape/logtape": "^2.4.3",
+    "@orpc/client": "catalog:",
+    "@orpc/contract": "catalog:",
+    "@orpc/server": "catalog:",
+    "@orpc/tanstack-query": "catalog:",
+    "@react-pdf/renderer": "^4.9.2",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "dayjs": "catalog:",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-day-picker": "catalog:",
+    "sonner": "^2.0.8",
+    "write-excel-file": "^4.1.21",
+    "zod": "catalog:",
+    "fast-xml-parser": "catalog:",
+    "iconv-lite": "^0.7.3"
+  },
+  "devDependencies": {
+    "@filcdev/tsconfig": "workspace:*",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "typescript": "catalog:"
+  }
+}

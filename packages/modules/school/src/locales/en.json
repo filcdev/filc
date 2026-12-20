@@ -1,0 +1,8 @@
+{
+  "modules": {
+    "school": {
+      "name": "School structure",
+      "description": "School buildings, classrooms, cohorts, groups and teachers shared across timetable, navigator, news and notifications."
+    }
+  }
+}

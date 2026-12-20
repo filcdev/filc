@@ -1,0 +1,50 @@
+{
+  "modules": {
+    "activity-log": {
+      "name": "Tevékenységi napló",
+      "description": "A felhasználói és rendszerbeli változások automatikus naplója kereshető és szűrhető előzményekkel."
+    }
+  },
+  "activityLog": {
+    "title": "Tevékenységi napló",
+    "search": "Keresés",
+    "searchAria": "Keresés a tevékenységi naplóban",
+    "searchPlaceholder": "Keresés szereplő e-mail vagy azonosító alapján…",
+    "action": "Művelet",
+    "actionAria": "Szűrés művelet szerint",
+    "actionAll": "Összes művelet",
+    "action_create": "Létrehozás",
+    "action_update": "Módosítás",
+    "action_delete": "Törlés",
+    "action_import": "Importálás",
+    "entityType": "Entitástípus",
+    "entityTypeAria": "Szűrés entitástípus szerint",
+    "entityTypePlaceholder": "pl. timetable",
+    "dateFrom": "Ettől",
+    "dateFromAria": "Szűrés ettől a naptól",
+    "dateTo": "Eddig",
+    "dateToAria": "Szűrés eddig a napig",
+    "createdAt": "Létrehozva",
+    "actor": "Szereplő",
+    "entityId": "Entitás azonosítója",
+    "metadata": "Metaadat",
+    "details": "Részletek",
+    "metadataToggleAria": "Metaadat részleteinek megjelenítése vagy elrejtése",
+    "empty": "Nem található tevékenység",
+    "prevPageAria": "Előző oldal",
+    "nextPageAria": "Következő oldal",
+    "pageInfo": "{{page}}. / {{pageCount}}. oldal · {{total}} bejegyzés",
+    "outcome": "Eredmény",
+    "outcomeAria": "Szűrés eredmény szerint",
+    "outcomeAll": "Minden eredmény",
+    "outcome_success": "Sikeres",
+    "outcome_failure": "Hiba",
+    "outcome_denied": "Megtagadva",
+    "source": "Forrás",
+    "requestId": "Kérés azonosítója",
+    "actorType_user": "Felhasználó",
+    "actorType_system": "Rendszer",
+    "actorType_device": "Eszköz",
+    "actorType_service": "Szolgáltatás"
+  }
+}

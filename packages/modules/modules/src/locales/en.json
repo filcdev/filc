@@ -1,0 +1,45 @@
+{
+  "featureFlags": {
+    "title": "Modules",
+    "description": "Enable or disable optional modules at runtime. Changes take effect immediately.",
+    "refresh": "Refresh",
+    "loadError": "Failed to load module states",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "required": "Required",
+    "unavailable": "Unavailable",
+    "togglable": "Togglable",
+    "locked": "Locked",
+    "enable": "Enable",
+    "disable": "Disable",
+    "dependencies": "Depends on",
+    "dependents": "Required by",
+    "none": "None",
+    "enabledToast": "{{module}} enabled",
+    "disabledToast": "{{module}} disabled",
+    "updateError": "Failed to update module state",
+    "blocked": {
+      "required": "This module is required and cannot be disabled.",
+      "unavailable": "This module is not available in this deployment.",
+      "missingDependencies": "Enable these dependencies first: {{modules}}",
+      "enabledDependents": "Disable these dependent modules first: {{modules}}"
+    },
+    "searchPlaceholder": "Search modules...",
+    "clearSearch": "Clear search",
+    "filterAll": "All",
+    "filterEnabled": "Enabled",
+    "filterDisabled": "Disabled",
+    "clearFilters": "Clear filters",
+    "empty": "No modules match this view.",
+    "retry": "Try again",
+    "summaryEnabled": "{{enabled}} of {{total}} enabled",
+    "updateErrorInline": "Could not update this module. Try again.",
+    "blockedTitle": "Cannot change right now"
+  },
+  "modules": {
+    "modules": {
+      "name": "Modules",
+      "description": "Turn optional features on or off at runtime and review their dependencies."
+    }
+  }
+}

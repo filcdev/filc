@@ -56,7 +56,7 @@ function FieldError({
         return e;
       }
       if (typeof e === 'object' && e !== null && 'message' in e) {
-        return String((e as { message: unknown }).message);
+        return String(e.message);
       }
       return String(e);
     })

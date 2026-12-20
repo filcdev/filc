@@ -1,6 +1,6 @@
 # Notification email setup
 
-Chronos delivers notification email through Microsoft Graph in production and through a local SMTP relay in development. The transports and the templates live in `packages/mail` (`@filcdev/mail`); Chronos owns the pipeline around them.
+Chronos delivers notification email through Microsoft Graph in production and through a local SMTP relay in development. The transports and the templates live in `packages/modules/notifications/src/mail`; the notifications module owns the pipeline around them.
 
 ## 1. Overview
 
@@ -9,7 +9,7 @@ Chronos delivers notification email through Microsoft Graph in production and th
 | Microsoft Graph | `CHRONOS_MAIL_TRANSPORT=graph`          | Production                         |
 | SMTP            | `CHRONOS_MAIL_TRANSPORT=smtp` (default) | Local development, against Mailpit |
 
-Graph sends as an application, not as a user. `createGraphTransport` (`packages/mail/src/graph.ts`) mints an app-only token with the client-credentials grant for `https://graph.microsoft.com/.default` (`packages/mail/src/entra.ts`), compiles the message to base64 MIME with nodemailer, and posts it to:
+Graph sends as an application, not as a user. `createGraphTransport` (`packages/modules/notifications/src/mail/graph.ts`) mints an app-only token with the client-credentials grant for `https://graph.microsoft.com/.default` (`packages/modules/notifications/src/mail/entra.ts`), compiles the message to base64 MIME with nodemailer, and posts it to:
 
 ```text
 POST https://graph.microsoft.com/v1.0/users/{mailbox}/sendMail
@@ -17,7 +17,7 @@ POST https://graph.microsoft.com/v1.0/users/{mailbox}/sendMail
 
 The token is cached until 60 seconds before its stated expiry, concurrent sends share one in-flight mint, and a `401` re-mints it once, so a long-running process does not mint one per message. A MIME send always lands in the sending mailbox's **Sent Items**: Microsoft honours `saveToSentItems` only for the JSON body variant, which this transport does not use. Budget the Sent Items for retention and quota accordingly, see §4.
 
-What sends mail: a notification is created, the engine in `apps/chronos/src/utils/notifications/engine.ts` enqueues a delivery job, the in-memory queue (`apps/chronos/src/utils/notifications/queue.ts`) calls `sendEmail` (`apps/chronos/src/utils/notifications/providers/smtp.ts`), and `sendEmail` renders the template from `packages/mail/src/templates` and hands it to the configured transport. Email and push are attempted independently per job, a channel that succeeds is not repeated on a later attempt, and the transport is built on the first send and cached for the process lifetime.
+What sends mail: a notification is created, the engine in `packages/modules/notifications/src/engine.ts` enqueues a delivery job, the in-memory queue (`packages/modules/notifications/src/queue.ts`) calls `sendEmail` (`packages/modules/notifications/src/providers/smtp.ts`), and `sendEmail` renders the template from `packages/modules/notifications/src/mail/templates` and hands it to the configured transport. Email and push are attempted independently per job, a channel that succeeds is not repeated on a later attempt, and the transport is built on the first send and cached for the process lifetime.
 
 An incomplete Graph configuration does not stop Chronos from starting. The transport is built on the first send, logs one `Graph mail transport not configured, email delivery disabled` warning naming the missing variables, and returns no transport, so the email leg of each job fails while the rest of the app keeps working. Check the log after the first notification, not only at boot.
 
@@ -38,7 +38,7 @@ After registering, copy the **Application (client) ID** and **Directory (tenant)
 
 The school tenant already runs this exact permission model for authentik, whose sender is `auth@petrik.hu`. Filc uses its own registration and its own secret: never reuse authentik's client secret, and never add the mail permission to authentik's. The two service principals are independent, so restricting Filc's app to Filc's mailbox does not touch authentik's access.
 
-`CHRONOS_MAIL_ENTRA_*` may be left unset, in which case each value falls back to the sign-in app's `CHRONOS_ENTRA_*` (`apps/chronos/src/utils/environment.ts`). A dedicated registration is still preferable, because it keeps the mail secret separate from the sign-in secret. Set all three values once the mail app exists (§5).
+`CHRONOS_MAIL_ENTRA_*` may be left unset, in which case each value falls back to the sign-in app's `CHRONOS_ENTRA_*` (`packages/modules/notifications/src/providers/smtp.ts` reads the sign-in values from `@filcdev/kernel/env`). A dedicated registration is still preferable, because it keeps the mail secret separate from the sign-in secret. Set all three values once the mail app exists (§5).
 
 ## 3. Restrict the app to the sending mailbox
 
@@ -165,15 +165,15 @@ Graph's own `error.code` and message are carried into `GraphMailError` and logge
 
 ## 8. Known limits
 
-- The delivery queue is in memory (`apps/chronos/src/utils/notifications/queue.ts`): concurrency 5, 50 ms between batches, at most 3 attempts with exponential backoff capped at 30 s, and a channel that already succeeded is never repeated. A `Retry-After` hint can extend a single wait beyond the backoff, up to the 15-minute ceiling (`MAX_RETRY_WAIT_MS`). A restart drops whatever is queued, and the dead-letter is a `logger.error` line plus a Sentry `captureException` carrying the channels that did not deliver — never a stored record.
+- The delivery queue is in memory (`packages/modules/notifications/src/queue.ts`): concurrency 5, 50 ms between batches, at most 3 attempts with exponential backoff capped at 30 s, and a channel that already succeeded is never repeated. A `Retry-After` hint can extend a single wait beyond the backoff, up to the 15-minute ceiling (`MAX_RETRY_WAIT_MS`). A restart drops whatever is queued, and the dead-letter is a `logger.error` line plus a Sentry `captureException` carrying the channels that did not deliver — never a stored record.
 - There is no bounce or NDR ingestion. Graph's `202` ends Chronos' knowledge of the message; a later delivery failure is visible only in Exchange message trace.
 - Unsubscribe is a link, not one-click. A send with a user behind it carries `List-Unsubscribe: <$CHRONOS_BASE_URL/unsubscribe?userId=…&token=…>` and deliberately no `List-Unsubscribe-Post`: the handler reads the HMAC from the POST body, so a one-click request would have nothing to verify. Both transports refuse a header name or value containing CR or LF, so the header cannot become header injection. The template footer carries two links, both present only when the send has a user behind it: the authenticated management page (`/settings/notifications?channel=email`, no token) and `/unsubscribe?userId=…&token=…` (an HMAC-SHA-256 of the user id), which turns email off only — the per-type choices stay as the user set them.
 - No DKIM or SPF configuration lives in this repository. Sender authentication is the tenant's and the transport's; the repo only asks Graph to send.
-- Graph accepts at most 4 MB in a write request's body, and `/sendMail` posts the base64-compiled MIME as that body. `MAX_MIME_BYTES` in `packages/mail/src/graph.ts` refuses a larger message before the request and names the real size, instead of surfacing Graph's `413`.
+- Graph accepts at most 4 MB in a write request's body, and `/sendMail` posts the base64-compiled MIME as that body. `MAX_MIME_BYTES` in `packages/modules/notifications/src/mail/graph.ts` refuses a larger message before the request and names the real size, instead of surfacing Graph's `413`.
 
 ## 9. Channel defaults by role
 
-Email is the only notification channel a user can switch off. It is resolved per user by `completePreferences` and `applyPreferencesPatch` (`apps/chronos/src/utils/notifications/types.ts`) from the stored `notification_preferences` record plus a role default from `channelDefaultsForUser` (`apps/chronos/src/utils/notifications/channel-defaults.ts`):
+Email is the only notification channel a user can switch off. It is resolved per user by `completePreferences` and `applyPreferencesPatch` (`packages/modules/notifications/src/types.ts`) from the stored `notificationPreferences` record in `user_module_preferences` (module id `notifications`) plus a role default from `channelDefaultsForUser` (`packages/modules/notifications/src/channel-defaults.ts`):
 
 - A user linked to a `teacher` row (`teacher.user_id`) gets **email on** by default.
 - Everyone else — students, and admins who have no teacher row — gets **email off** by default.
@@ -185,4 +185,4 @@ The same resolution covers accounts that never saved a channel preference. Rows 
 
 Announcement email is the one exception to the channel default: it is a separate `announcementEmail` switch that is off by default — including for a stored row written before the key existed — so an announcement is always recorded in-app while the mail leg runs only for users who opted in.
 
-System messages are the one type that bypasses preferences by design. `system_message` is always recorded in-app **and** always emailed, whatever the stored row says: `emailEnabled: false`, a legacy `channelsEnabled: false` from an old unsubscribe, and the per-type `systemMessage` flag are all ignored. The stored flag still round-trips through the settings endpoint (the UI renders it checked and disabled), but the delivery engine does not read it — `isNotificationAllowed` and `resolveEmailAllowed` in `apps/chronos/src/utils/notifications/types.ts` are where those two decisions live. The consequence is what the unsubscribe page and the mail footer both say: a user can stop every other notification mail, not this one.
+System messages are the one type that bypasses preferences by design. `system_message` is always recorded in-app **and** always emailed, whatever the stored row says: `emailEnabled: false`, a legacy `channelsEnabled: false` from an old unsubscribe, and the per-type `systemMessage` flag are all ignored. The stored flag still round-trips through the settings endpoint (the UI renders it checked and disabled), but the delivery engine does not read it — `isNotificationAllowed` and `resolveEmailAllowed` in `packages/modules/notifications/src/types.ts` are where those two decisions live. The consequence is what the unsubscribe page and the mail footer both say: a user can stop every other notification mail, not this one.

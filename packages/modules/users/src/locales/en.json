@@ -1,0 +1,61 @@
+{
+  "users": {
+    "title": "User Management",
+    "description": "Manage user accounts and permissions",
+    "searchPlaceholder": "Search users...",
+    "refresh": "Refresh",
+    "editTitle": "Edit User",
+    "name": "Name",
+    "email": "Email",
+    "nickname": "Nickname",
+    "roles": "Roles",
+    "allRoles": "All roles",
+    "filterByRole": "Filter by role",
+    "noRoles": "No roles assigned",
+    "actions": "Actions",
+    "save": "Save",
+    "loadError": "Unable to load users",
+    "loadErrorMessage": "Please try again later.",
+    "updateSuccess": "User updated successfully",
+    "updateError": "Failed to update user",
+    "noUsersFound": "No users found.",
+    "totalUsers": "Total Users",
+    "currentPage": "Current Page",
+    "totalPages": "Total Pages"
+  },
+  "modules": {
+    "users": {
+      "name": "Users",
+      "description": "Manage user accounts, roles and avatars for everyone with access."
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "picture": {
+      "title": "Profile picture",
+      "description": "Shown in the navbar and next to your name on the public blog.",
+      "choose": "Picture",
+      "current": "This is your current picture. Pick a new one to replace it.",
+      "empty": "No picture",
+      "emptyHint": "Pick a picture to use as your avatar.",
+      "hint": "JPEG, PNG or WebP. It is cropped to a square before uploading.",
+      "cropHint": "Drag the circle to choose the part to keep, and resize it with the slider.",
+      "reset": "Reset",
+      "upload": "Upload",
+      "remove": "Remove",
+      "pickError": "Choose an image first",
+      "typeError": "Only JPEG, PNG or WebP images are supported",
+      "uploadSuccess": "Profile picture updated",
+      "uploadError": "Failed to update the profile picture",
+      "removeSuccess": "Profile picture removed",
+      "removeError": "Failed to remove the profile picture",
+      "cropSize": "Crop size"
+    }
+  },
+  "preferences": {
+    "language": "Language",
+    "languageChangeError": "Could not change the language",
+    "cohort": "Cohort",
+    "cohortDescription": "Choose the class or group associated with your account"
+  }
+}

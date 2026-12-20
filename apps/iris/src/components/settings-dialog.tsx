@@ -1,3 +1,11 @@
+import {
+  type SettingsSection,
+  useSettingsDialog,
+} from '@filcdev/iris-runtime/components/settings-dialog-store';
+import { ApiKeysPane } from '@filcdev/module-api-keys/ui/api-keys-pane';
+import { NotificationsPane } from '@filcdev/module-notifications/ui/notifications-pane';
+import { GroupsPane } from '@filcdev/module-timetable/ui/groups-pane';
+import { ProfilePane } from '@filcdev/module-users/ui/profile-pane';
 import { Button } from '@filcdev/ui/components/button';
 import {
   Dialog,
@@ -21,16 +29,8 @@ import {
 import { type ComponentType, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  type SettingsSection,
-  useSettingsDialog,
-} from '@/components/settings-dialog-store';
-import { ApiKeysPane } from '@/components/settings/api-keys-pane';
 import { AppearancePane } from '@/components/settings/appearance-pane';
 import { GeneralPane } from '@/components/settings/general-pane';
-import { GroupsPane } from '@/components/settings/groups-pane';
-import { NotificationsPane } from '@/components/settings/notifications-pane';
-import { ProfilePane } from '@/components/settings/profile-pane';
 
 const NAV: {
   icon: LucideIcon;

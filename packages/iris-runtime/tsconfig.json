@@ -1,0 +1,7 @@
+{
+  "extends": "@filcdev/tsconfig/vite-react.json",
+  "compilerOptions": {
+    "types": ["bun", "vite/client"]
+  },
+  "include": ["src"]
+}

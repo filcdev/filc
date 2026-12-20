@@ -68,13 +68,13 @@ This guide gets you from a fresh clone to a running dev environment, then covers
    bun dev
    ```
 
-   All three apps start via Turborepo. Iris runs through Vite (TanStack Start), which regenerates `apps/iris/src/routeTree.gen.ts` automatically — never edit that file by hand.
+   All apps start via Turborepo. Iris runs through Vite (TanStack Start), which regenerates `apps/iris/src/routeTree.gen.ts` automatically — never edit that file by hand.
 
-   The kiosk app is a static bundle on a box, so it never relies on a proxied
-   `/api`: dev calls `http://localhost:3001/api` directly and a production build
-   calls `https://filc.petrik.hu/api` (override with `VITE_API_BASE_URL`, see
-   [`apps/kiosk/.env.example`](apps/kiosk/.env.example)). A box on its own host
-   therefore needs that origin in `CHRONOS_TRUSTED_ORIGINS`.
+   The kiosk page is part of Iris at `/kiosk` (same origin as the API `/api`),
+   so a box only needs Iris's origin; no separate kiosk app or CORS entry is
+   needed. The kiosk disk image lives in the sibling `../kiosk` repository, and
+   the FreeRADIUS deployment lives in the sibling `../radius` repository; both
+   are outside this monorepo.
 
 ## Daily workflow
 
@@ -84,7 +84,7 @@ This guide gets you from a fresh clone to a running dev environment, then covers
   ```bash
   bun fmt                              # rewrite files with Bun's formatter
   bun lint --fix                       # auto-fixes lint issues
-  bun run verify                       # fmt check, lint, typecheck, build, OpenAPI check
+  bun run verify                       # fmt check, lint, modules:check, typecheck, build, OpenAPI check
   bun run test                         # unit and e2e tests (e2e needs Postgres + Playwright)
 
   # Optional - Check CI passes with https://github.com/nektos/act
@@ -92,7 +92,7 @@ This guide gets you from a fresh clone to a running dev environment, then covers
 
   CI runs the same checks (without auto-fix) on every push and PR.
 
-- **Schema changes**: edit the owning module's `apps/chronos/src/modules/<feature>/schema.ts` (the shared identity/RBAC tables stay in `apps/chronos/src/database/schema`), add the feature's tables to `apps/chronos/src/modules/schemas.ts`, then generate and commit the migration:
+- **Schema changes**: edit the owning module's `packages/modules/<id>/src/server/schema.ts` (the shared identity/RBAC/module-state/preferences tables stay in `packages/kernel/src/database/schema`), add the feature's tables to `apps/chronos/src/registry/schemas.ts`, then generate and commit the migration:
 
   ```bash
   cd apps/chronos
@@ -101,12 +101,14 @@ This guide gets you from a fresh clone to a running dev environment, then covers
 
   **NEVER** hand-edit generated files under `apps/chronos/src/database/migrations`.
 
-- **User-facing text** must be added to both locale files: `apps/iris/public/locales/en/translation.json` and `apps/iris/public/locales/hu/translation.json`.
+  Module preference payloads are registered through `registerPreferenceModule` in `apps/chronos/src/registry/preferences.ts` and stored in `user_module_preferences`; adding keys to a module's registered payload needs no migration. The kernel `user_preferences` table holds only core `language`.
+
+- **User-facing text** must be added to both locale files: the owning module's `packages/modules/<id>/src/locales/{en,hu}.json` fragment for module UI (all 17 module packages own one, including `modules.<id>.{name,description}`), or `apps/iris/public/locales/{en,hu}/translation.json` for app-shell keys.
 - Run `bun install` after pulling changes that touch dependencies.
 
 ## Conventions
 
-[`AGENTS.md`](AGENTS.md) at the repo root is the authoritative source for code conventions: route layout, middleware, API contracts, hooks, forms, query keys. AI coding agents read it automatically; treat it as the reference too. When unsure where something should live, mirror the structure of an existing feature (doorlock, timetable, …) instead of inventing a parallel pattern.
+[`AGENTS.md`](AGENTS.md) at the repo root is the authoritative source for code conventions: route layout, middleware, API contracts, hooks, forms, query keys. AI coding agents read it automatically; treat it as the reference too. When unsure where something should live, read [docs/module-authoring.md](docs/module-authoring.md) and mirror the structure of an existing module (doorlock, timetable, …) instead of inventing a parallel pattern. Architecture is described in [docs/architecture.md](docs/architecture.md); archived modularization history is in [docs/history/README.md](docs/history/README.md).
 
 ## Pull requests
 

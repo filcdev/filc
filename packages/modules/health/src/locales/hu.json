@@ -1,0 +1,8 @@
+{
+  "modules": {
+    "health": {
+      "name": "Állapot és diagnosztika",
+      "description": "Készenléti próba a háttérrendszerhez és az adatbázishoz, valamint ping, kiszolgálói idő és uptime diagnosztika."
+    }
+  }
+}

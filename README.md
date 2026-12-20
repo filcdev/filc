@@ -16,11 +16,21 @@
 
 ## Repository layout
 
-| Path           | Description                                                                                                     |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
-| `apps/chronos` | oRPC + Drizzle backend: implements the shared API contract, auth (better-auth), scheduled jobs                  |
-| `apps/iris`    | React 19 + Vite frontend: TanStack Router / Query / Form                                                        |
-| `packages/api` | Shared API contract (`@filcdev/api`): the oRPC contract, zod wire schemas, error map, permissions, typed client |
+This is a Bun + Turborepo monorepo.
+
+| Path                    | Description                                                                                                                                                                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/chronos`          | oRPC + Drizzle backend: implements the shared API contract, auth (better-auth), scheduled jobs, database migrations and OpenAPI document                                                                                                                                                    |
+| `apps/iris`             | React 19 + TanStack Start frontend (Vite build): Router / Query / Form, plus the kiosk web UI at `/kiosk` (`/kiosk/`, `/kiosk/tv`, `/kiosk/navigator`)                                                                                                                                      |
+| `apps/e2e`              | Playwright end-to-end tests                                                                                                                                                                                                                                                                 |
+| `packages/api`          | Shared API aggregator (`@filcdev/api`): composes module contracts into `appContract` and provides `createApiClient`                                                                                                                                                                         |
+| `packages/kernel`       | Runtime core (`@filcdev/kernel`): contract primitives (error map, permissions, `filcRoute`, `listResponse`), env, logger, DB/core tables (core `user_preferences` + `user_module_preferences`), module-scoped preference registry, auth, RBAC/guards, audit port, hooks, storage/values/CSV |
+| `packages/modules/*`    | 17 feature module packages (`@filcdev/module-*`): `activity-log`, `api-keys`, `bug-report`, `dashboard`, `doorlock`, `health`, `kiosk`, `modules`, `navigator`, `news`, `notifications`, `roles`, `school`, `theme`, `timetable`, `users`, `wifi`                                           |
+| `packages/iris-runtime` | Shared Iris runtime (`@filcdev/iris-runtime`): configured oRPC, permission/i18n/locale helpers, route mounting and shared UI components                                                                                                                                                     |
+| `packages/ui`           | Shared design system (`@filcdev/ui`): shadcn-style primitives, theme tokens, seasonal skins and `SiteThemeArt`                                                                                                                                                                              |
+| `packages/tsconfig`     | Shared TypeScript config presets (`@filcdev/tsconfig`)                                                                                                                                                                                                                                      |
+
+The kiosk disk image (`../kiosk`) and the FreeRADIUS deployment (`../radius`) live in separate sibling repositories outside this monorepo. Each module package owns its contract, handlers, manifest, schema/wire schemas, UI code routes and locale fragment; see [docs/module-authoring.md](docs/module-authoring.md) for the package anatomy and checklist.
 
 ## Quickstart
 
@@ -29,4 +39,4 @@ bun install   # Bun 1.5.0+, package.json -> packageManager
 bun run dev   # starts chronos and iris via Turborepo
 ```
 
-New here? Start with [CONTRIBUTING.md](CONTRIBUTING.md) - setup, environment configuration, and the contribution workflow. Architecture notes live in [docs/architecture.md](docs/architecture.md).
+New here? Start with [CONTRIBUTING.md](CONTRIBUTING.md) - setup, environment configuration, and the contribution workflow. Architecture notes live in [docs/architecture.md](docs/architecture.md), and code conventions (also read by AI agents) live in [AGENTS.md](AGENTS.md). Archived modularization history is indexed in [docs/history/README.md](docs/history/README.md).

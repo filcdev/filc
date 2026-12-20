@@ -1,0 +1,42 @@
+{
+  "roles": {
+    "title": "Szerepkörök kezelése",
+    "description": "Felhasználói szerepkörök és jogosultságok kezelése",
+    "name": "Név",
+    "permissions": "Jogosultságok",
+    "actions": "Műveletek",
+    "edit": "Szerkesztés",
+    "delete": "Törlés",
+    "createRole": "Szerepkör létrehozása",
+    "editRole": "Szerepkör szerkesztése",
+    "save": "Mentés",
+    "create": "Létrehozás",
+    "addPermission": "Hozzáadás",
+    "searchOrAddPermission": "Jogosultságok keresése...",
+    "customPermissionPlaceholder": "pl. egyedi:jogosultsag",
+    "addCustom": "\"{{name}}\" hozzáadása",
+    "noPermissions": "Nincsenek jogosultságok hozzárendelve",
+    "selectAllPermissions": "Összes kijelölése",
+    "deselectAllPermissions": "Kijelölés törlése",
+    "noRoles": "Nincsenek szerepkörök",
+    "nameValidation": "Csak kisbetűk, számok, kötőjel és aláhúzás használható.",
+    "createSuccess": "Szerepkör sikeresen létrehozva",
+    "createError": "Nem sikerült létrehozni a szerepkört",
+    "updateSuccess": "Szerepkör sikeresen frissítve",
+    "updateError": "Nem sikerült frissíteni a szerepkört",
+    "deleteSuccess": "Szerepkör sikeresen törölve",
+    "deleteError": "Nem sikerült törölni a szerepkört",
+    "loadError": "Hiba a szerepkörök betöltése közben",
+    "searchPlaceholder": "Szerepkörök keresése...",
+    "refresh": "Frissítés",
+    "totalRoles": "Összes szerepkör",
+    "totalPermissions": "Összes jogosultság",
+    "emptyRoles": "Üres szerepkörök"
+  },
+  "modules": {
+    "roles": {
+      "name": "Szerepkörök",
+      "description": "Szerepkörök és jogosultságok meghatározása, amelyek a felhasználók hozzáférését szabályozzák."
+    }
+  }
+}

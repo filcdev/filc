@@ -1,0 +1,128 @@
+{
+  "admin": {
+    "navigator": "Navigator"
+  },
+  "navigator": {
+    "overview": {
+      "title": "Navigator",
+      "description": "Campus editor and overview"
+    },
+    "refresh": "Refresh",
+    "deleteConfirmTitle": "Delete entity",
+    "deleteConfirmDescription": "Are you sure you want to delete {{name}}? This action cannot be undone.",
+    "createSuccess": "Created successfully",
+    "createError": "Failed to create entity",
+    "updateSuccess": "Saved successfully",
+    "updateError": "Failed to update entity",
+    "deleteSuccess": "Deleted successfully",
+    "deleteError": "Failed to delete entity",
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "short": "Short code",
+      "x": "X",
+      "y": "Y",
+      "building": "Building",
+      "type": "Type",
+      "storey": "Storey",
+      "capacity": "Capacity",
+      "rotation": "Rotation (°)",
+      "sizeX": "Size X (m)",
+      "sizeY": "Size Y (m)",
+      "sizeZ": "Size Z (m)",
+      "minStorey": "Min storey",
+      "maxStorey": "Max storey",
+      "width": "Width (m)",
+      "x1": "Start X",
+      "y1": "Start Y",
+      "x2": "End X",
+      "y2": "End Y",
+      "barrierFree": "Barrier free",
+      "isOutdoor": "Outdoor",
+      "colorhex": "Colour"
+    },
+    "notPlaced": "Not placed on the map",
+    "buildings": {
+      "title": "Buildings",
+      "description": "Campus buildings",
+      "add": "New building"
+    },
+    "classroomTypes": {
+      "title": "Classroom types",
+      "description": "Room categories and their colours",
+      "add": "New type",
+      "editTitle": "Edit classroom type",
+      "createTitle": "New classroom type",
+      "colorError": "Colour must be a hex value like #1a2b3c"
+    },
+    "classrooms": {
+      "title": "Classrooms",
+      "description": "Rooms with their position, size and type",
+      "add": "New classroom"
+    },
+    "corridors": {
+      "title": "Corridors",
+      "description": "Corridor segments on each storey",
+      "add": "New corridor"
+    },
+    "lifts": {
+      "title": "Lifts",
+      "description": "Lift shafts connecting storeys",
+      "add": "New lift"
+    },
+    "stairs": {
+      "title": "Stairs",
+      "description": "Staircases connecting storeys",
+      "add": "New stair"
+    },
+    "translations": {
+      "title": "Translations",
+      "description": "Campus codenames per language",
+      "add": "New codename",
+      "key": "Codename",
+      "editTitle": "Edit translation",
+      "createTitle": "New translation",
+      "searchPlaceholder": "Search codenames...",
+      "saveSuccess": "Translations saved",
+      "saveError": "Failed to save translations",
+      "deleteSuccess": "Translation deleted",
+      "deleteError": "Failed to delete translation"
+    },
+    "preview": {
+      "title": "Campus preview",
+      "description": "Read-only view of the whole campus"
+    },
+    "transfer": {
+      "export": "Export JSON",
+      "exportInProgress": "Exporting…",
+      "import": "Import JSON",
+      "importConfirm": "Import the selected navigator data file? Existing rows are updated and new ones are added; nothing is deleted.",
+      "importSuccess": "Navigator data imported successfully",
+      "importError": "Import failed",
+      "exportError": "Export failed",
+      "invalidFile": "The selected file is not a valid navigator export"
+    },
+    "deleteConflictError": "Can't delete the building: remove its rooms first.",
+    "kiosk": {
+      "kind": "Navigator",
+      "fields": {
+        "idleResetSeconds": "Idle reset (s)",
+        "petrikNewsEnabled": "Petrik news enabled",
+        "petrikNewsIdleSeconds": "Petrik news idle timeout (s)",
+        "petrikNewsDwellSeconds": "Petrik news slide time (s)",
+        "petrikNewsFeedUrl": "Petrik news RSS feed URL",
+        "petrikNewsMaxItems": "Petrik news post count",
+        "building": "Start building",
+        "storey": "Storey",
+        "x": "X",
+        "y": "Y"
+      }
+    }
+  },
+  "modules": {
+    "navigator": {
+      "name": "Indoor navigator",
+      "description": "Build the campus map and guide students to rooms in 3D on the kiosks."
+    }
+  }
+}

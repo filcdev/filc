@@ -1,0 +1,7 @@
+{
+  "extends": "@filcdev/tsconfig/react-library.json",
+  "include": ["src"],
+  "compilerOptions": {
+    "resolveJsonModule": true
+  }
+}

@@ -1,3 +1,21 @@
+import { mergeModuleLocales } from '@filcdev/iris-runtime/locales';
+import activityLogLocales from '@filcdev/module-activity-log/locales';
+import apiKeysLocales from '@filcdev/module-api-keys/locales';
+import bugReportLocales from '@filcdev/module-bug-report/locales';
+import dashboardLocales from '@filcdev/module-dashboard/locales';
+import doorlockLocales from '@filcdev/module-doorlock/locales';
+import healthLocales from '@filcdev/module-health/locales';
+import kioskLocales from '@filcdev/module-kiosk/locales';
+import modulesLocales from '@filcdev/module-modules/locales';
+import navigatorLocales from '@filcdev/module-navigator/locales';
+import newsLocales from '@filcdev/module-news/locales';
+import notificationsLocales from '@filcdev/module-notifications/locales';
+import rolesLocales from '@filcdev/module-roles/locales';
+import schoolLocales from '@filcdev/module-school/locales';
+import themeLocales from '@filcdev/module-theme/locales';
+import timetableLocales from '@filcdev/module-timetable/locales';
+import usersLocales from '@filcdev/module-users/locales';
+import wifiLocales from '@filcdev/module-wifi/locales';
 import { createIsomorphicFn } from '@tanstack/react-start';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
@@ -12,9 +30,32 @@ import huTranslation from '../../public/locales/hu/translation.json';
 
 dayjs.extend(duration);
 
+const translations = mergeModuleLocales(
+  { en: enTranslation, hu: huTranslation },
+  [
+    activityLogLocales,
+    apiKeysLocales,
+    bugReportLocales,
+    dashboardLocales,
+    doorlockLocales,
+    healthLocales,
+    kioskLocales,
+    modulesLocales,
+    navigatorLocales,
+    newsLocales,
+    notificationsLocales,
+    rolesLocales,
+    schoolLocales,
+    themeLocales,
+    timetableLocales,
+    usersLocales,
+    wifiLocales,
+  ]
+);
+
 const resources = {
-  en: { policy: enPolicy, translation: enTranslation },
-  hu: { policy: huPolicy, translation: huTranslation },
+  en: { policy: enPolicy, translation: translations.en },
+  hu: { policy: huPolicy, translation: translations.hu },
 };
 
 const isBrowser = () =>
@@ -68,7 +109,7 @@ export const createI18n = (language: string) => {
   if (isBrowser()) {
     i18n.use(LanguageDetector);
   }
-  i18n.use(initReactI18next).init({
+  void i18n.use(initReactI18next).init({
     debug: import.meta.env.DEV,
     detection: {
       caches: ['cookie'],

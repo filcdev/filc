@@ -4,21 +4,33 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./*": "./src/*.ts",
     "./client": "./src/client/index.ts",
-    "./contract": "./src/contract/index.ts",
-    "./contract/*": "./src/contract/*.ts",
-    "./domains/*": "./src/domains/*.ts",
-    "./domains/*/*": "./src/domains/*/*.ts"
+    "./contract": "./src/contract/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@filcdev/module-activity-log": "workspace:*",
+    "@filcdev/module-bug-report": "workspace:*",
+    "@filcdev/module-health": "workspace:*",
+    "@filcdev/module-kiosk": "workspace:*",
+    "@filcdev/module-school": "workspace:*",
+    "@filcdev/module-theme": "workspace:*",
+    "@filcdev/module-wifi": "workspace:*",
     "@orpc/client": "catalog:",
     "@orpc/contract": "catalog:",
     "@orpc/tanstack-query": "catalog:",
-    "zod": "catalog:"
+    "@filcdev/module-navigator": "workspace:*",
+    "@filcdev/module-notifications": "workspace:*",
+    "@filcdev/module-news": "workspace:*",
+    "@filcdev/module-doorlock": "workspace:*",
+    "@filcdev/module-timetable": "workspace:*",
+    "@filcdev/module-api-keys": "workspace:*",
+    "@filcdev/module-dashboard": "workspace:*",
+    "@filcdev/module-modules": "workspace:*",
+    "@filcdev/module-roles": "workspace:*",
+    "@filcdev/module-users": "workspace:*"
   },
   "devDependencies": {
     "@filcdev/tsconfig": "workspace:*",

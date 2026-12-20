@@ -1,0 +1,45 @@
+{
+  "featureFlags": {
+    "title": "Modulok",
+    "description": "Opcionális modulok be- és kikapcsolása futásidőben. A változások azonnal érvénybe lépnek.",
+    "refresh": "Frissítés",
+    "loadError": "Nem sikerült betölteni a modulok állapotát",
+    "enabled": "Bekapcsolva",
+    "disabled": "Kikapcsolva",
+    "required": "Kötelező",
+    "unavailable": "Nem elérhető",
+    "togglable": "Kapcsolható",
+    "locked": "Zárolt",
+    "enable": "Bekapcsolás",
+    "disable": "Kikapcsolás",
+    "dependencies": "Függőségek",
+    "dependents": "Ezt igénylik",
+    "none": "Nincs",
+    "enabledToast": "{{module}} bekapcsolva",
+    "disabledToast": "{{module}} kikapcsolva",
+    "updateError": "Nem sikerült módosítani a modul állapotát",
+    "blocked": {
+      "required": "Ez a modul kötelező, nem kapcsolható ki.",
+      "unavailable": "Ez a modul ebben a telepítésben nem elérhető.",
+      "missingDependencies": "Előbb kapcsold be ezeket a függőségeket: {{modules}}",
+      "enabledDependents": "Előbb kapcsold ki ezeket a függő modulokat: {{modules}}"
+    },
+    "searchPlaceholder": "Modulok keresése...",
+    "clearSearch": "Keresés törlése",
+    "filterAll": "Összes",
+    "filterEnabled": "Bekapcsolva",
+    "filterDisabled": "Kikapcsolva",
+    "clearFilters": "Szűrők törlése",
+    "empty": "Nincs a szűrésnek megfelelő modul.",
+    "retry": "Újrapróbálás",
+    "summaryEnabled": "{{total}} modulból {{enabled}} bekapcsolva",
+    "updateErrorInline": "A modul állapotát nem sikerült módosítani. Próbáld újra.",
+    "blockedTitle": "Most nem módosítható"
+  },
+  "modules": {
+    "modules": {
+      "name": "Modulok",
+      "description": "Opcionális funkciók be- és kikapcsolása futásidőben, a függőségek áttekintésével."
+    }
+  }
+}

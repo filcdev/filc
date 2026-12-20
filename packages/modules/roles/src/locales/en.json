@@ -1,0 +1,42 @@
+{
+  "roles": {
+    "title": "Role Management",
+    "description": "Manage user roles and permissions",
+    "name": "Name",
+    "permissions": "Permissions",
+    "actions": "Actions",
+    "edit": "Edit",
+    "delete": "Delete",
+    "createRole": "Create Role",
+    "editRole": "Edit Role",
+    "save": "Save",
+    "create": "Create",
+    "addPermission": "Add",
+    "searchOrAddPermission": "Search permissions...",
+    "customPermissionPlaceholder": "e.g. custom:permission",
+    "addCustom": "Add \"{{name}}\"",
+    "noPermissions": "No permissions assigned",
+    "selectAllPermissions": "Select all",
+    "deselectAllPermissions": "Deselect all",
+    "noRoles": "No roles found",
+    "nameValidation": "Use lowercase letters, numbers, dashes or underscores only.",
+    "createSuccess": "Role created successfully",
+    "createError": "Failed to create role",
+    "updateSuccess": "Role updated successfully",
+    "updateError": "Failed to update role",
+    "deleteSuccess": "Role deleted successfully",
+    "deleteError": "Failed to delete role",
+    "loadError": "Error loading roles",
+    "searchPlaceholder": "Search roles...",
+    "refresh": "Refresh",
+    "totalRoles": "Total Roles",
+    "totalPermissions": "Total Permissions",
+    "emptyRoles": "Empty Roles"
+  },
+  "modules": {
+    "roles": {
+      "name": "Roles",
+      "description": "Define roles and permissions that control what each user can access."
+    }
+  }
+}

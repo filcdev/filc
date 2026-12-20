@@ -1,5 +1,13 @@
-import type { User as UserType } from '@filcdev/auth/client';
-import { authClient, useSession } from '@filcdev/auth/client';
+import { useHasPermission } from '@filcdev/iris-runtime/permissions';
+import type { User as UserType } from '@filcdev/kernel/auth/client';
+import { authClient, useSession } from '@filcdev/kernel/auth/client';
+import { useCohortSelector } from '@filcdev/module-timetable/ui/hooks';
+import {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_MIN_LENGTH,
+  nicknamePattern,
+} from '@filcdev/module-users/ui/form-schemas';
+import { useWifiStatus } from '@filcdev/module-wifi/ui/hooks';
 import { Button } from '@filcdev/ui/components/button';
 import {
   Card,
@@ -39,22 +47,12 @@ import { type ReactNode, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
-import { useCohortSelector } from '@/hooks/timetables-admin';
-import {
-  ADMIN_UI_PERMISSIONS,
-  useHasPermission,
-} from '@/hooks/use-has-permission';
-import { useWifiStatus } from '@/hooks/wifi';
+import { ADMIN_UI_PERMISSIONS } from '@/utils/admin-ui-permissions';
 import {
   callbackUrlWithRedirect,
   redirectSearchSchema,
   resolveReturnTo,
 } from '@/utils/auth-redirect';
-import {
-  NICKNAME_MAX_LENGTH,
-  NICKNAME_MIN_LENGTH,
-  nicknamePattern,
-} from '@/utils/form-schemas';
 
 export const Route = createFileRoute('/auth/welcome')({
   component: RouteComponent,
@@ -74,7 +72,7 @@ function RouteComponent() {
     }
     if (!(data?.session && data?.user)) {
       // The return path survives the detour back to the sign-in page.
-      navigate({
+      void navigate({
         href: callbackUrlWithRedirect('/auth/login', resolveReturnTo(redirect)),
         replace: true,
       });
