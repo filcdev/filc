@@ -1,5 +1,7 @@
 import process from 'node:process';
 
+import '@/database';
+
 import '@filcdev/module-activity-log/public';
 
 import { db } from '@filcdev/kernel/db';

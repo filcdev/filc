@@ -108,7 +108,7 @@ const timetableAdminImportRoute: IrisModuleRouteFactory = (parent) =>
   createRoute({
     beforeLoad: () => {
       // TanStack Router signals redirects by throwing the redirect result.
-      // eslint-disable-next-line @typescript-eslint/only-throw-error
+      // oxlint-disable-next-line typescript/only-throw-error -- redirect result is thrown by design
       throw redirect({ href: '/admin/timetable/manage' });
     },
     component: () => null,

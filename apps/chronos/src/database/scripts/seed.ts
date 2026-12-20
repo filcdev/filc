@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
+import '@/database';
+
 import '@filcdev/module-activity-log/public';
 
 import { user } from '@filcdev/kernel/database/schema/authentication';

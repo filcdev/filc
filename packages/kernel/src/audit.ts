@@ -262,27 +262,33 @@ const buildAuditEvent = (
     input.userAgent !== undefined ? input.userAgent : defaults.userAgent,
 });
 
-/** Send an already-normalized event to the registered sink. Best effort. */
+/**
+ * Send an already-normalized event to the registered sink. Best effort:
+ * returns whether the event was actually persisted so callers only mark a
+ * request as audited when a row really landed.
+ */
 export const emitAuditEvent = async (
   event: AuditEvent,
   tx?: unknown
-): Promise<void> => {
+): Promise<boolean> => {
   if (!auditSink) {
     logger.debug('No audit sink registered, dropping audit event', {
       action: event.action,
       entityType: event.entityType,
     });
-    return;
+    return false;
   }
 
   try {
     await auditSink(event, tx);
+    return true;
   } catch (error) {
     logger.warn('Failed to persist audit event', {
       action: event.action,
       entityType: event.entityType,
       error,
     });
+    return false;
   }
 };
 
@@ -305,8 +311,8 @@ export const recordAuditEvent = async (
     userAgent: null,
   };
   const event = buildAuditEvent(input, defaults);
-  await emitAuditEvent(event, tx);
-  if (current) {
+  const persisted = await emitAuditEvent(event, tx);
+  if (persisted && current) {
     markAuditRecordedAfterTx(tx);
   }
 };
@@ -337,6 +343,8 @@ export const recordActivity = async (
       context.reqHeaders?.get('user-agent') ?? current?.userAgent ?? null,
   };
   const event = buildAuditEvent(log, defaults);
-  await emitAuditEvent(event, tx);
-  markAuditRecordedAfterTx(tx);
+  const persisted = await emitAuditEvent(event, tx);
+  if (persisted) {
+    markAuditRecordedAfterTx(tx);
+  }
 };

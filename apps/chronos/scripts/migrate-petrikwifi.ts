@@ -1,3 +1,5 @@
+import '@/database';
+
 import { Database } from 'bun:sqlite';
 import process from 'node:process';
 

@@ -363,6 +363,71 @@ describe('automatic mutation middleware', () => {
     expect(calls).toEqual([]);
   });
 
+  test('logs the automatic fallback row when the explicit audit sink write fails', async () => {
+    const events: AuditEvent[] = [];
+    let attempts = 0;
+    const unregister = registerAuditSink((event) => {
+      attempts += 1;
+      if (attempts === 1) {
+        return Promise.reject(new Error('sink unavailable'));
+      }
+      events.push(event);
+      return Promise.resolve();
+    });
+    const middleware = createAuditMiddleware();
+    const run = asRunner(middleware);
+    const context = {
+      clientIp: '198.51.100.1',
+      reqHeaders: new Headers(),
+      requestId: 'req-sink-failure',
+      user: { id: 'user-1' },
+    };
+    let recordedAfterFailure = true;
+    try {
+      await run(
+        makeOptions(
+          'PATCH',
+          async () => {
+            await recordActivity(
+              context as Parameters<typeof recordActivity>[0],
+              {
+                action: 'update',
+                entityId: 'entity-1',
+                entityType: 'thing',
+                metadata: { changed: true },
+              }
+            );
+            recordedAfterFailure = wasAuditRecorded();
+            return { output: { id: 'entity-1' }, context: {} };
+          },
+          context
+        ),
+        { id: 'entity-1' }
+      );
+    } finally {
+      unregister();
+    }
+
+    expect(recordedAfterFailure).toBe(false);
+    expect(attempts).toBe(2);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      action: 'update',
+      entityId: 'entity-1',
+      entityType: 'things',
+      metadata: {
+        automatic: true,
+        method: 'PATCH',
+        operationId: 'createThing',
+        path: 'things.create',
+        route: '/things',
+      },
+      outcome: 'success',
+      requestId: 'req-sink-failure',
+      source: 'things',
+    });
+  });
+
   test('keeps a manual record on the failing branch instead of adding a duplicate', async () => {
     const calls: unknown[] = [];
     const middleware = createAuditMiddleware((_context, log) => {

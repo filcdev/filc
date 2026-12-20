@@ -46,6 +46,7 @@ describeDb('CLI audit persistence', () => {
   const ids: number[] = [];
 
   beforeAll(async () => {
+    await import('@/database');
     await import('@filcdev/module-activity-log/public');
     const kernelDb = await import('@filcdev/kernel/db');
     await kernelDb.prepareDb(

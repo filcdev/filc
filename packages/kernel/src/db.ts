@@ -43,22 +43,42 @@ export const coreSchema = {
   ...preferencesSchema,
 };
 
-export const db = drizzle({
-  client,
-  logger: {
-    logQuery: (query) => {
-      if (env.drizzleDebug) {
-        logger.trace(
-          env.mode === 'production'
-            ? `Executing query: ${query}`
-            : 'Executing query',
-          { query }
-        );
-      }
-    },
+let configuredSchema: Record<string, unknown> = { ...coreSchema };
+
+const drizzleLogger = {
+  logQuery: (query: string) => {
+    if (env.drizzleDebug) {
+      logger.trace(
+        env.mode === 'production'
+          ? `Executing query: ${query}`
+          : 'Executing query',
+        { query }
+      );
+    }
   },
-  schema: coreSchema,
-});
+};
+
+const createDb = (schema: Record<string, unknown>) =>
+  drizzle({
+    client,
+    logger: drizzleLogger,
+    schema,
+  });
+
+export let db = createDb(coreSchema);
+
+/**
+ * Merge module-owned tables into the runtime Drizzle schema (including
+ * relational `db.query` builders). The app composition root calls this once at
+ * boot before any runtime query; kernel stays free of module imports.
+ */
+export const configureDbSchema = (
+  extraSchema: Record<string, unknown>
+): typeof db => {
+  configuredSchema = { ...configuredSchema, ...extraSchema };
+  db = createDb(configuredSchema);
+  return db;
+};
 
 export const prepareDb = async (
   migrationsFolder = 'src/database/migrations'

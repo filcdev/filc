@@ -1,4 +1,5 @@
 import './env-config';
+import '@/database';
 
 import http from 'node:http';
 import process from 'node:process';

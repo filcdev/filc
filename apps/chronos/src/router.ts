@@ -1,3 +1,5 @@
+import '@/database';
+
 import { moduleGate } from '@/middleware/module-gate';
 import { rateLimit } from '@/middleware/rate-limit';
 import { auditLog, base } from '@/orpc';

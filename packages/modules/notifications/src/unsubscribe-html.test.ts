@@ -80,6 +80,7 @@ const selectFrom = (table: unknown) => ({
  * leave one row, exactly as the real constraint does.
  */
 const fakeDb = {
+  execute: () => Promise.resolve(),
   insert: (table: unknown) => ({
     values: (values: {
       moduleId: string;
@@ -113,6 +114,8 @@ const fakeDb = {
     },
   }),
   select: () => ({ from: selectFrom }),
+  transaction: async <T>(callback: (tx: unknown) => Promise<T>): Promise<T> =>
+    callback(fakeDb),
 };
 
 await mock.module('@logtape/logtape', () => ({ getLogger: () => fakeLogger }));

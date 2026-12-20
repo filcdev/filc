@@ -1,4 +1,4 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 
 import { db } from './db';
 import {
@@ -42,18 +42,93 @@ const requirePreferenceModule = (moduleId: string) => {
   return definition;
 };
 
+type PreferencesTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type PreferencesDb = typeof db | PreferencesTx;
+
+/**
+ * Serialize read-modify-write preference updates per user across replicas.
+ * Module-scoped and flat updates take the same advisory transaction lock so
+ * neither can overwrite a concurrent write to a sibling module payload.
+ */
+const withUserPreferencesLock = async <T>(
+  userId: string,
+  callback: (tx: PreferencesTx) => Promise<T>
+): Promise<T> =>
+  db.transaction(async (tx) => {
+    await tx.execute(
+      sql`select pg_advisory_xact_lock(hashtext('chronos:preferences'), hashtext(${userId}))`
+    );
+    return callback(tx);
+  });
+
+const readStoredUserModulePreferences = async (
+  executor: PreferencesDb,
+  userId: string,
+  moduleId: string
+): Promise<Record<string, unknown> | undefined> => {
+  const [row] = await executor
+    .select()
+    .from(userModulePreferences)
+    .where(
+      and(
+        eq(userModulePreferences.userId, userId),
+        eq(userModulePreferences.moduleId, moduleId)
+      )
+    )
+    .limit(1);
+  return row?.preferences;
+};
+
 const writeUserModulePreferences = async (
+  executor: PreferencesDb,
   userId: string,
   moduleId: string,
   preferences: Record<string, unknown>
 ): Promise<void> => {
-  await db
+  await executor
     .insert(userModulePreferences)
     .values({ moduleId, preferences, userId })
     .onConflictDoUpdate({
       set: { preferences, updatedAt: new Date() },
       target: [userModulePreferences.userId, userModulePreferences.moduleId],
     });
+};
+
+const readUserPreferences = async (
+  executor: PreferencesDb,
+  userId: string
+): Promise<UserPreferencesWithModules | undefined> => {
+  const [core] = await executor
+    .select()
+    .from(userPreferences)
+    .where(eq(userPreferences.userId, userId))
+    .limit(1);
+  if (!core) {
+    return undefined;
+  }
+  const moduleRows = await executor
+    .select()
+    .from(userModulePreferences)
+    .where(eq(userModulePreferences.userId, userId));
+  return assembleUserPreferences(core, moduleRows);
+};
+
+const readOrCreateUserPreferences = async (
+  executor: PreferencesDb,
+  userId: string
+): Promise<UserPreferencesWithModules> => {
+  const existing = await readUserPreferences(executor, userId);
+  if (existing) {
+    return existing;
+  }
+  const [created] = await executor
+    .insert(userPreferences)
+    .values({ userId })
+    .returning();
+  if (!created) {
+    throw new Error('Failed to create user preferences');
+  }
+  return assembleUserPreferences(created, []);
 };
 
 /** Every user owns one core preferences row created from the start. */
@@ -72,17 +147,7 @@ export async function getStoredUserModulePreferences(
   userId: string,
   moduleId: string
 ): Promise<Record<string, unknown> | undefined> {
-  const [row] = await db
-    .select()
-    .from(userModulePreferences)
-    .where(
-      and(
-        eq(userModulePreferences.userId, userId),
-        eq(userModulePreferences.moduleId, moduleId)
-      )
-    )
-    .limit(1);
-  return row?.preferences;
+  return readStoredUserModulePreferences(db, userId, moduleId);
 }
 
 /** Bulk form of {@link getStoredUserModulePreferences} for delivery audiences. */
@@ -188,46 +253,25 @@ export async function updateUserModulePreferences(
   patch: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
   requirePreferenceModule(moduleId);
-  const stored = await getStoredUserModulePreferences(userId, moduleId);
-  const next = applyModulePreferencePatch(moduleId, stored, patch);
-  await writeUserModulePreferences(userId, moduleId, next);
-  return completeModulePreferences(moduleId, next);
+  return withUserPreferencesLock(userId, async (tx) => {
+    const stored = await readStoredUserModulePreferences(tx, userId, moduleId);
+    const next = applyModulePreferencePatch(moduleId, stored, patch);
+    await writeUserModulePreferences(tx, userId, moduleId, next);
+    return completeModulePreferences(moduleId, next);
+  });
 }
 
 /** Flat completed preferences (core + every registered module), or undefined. */
 export async function getUserPreferences(
   userId: string
 ): Promise<UserPreferencesWithModules | undefined> {
-  const [core] = await db
-    .select()
-    .from(userPreferences)
-    .where(eq(userPreferences.userId, userId))
-    .limit(1);
-  if (!core) {
-    return undefined;
-  }
-  const moduleRows = await db
-    .select()
-    .from(userModulePreferences)
-    .where(eq(userModulePreferences.userId, userId));
-  return assembleUserPreferences(core, moduleRows);
+  return readUserPreferences(db, userId);
 }
 
 export async function getOrCreateUserPreferences(
   userId: string
 ): Promise<UserPreferencesWithModules> {
-  const existing = await getUserPreferences(userId);
-  if (existing) {
-    return existing;
-  }
-  const [created] = await db
-    .insert(userPreferences)
-    .values({ userId })
-    .returning();
-  if (!created) {
-    throw new Error('Failed to create user preferences');
-  }
-  return assembleUserPreferences(created, []);
+  return readOrCreateUserPreferences(db, userId);
 }
 
 /**
@@ -239,61 +283,63 @@ export async function updateUserPreferences(
   userId: string,
   patch: Record<string, unknown>
 ): Promise<UserPreferencesWithModules> {
-  const existing = await getUserPreferences(userId);
-  const values = applyPreferencePatch(existing, patch);
+  return withUserPreferencesLock(userId, async (tx) => {
+    const existing = await readUserPreferences(tx, userId);
+    const values = applyPreferencePatch(existing, patch);
 
-  let core: UserPreferencesRow | undefined = existing;
-  if (!existing) {
-    const language =
-      typeof values.language === 'string' ? values.language : undefined;
-    const [created] = await db
-      .insert(userPreferences)
-      .values({ ...(language ? { language } : {}), userId })
-      .returning();
-    if (!created) {
-      throw new Error('Failed to create user preferences');
-    }
-    core = created;
-  } else if (
-    typeof values.language === 'string' &&
-    values.language !== existing.language
-  ) {
-    const [updated] = await db
-      .update(userPreferences)
-      .set({ language: values.language })
-      .where(eq(userPreferences.userId, userId))
-      .returning();
-    core = updated ?? { ...existing, language: values.language };
-  }
-
-  const touchedModules = new Set<string>();
-  for (const [key, incoming] of Object.entries(patch)) {
-    if (incoming === undefined || key in CORE_PREFERENCE_DEFAULTS) {
-      continue;
-    }
-    for (const definition of listPreferenceModules()) {
-      if (Object.hasOwn(definition.defaults, key)) {
-        touchedModules.add(definition.moduleId);
-        break;
+    let core: UserPreferencesRow | undefined = existing;
+    if (!existing) {
+      const language =
+        typeof values.language === 'string' ? values.language : undefined;
+      const [created] = await tx
+        .insert(userPreferences)
+        .values({ ...(language ? { language } : {}), userId })
+        .returning();
+      if (!created) {
+        throw new Error('Failed to create user preferences');
       }
+      core = created;
+    } else if (
+      typeof values.language === 'string' &&
+      values.language !== existing.language
+    ) {
+      const [updated] = await tx
+        .update(userPreferences)
+        .set({ language: values.language })
+        .where(eq(userPreferences.userId, userId))
+        .returning();
+      core = updated ?? { ...existing, language: values.language };
     }
-  }
 
-  if (touchedModules.size > 0) {
-    if (!core) {
-      throw new Error('Failed to create user preferences');
-    }
-    for (const moduleId of touchedModules) {
-      const definition = requirePreferenceModule(moduleId);
-      const payload: Record<string, unknown> = {};
-      for (const key of Object.keys(definition.defaults)) {
-        if (key in values) {
-          payload[key] = values[key];
+    const touchedModules = new Set<string>();
+    for (const [key, incoming] of Object.entries(patch)) {
+      if (incoming === undefined || key in CORE_PREFERENCE_DEFAULTS) {
+        continue;
+      }
+      for (const definition of listPreferenceModules()) {
+        if (Object.hasOwn(definition.defaults, key)) {
+          touchedModules.add(definition.moduleId);
+          break;
         }
       }
-      await writeUserModulePreferences(userId, moduleId, payload);
     }
-  }
 
-  return getOrCreateUserPreferences(userId);
+    if (touchedModules.size > 0) {
+      if (!core) {
+        throw new Error('Failed to create user preferences');
+      }
+      for (const moduleId of touchedModules) {
+        const definition = requirePreferenceModule(moduleId);
+        const payload: Record<string, unknown> = {};
+        for (const key of Object.keys(definition.defaults)) {
+          if (key in values) {
+            payload[key] = values[key];
+          }
+        }
+        await writeUserModulePreferences(tx, userId, moduleId, payload);
+      }
+    }
+
+    return readOrCreateUserPreferences(tx, userId);
+  });
 }

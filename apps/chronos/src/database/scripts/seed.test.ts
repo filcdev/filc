@@ -1,3 +1,5 @@
+import '@/database';
+
 import process from 'node:process';
 
 import { apiKeySchema } from '@filcdev/kernel/database/schema/api-keys';

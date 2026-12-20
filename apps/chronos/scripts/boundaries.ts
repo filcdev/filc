@@ -37,9 +37,9 @@ export const SHIM_REGISTRY_PATH = 'apps/chronos/scripts/module-shims.json';
  * Golden module package anatomy: explicit subpaths only, no wildcards.
  *
  * Migrations stay one global Chronos stream for now, so `./migrations` is not
- * an allowed module package export yet. Small kernel-adjacent admin/view
- * modules may stay app-local or share one package; route-key ownership is per
- * manifest, never a requirement for one workspace package per route key.
+ * an allowed module package export yet. Every feature module lives in its own
+ * workspace package under `packages/modules/<id>`; route-key ownership is
+ * declared per manifest and covers every contract key.
  */
 const REQUIRED_EXPORTS = {
   contract: './src/contract.ts',

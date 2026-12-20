@@ -11,6 +11,7 @@
     "./ui/presentation": "./src/ui/presentation.ts"
   },
   "scripts": {
+    "test": "bun test",
     "typecheck": "tsc"
   },
   "dependencies": {

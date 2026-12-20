@@ -8,6 +8,9 @@ import {
   mock,
 } from 'bun:test';
 
+import type { SQL } from 'drizzle-orm';
+import { PgDialect } from 'drizzle-orm/pg-core';
+
 import {
   userModulePreferences,
   userPreferences,
@@ -143,52 +146,103 @@ const tableRows = (table: unknown): Record<string, unknown>[] => {
   return [];
 };
 
-const fakeDb = {
-  insert: (table: unknown) => ({
-    values: (values: Record<string, unknown>) => {
-      const insert = () => insertRow(table, values);
-      return {
-        onConflictDoNothing: () => {
-          insert();
-          return Promise.resolve();
-        },
-        onConflictDoUpdate: ({ set }: { set: Record<string, unknown> }) => {
-          const result = insert();
-          if (result.conflict) {
-            Object.assign(result.row, set);
-          }
-          return Promise.resolve();
-        },
-        returning: () => {
-          const result = insert();
-          return Promise.resolve([result.row]);
-        },
-      };
+const cloneRows = <T extends Record<string, unknown>>(rows: T[]): T[] =>
+  rows.map((row) => structuredClone(row));
+
+const locks: unknown[] = [];
+let transactionCount = 0;
+let lockTail: Promise<void> = Promise.resolve();
+
+const insertMethod = (table: unknown) => ({
+  values: (values: Record<string, unknown>) => {
+    const insert = () => insertRow(table, values);
+    return {
+      onConflictDoNothing: () => {
+        insert();
+        return Promise.resolve();
+      },
+      onConflictDoUpdate: ({ set }: { set: Record<string, unknown> }) => {
+        const result = insert();
+        if (result.conflict) {
+          Object.assign(result.row, set);
+        }
+        return Promise.resolve();
+      },
+      returning: () => {
+        const result = insert();
+        return Promise.resolve([structuredClone(result.row)]);
+      },
+    };
+  },
+});
+
+const selectMethod = () => ({
+  from: (table: unknown) => ({
+    where: (condition?: unknown) => {
+      const result = cloneRows(matching(tableRows(table), condition, table));
+      return Object.assign(Promise.resolve(result), {
+        limit: (count: number) => Promise.resolve(result.slice(0, count)),
+      });
     },
   }),
-  select: () => ({
-    from: (table: unknown) => ({
-      where: (condition?: unknown) => {
-        const result = matching(tableRows(table), condition, table);
-        return Object.assign(Promise.resolve(result), {
-          limit: (count: number) => Promise.resolve(result.slice(0, count)),
-        });
+});
+
+const updateMethod = (table: unknown) => ({
+  set: (values: Record<string, unknown>) => ({
+    where: (condition: unknown) => ({
+      returning: () => {
+        const rows = matching(tableRows(table), condition, table);
+        for (const row of rows) {
+          Object.assign(row, values, { updatedAt: now() });
+        }
+        return Promise.resolve(cloneRows(rows));
       },
     }),
   }),
-  update: (table: unknown) => ({
-    set: (values: Record<string, unknown>) => ({
-      where: (condition: unknown) => ({
-        returning: () => {
-          const rows = matching(tableRows(table), condition, table);
-          for (const row of rows) {
-            Object.assign(row, values, { updatedAt: now() });
-          }
-          return Promise.resolve(rows);
-        },
-      }),
-    }),
-  }),
+});
+
+const fakeDb = {
+  insert: insertMethod,
+  select: selectMethod,
+  update: updateMethod,
+  transaction: async <T>(
+    callback: (tx: {
+      execute: (query: unknown) => Promise<void>;
+      insert: typeof insertMethod;
+      select: typeof selectMethod;
+      update: typeof updateMethod;
+    }) => Promise<T>
+  ): Promise<T> => {
+    transactionCount += 1;
+    const snapshot = structuredClone(state);
+    let releaseLock: () => void = () => undefined;
+    const tx = {
+      execute: async (query: unknown) => {
+        locks.push(query);
+        const previous = lockTail;
+        let release: () => void = () => undefined;
+        const gate = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        lockTail = previous.then(() => gate);
+        await previous;
+        releaseLock = release;
+        await Promise.resolve();
+      },
+      insert: insertMethod,
+      select: selectMethod,
+      update: updateMethod,
+    };
+    try {
+      return await callback(tx);
+    } catch (error) {
+      state.core.splice(0, state.core.length, ...snapshot.core);
+      state.modules.splice(0, state.modules.length, ...snapshot.modules);
+      throw error;
+    } finally {
+      releaseLock();
+    }
+  },
 };
 
 await mock.module('./db', () => ({ db: fakeDb }));
@@ -199,6 +253,9 @@ const preferences = await import('./preferences');
 beforeEach(() => {
   state.core.length = 0;
   state.modules.length = 0;
+  locks.length = 0;
+  transactionCount = 0;
+  lockTail = Promise.resolve();
   resetPreferenceModules();
   registerPreferenceModule({
     defaults: {
@@ -496,5 +553,59 @@ describe('kernel preferences store', () => {
 
     // Guard against accidental imports of unused helpers.
     expect(typeof preferences.completeUserPreferences).toBe('function');
+  });
+
+  it('serializes concurrent module updates with an advisory transaction lock', async () => {
+    const [, second] = await Promise.all([
+      store.updateUserModulePreferences('u1', 'theme', {
+        colorScheme: 'nord',
+      }),
+      store.updateUserModulePreferences('u1', 'theme', { theme: 'dark' }),
+    ]);
+
+    expect(second).toEqual({
+      colorScheme: 'nord',
+      siteThemeEnabled: true,
+      theme: 'dark',
+    });
+    expect(state.modules).toHaveLength(1);
+    expect(state.modules[0]?.preferences).toEqual(second);
+    expect(transactionCount).toBe(2);
+    expect(locks).toHaveLength(2);
+
+    const dialect = new PgDialect();
+    const rendered = dialect.sqlToQuery(locks[0] as SQL);
+    expect(rendered.sql).toContain('pg_advisory_xact_lock');
+    expect(rendered.params).toContain('u1');
+  });
+
+  it('serializes concurrent flat updates without losing a sibling key', async () => {
+    const [, second] = await Promise.all([
+      store.updateUserPreferences('u1', { colorScheme: 'nord' }),
+      store.updateUserPreferences('u1', { theme: 'dark' }),
+    ]);
+
+    expect(second).toMatchObject({ colorScheme: 'nord', theme: 'dark' });
+    expect(
+      state.modules.find((row) => row.moduleId === 'theme')?.preferences
+    ).toEqual({
+      colorScheme: 'nord',
+      siteThemeEnabled: true,
+      theme: 'dark',
+    });
+    expect(transactionCount).toBe(2);
+    expect(locks).toHaveLength(2);
+  });
+
+  it('releases the lock when a module patch fails validation', async () => {
+    await expect(
+      store.updateUserModulePreferences('u1', 'theme', { theme: 42 })
+    ).rejects.toThrow(/string theme/);
+
+    const updated = await store.updateUserModulePreferences('u1', 'theme', {
+      theme: 'dark',
+    });
+    expect(updated.theme).toBe('dark');
+    expect(locks).toHaveLength(2);
   });
 });

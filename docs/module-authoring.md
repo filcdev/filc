@@ -186,7 +186,9 @@ tested dry-run and real in a temp workspace by `modules-sync.test.ts`.
     route key, consumed by `src/router.ts` through the contract-typed
     `base.router(...)` and constrained with `Record<keyof AppContract, unknown>`;
   - `apps/chronos/src/registry/generated-schemas.ts` — spread of module
-    `./schema` maps, leaf imports only;
+    `./schema` maps (`moduleSchemas`), leaf imports only; the Chronos
+    composition wires it into the runtime Drizzle schema with kernel
+    `coreSchema` so module tables are queryable through `db`;
   - `apps/chronos/src/registry/generated-env.ts` — `moduleEnvFragments`, leaf
     imports only, consumed by `env-config.ts`;
   - `apps/chronos/src/registry/generated-runtime.ts` — `moduleRuntimes`
@@ -244,7 +246,8 @@ ModuleNotificationHandler[]`, `preferences?: PreferenceModuleDefinition[]`,
   middleware order stays `use(auditLog).use(rateLimit).use(moduleGate)`.
 - `drizzle.config.ts` already globs `packages/modules/*/src/server/schema.ts`
   only; keep module schema files leaf-only (the generator only spreads the
-  exported `*Schema` map).
+  exported `*Schema` map into `moduleSchemas`, which Chronos wires into the
+  runtime Drizzle schema alongside kernel `coreSchema`).
 - Table ownership/FKs: `@filcdev/module-school` owns `building`, `classroom`,
   `classroomType`, `cohort`, `cohortGroup`, `teacher`, plus the cohort list
   contract/router/wire schema. Consumers depend on `school`; runtime school
@@ -296,10 +299,13 @@ ModuleNotificationHandler[]`, `preferences?: PreferenceModuleDefinition[]`,
   `bun --cwd apps/chronos run db:generate` after schema changes (never
   hand-edit SQL/journal); runtime schema composition must include the new
   tables. No per-module migration folders or `./migrations` export yet.
-  Preference migrations `0036` (create `user_module_preferences`), `0037`
-  (backfill theme/timetable/notifications payloads) and `0038` (drop old
-  `user_preferences` module columns) are one-way: rolling back past `0038`
-  requires restoring the dropped columns and their data.
+  Recent migrations include `0033` (`activity_log` audit context columns and
+  indexes), `0034` (`module_state`), `0035` (drop only the
+  `cohort.timetable_id → timetable` FK), then preference migrations `0036`
+  (create `user_module_preferences`), `0037` (backfill
+  theme/timetable/notifications payloads) and `0038` (drop old `user_preferences`
+  module columns); the preference migrations are one-way: rolling back past
+  `0038` requires restoring the dropped columns and their data.
 
 ### Permissions and errors
 

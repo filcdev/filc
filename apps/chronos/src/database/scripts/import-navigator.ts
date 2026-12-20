@@ -32,6 +32,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import process from 'node:process';
 
+import '@/database';
+
 import '@filcdev/module-activity-log/public';
 
 import { db, prepareDb } from '@filcdev/kernel/db';
