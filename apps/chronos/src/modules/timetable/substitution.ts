@@ -944,15 +944,24 @@ export const updateSubstitution = base.timetable.substitutions.update
       async (tx) => {
         await validateUpdateTeacherConflict(tx, id, body, existing);
 
-        const [updated] = await tx
-          .update(substitution)
-          .set({
-            comment: body.comment,
-            date: body.date ?? undefined,
+        const setValues = {
+          ...(body.comment !== undefined && { comment: body.comment }),
+          ...(body.date !== undefined && { date: body.date }),
+          ...(body.substituter !== undefined && {
             substituter: body.substituter,
-          })
-          .where(eq(substitution.id, id))
-          .returning();
+          }),
+        };
+        const [updated] =
+          Object.keys(setValues).length > 0
+            ? await tx
+                .update(substitution)
+                .set(setValues)
+                .where(eq(substitution.id, id))
+                .returning()
+            : await tx
+                .select()
+                .from(substitution)
+                .where(eq(substitution.id, id));
 
         let oldLessonIds: string[] = [];
         // If lessonIds were explicitly provided, replace MTM relationships

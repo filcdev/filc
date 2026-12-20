@@ -427,7 +427,6 @@ describe.skipIf(!hasDatabase)('manual substitutions', () => {
         .values({ lessonId, substitutionId });
 
       await modules.updateSubstitution.callable({ context })({
-        comment: null,
         id: substitutionId,
         lessonIds: [],
       });
