@@ -30,7 +30,7 @@
     "@orpc/openapi": "catalog:",
     "@orpc/server": "catalog:",
     "@orpc/zod": "catalog:",
-    "@sentry/bun": "^11.28.0",
+    "@sentry/bun": "^11.29.0",
     "better-auth": "catalog:",
     "cronbake": "^0.5.1",
     "dayjs": "catalog:",
@@ -44,7 +44,7 @@
   },
   "devDependencies": {
     "@filcdev/tsconfig": "workspace:*",
-    "@inquirer/prompts": "^10.0.1",
+    "@inquirer/prompts": "^10.0.2",
     "@logtape/pretty": "^2.4.3",
     "@openapi-spec/downgrader": "^0.11.0",
     "@types/bun": "catalog:",
